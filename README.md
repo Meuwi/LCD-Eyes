@@ -1,6 +1,6 @@
 # LCD-Augen für 3D-gedruckte Figuren · LCD Eyes for 3D-printed figures
 
-![Panda mit LCD-Augen](bilder/panda.jpg)
+<p align="center"><img src="bilder/panda.jpg" width="560" alt="Panda mit LCD-Augen"></p>
 
 Zwei runde GC9A01-Displays werden zu lebendigen Augen: Sie blinzeln, schauen sich um und zeigen 16 Emotionen. Gesteuert wird alles von einem **ESP32-C3 Super Mini**. Die Emotion lässt sich per Handy über ein eigenes WLAN umschalten – ganz ohne neuen Code.
 
