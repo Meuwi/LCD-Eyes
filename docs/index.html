@@ -1,0 +1,1488 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>LCD Eye Studio · MEUWI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Werkbank – links die Bühne mit Gesicht und zwei Rund-Displays, rechts der Inspektor mit Reglern */
+:root{
+  --bg:#15191d; --panel:#1b2025; --panel2:#232a30; --line:#2f373e;
+  --fg:#e7ebe4; --muted:#98a29b; --accent:#8cc068; --accent-ink:#132010; --grusel:#e0584a;
+  --stage:#0e1114; --bezel:#050607;
+  --f-display:"Fredoka","Nunito Sans",system-ui,sans-serif;
+  --f-body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --box:640px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#eef1ea; --panel:#ffffff; --panel2:#f3f5f0; --line:#d6dcd2;
+    --fg:#1b221d; --muted:#5d685f; --accent:#3d7a30; --accent-ink:#ffffff; --grusel:#b8352a;
+    --stage:#dde3d8; color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#eef1ea; --panel:#ffffff; --panel2:#f3f5f0; --line:#d6dcd2;
+  --fg:#1b221d; --muted:#5d685f; --accent:#3d7a30; --accent-ink:#ffffff; --grusel:#b8352a;
+  --stage:#dde3d8; color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:var(--f-display);font-weight:600;font-size:22px;margin:0;letter-spacing:.2px}
+.brand span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.hdr-r{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.langs{display:flex;gap:4px}
+.lang-btn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 8px;cursor:pointer;
+  font:600 12px var(--f-mono);opacity:.5;transition:opacity .15s}
+.lang-btn svg{width:22px;height:15px;border-radius:2px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.lang-btn:hover{opacity:.85}
+.lang-btn[aria-pressed="true"]{opacity:1;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:calc(100% - 60px)}
+.stage-col{display:flex;flex-direction:column;gap:14px;padding-block:20px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;min-width:0}
+.stage{background:var(--stage);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:20px 16px 12px;overflow:hidden}
+.cap{font:11px var(--f-mono);color:var(--muted);text-align:center}
+
+/* Gesicht + Displays: Augenmitten bei (195|200) und (405|200) im 600×440-Raster, Display-Ø 170 */
+.facebox{position:relative;width:min(var(--box),100%);aspect-ratio:600/440}
+@media (min-width:961px){
+  .stage-col{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto}
+  .facebox{width:min(var(--box),100%,calc((100vh - 340px)*600/440));min-width:300px}
+}
+.facebox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lcd{position:absolute;top:calc(115/440*100%);width:calc(170/600*100%);aspect-ratio:1;border-radius:50%;background:var(--bezel);
+  box-shadow:0 0 0 calc(var(--box)*.008) #22272c,0 0 0 calc(var(--box)*.013) #050607,0 8px 24px rgba(0,0,0,.45)}
+.lcd.l{left:calc(110/600*100%)} .lcd.r{left:calc(320/600*100%)}
+.lcd canvas{width:100%;height:100%;border-radius:50%;display:block}
+
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:14px}
+.pad{width:92px;height:92px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);position:relative;
+  touch-action:none;cursor:grab;flex:none}
+.pad i{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--accent);left:33px;top:33px;pointer-events:none}
+.pad-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.toggles{display:grid;grid-template-columns:auto;gap:6px}
+.tg{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.tg input{accent-color:var(--accent);width:16px;height:16px}
+.ctl-btns{display:grid;grid-template-columns:auto auto;gap:8px}
+.size{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:140px}
+.size input{accent-color:var(--accent)}
+.faces{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.faces>span{font-size:12px;color:var(--muted);margin-right:4px;min-width:96px}
+#emoBtns .chip{font-size:12px;padding:4px 9px}
+#rotRow .rg{display:flex;align-items:center;gap:4px;margin-right:14px}
+#rotRow .rg b{font-weight:600;font-size:12px;color:var(--muted);margin-right:2px}
+#rotRow .chip{font-size:12px;padding:4px 9px;font-variant-numeric:tabular-nums}
+#rotRow>span{line-height:1.25}
+
+/* Inspektor */
+.inspector{border-left:1px solid var(--line);background:var(--panel);padding-block:8px 40px;
+  padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0}
+.block{border-bottom:1px solid var(--line);padding-block:12px}
+.block>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--f-display);font-weight:500;font-size:16px}
+.block>summary::-webkit-details-marker{display:none}
+.block>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+  transform:rotate(45deg);transition:transform .15s}
+.block[open]>summary::after{transform:rotate(-135deg)}
+.rows{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.sub{font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.row{display:grid;grid-template-columns:112px minmax(0,1fr) 56px 24px;align-items:center;gap:8px}
+.rst{width:24px;height:24px;border-radius:6px;border:1px solid transparent;background:none;cursor:pointer;color:var(--muted);
+  display:grid;place-items:center;padding:0}
+.rst:hover{border-color:var(--line);color:var(--accent)}
+.rst svg{width:14px;height:14px}
+.rst.same{visibility:hidden}
+.boardrow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.boardrow label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);font-family:var(--f-mono);flex:1;min-width:200px}
+.boardrow select{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);width:100%;font-family:var(--f-body);font-size:14px}
+.pins input.err{border-color:var(--grusel);color:var(--grusel)}
+.pins input.warn{border-color:#d9a23a}
+.pinmsg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12px}
+.pinmsg li{padding:5px 9px;border-radius:6px;background:var(--panel2);border-left:3px solid var(--accent)}
+.pinmsg li.err{border-left-color:var(--grusel)}
+.pinmsg li.warn{border-left-color:#d9a23a}
+.btn.small{padding:5px 10px;font-size:13px}
+.row label{font-size:13px;color:var(--muted)}
+.row input[type=range]{width:100%;accent-color:var(--accent)}
+.row output{font:12px var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.row input[type=color]{width:100%;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:2px;cursor:pointer}
+.row select{width:100%;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2)}
+.group{margin-top:12px}
+.group h3{margin:0 0 6px;font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.group.grusel h3{color:var(--grusel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:13px}
+.chip:hover{border-color:var(--accent)}
+.grusel .chip:hover{border-color:var(--grusel)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.mine{display:inline-flex;align-items:center;gap:6px}
+.chip.mine span{color:var(--muted);font-size:15px;line-height:1}
+.chip.mine span:hover{color:var(--grusel)}
+.save{display:flex;gap:6px;margin-top:10px}
+.save input{flex:1;min-width:0;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2)}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+
+/* Export */
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;justify-content:flex-end;z-index:20}
+.drawer .sheet{width:min(720px,100%);height:100%;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;
+  padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-bottom,0px));
+  padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px));gap:12px}
+.sheet h2{font-family:var(--f-display);font-weight:500;margin:0;font-size:20px}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.pins label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);font-family:var(--f-mono)}
+.pins input,.pins select{padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);width:100%}
+.sheet textarea{flex:1;min-height:200px;width:100%;resize:none;border-radius:8px;border:1px solid var(--line);
+  background:var(--stage);padding:12px;font:12px/1.5 var(--f-mono);white-space:pre;overflow:auto}
+.sheet .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toast{font-size:13px;color:var(--accent)}
+
+@media (max-width:960px){
+  .app{grid-template-columns:1fr}
+  .inspector{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .size{display:none}
+}
+@media (max-width:420px){ .row{grid-template-columns:88px minmax(0,1fr) 50px 24px} }
+</style>
+
+<header class="bar">
+  <div class="brand"><h1>LCD Eye Studio</h1><span>2 × GC9A01 · 240 × 240 px · ESP32 / C3 / S3</span></div>
+  <div class="hdr-r">
+    <div class="langs" id="langs" role="group" aria-label="Sprache"></div>
+    <button class="btn primary" id="openExport" type="button">Board &amp; Arduino-Code</button>
+  </div>
+</header>
+
+<main class="app">
+  <section class="stage-col">
+    <div class="stage">
+      <div class="facebox" id="facebox">
+        <svg id="faceSvg" viewBox="0 0 600 440" aria-hidden="true"></svg>
+        <div class="lcd l"><canvas id="cvL" width="240" height="240"></canvas></div>
+        <div class="lcd r"><canvas id="cvR" width="240" height="240"></canvas></div>
+      </div>
+      <div class="cap" id="cap">links = CS links · rechts = CS rechts · Vorschau in echter Display-Auflösung</div>
+    </div>
+    <div class="controls">
+      <div class="pad-wrap"><div class="pad" id="pad" aria-label="Blickrichtung ziehen"><i id="knob"></i></div>Blick ziehen</div>
+      <div class="toggles">
+        <label class="tg"><input type="checkbox" id="tgBlink" checked>Auto-Blinzeln</label>
+        <label class="tg"><input type="checkbox" id="tgLook" checked>Zufälliger Blick</label>
+        <label class="tg"><input type="checkbox" id="tgBreath" checked>Pupille atmet</label>
+      </div>
+      <div class="ctl-btns">
+        <button class="btn" id="btnBlink" type="button">Blinzeln</button>
+        <button class="btn" id="btnCenter" type="button">Geradeaus</button>
+      </div>
+      <label class="size" for="eyeSize">Vorschaugröße<input id="eyeSize" type="range" min="360" max="900" value="640"></label>
+      <div class="faces" id="rotRow"><span>Einbau-Drehung<br>im Uhrzeigersinn</span></div>
+      <div class="faces" id="emoBtns"><span>Emotion testen</span></div>
+      <div class="faces" id="faces"><span>Gesicht</span></div>
+    </div>
+  </section>
+
+  <aside class="inspector" id="inspector">
+    <details class="block" open>
+      <summary>Vorlagen</summary>
+      <div class="group"><h3>Süß</h3><div class="chips" id="presetsCute"></div></div>
+      <div class="group grusel"><h3>Grusel &amp; Halloween</h3><div class="chips" id="presetsSpooky"></div></div>
+      <div class="group"><h3>Meine Designs</h3><div class="chips" id="mine"></div>
+        <form class="save" id="saveForm">
+          <input id="saveName" placeholder="Name für dein Design" maxlength="30">
+          <button class="btn" type="submit">Speichern</button>
+        </form>
+        <p class="hint">Gespeicherte Designs bleiben in diesem Browser.</p>
+        <button class="btn small" id="resetAll" type="button">Alle Regler auf Vorlage zurücksetzen</button>
+      </div>
+    </details>
+  </aside>
+</main>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="expTitle">
+    <div class="acts" style="justify-content:space-between">
+      <h2 id="expTitle">Arduino-Sketch</h2>
+      <button class="btn" id="closeExport" type="button">Schließen</button>
+    </div>
+    <div class="boardrow">
+      <label for="board">Welches ESP32-Board?<select id="board"></select></label>
+      <button class="btn" id="pinDefaults" type="button">Empfohlene Pins übernehmen</button>
+    </div>
+    <p class="hint" id="boardHint" style="margin:0"></p>
+    <div class="pins" id="pins"></div>
+    <ul class="pinmsg" id="pinMsg"></ul>
+    <textarea id="code" readonly spellcheck="false"></textarea>
+    <div class="acts">
+      <button class="btn primary" id="copy" type="button">Code kopieren</button>
+      <button class="btn" id="saveIno" type="button" hidden>Als .ino speichern</button>
+      <span class="toast" id="toast"></span>
+    </div>
+    <p class="hint" id="ideHint"></p>
+  </div>
+</div>
+
+<script>
+// ---------- Sprachen ----------
+const LANGS=[['de','Deutsch'],['en','English'],['pl','Polski'],['nl','Nederlands']];
+let LANG='de';
+try{ LANG=localStorage.getItem('augenstudio.lang')||'de'; }catch(e){}
+{ const h=(location.hash||'').slice(1); if(LANGS.some(l=>l[0]===h)) LANG=h; }
+if(!LANGS.some(l=>l[0]===LANG)) LANG='de';
+const I18N=[["Board & Arduino-Code", "Board & Arduino code", "Płytka i kod Arduino", "Board & Arduino-code"], ["links = CS links · rechts = CS rechts · Vorschau in echter Display-Auflösung", "left = CS left · right = CS right · preview at real display resolution", "lewe = CS lewe · prawe = CS prawe · podgląd w rzeczywistej rozdzielczości", "links = CS links · rechts = CS rechts · voorbeeld in echte schermresolutie"], ["Blick ziehen", "Drag gaze", "Przeciągnij wzrok", "Blik slepen"], ["Auto-Blinzeln", "Auto blink", "Auto mruganie", "Automatisch knipperen"], ["Zufälliger Blick", "Random gaze", "Losowe spojrzenie", "Willekeurige blik"], ["Pupille atmet", "Pupil breathes", "Źrenica oddycha", "Pupil ademt"], ["Blinzeln", "Blink", "Mrugnij", "Knipperen"], ["Geradeaus", "Look ahead", "Na wprost", "Rechtuit"], ["Vorschaugröße", "Preview size", "Rozmiar podglądu", "Voorbeeldgrootte"], ["Einbau-Drehung", "Mounting rotation", "Obrót montażowy", "Inbouwrotatie"], ["im Uhrzeigersinn", "clockwise", "zgodnie z zegarem", "met de klok mee"], ["Links", "Left", "Lewe", "Links"], ["Rechts", "Right", "Prawe", "Rechts"], ["Emotion testen", "Test emotion", "Testuj emocję", "Emotie testen"], ["Freude > <", "Joy > <", "Radość > <", "Vreugde > <"], ["Verliebt", "In love", "Zakochany", "Verliefd"], ["Begeistert", "Thrilled", "Zachwycony", "Enthousiast"], ["Schwindelig", "Dizzy", "Zawroty głowy", "Duizelig"], ["Fröhlich", "Happy", "Wesoły", "Vrolijk"], ["Zwinkern", "Wink", "Mrugnięcie", "Knipoog"], ["Traurig", "Sad", "Smutny", "Verdrietig"], ["Weinen", "Crying", "Płacz", "Huilen"], ["Wütend", "Angry", "Zły", "Boos"], ["Erschrocken", "Scared", "Przestraszony", "Geschrokken"], ["Aufgeregt", "Excited", "Podekscytowany", "Opgewonden"], ["Müde", "Tired", "Zmęczony", "Moe"], ["Misstrauisch", "Suspicious", "Podejrzliwy", "Wantrouwig"], ["Neugierig", "Curious", "Ciekawski", "Nieuwsgierig"], ["Verlegen", "Shy", "Zawstydzony", "Verlegen"], ["Gesicht", "Face", "Twarz", "Gezicht"], ["Katze", "Cat", "Kot", "Kat"], ["Eule", "Owl", "Sowa", "Uil"], ["Kürbis", "Pumpkin", "Dynia", "Pompoen"], ["Totenkopf", "Skull", "Czaszka", "Doodshoofd"], ["Monster", "Monster", "Potwór", "Monster"], ["Roboter", "Robot", "Robot", "Robot"], ["Alien", "Alien", "Kosmita", "Alien"], ["Frosch", "Frog", "Żaba", "Kikker"], ["Teddy", "Teddy", "Miś", "Teddybeer"], ["Vampir", "Vampire", "Wampir", "Vampier"], ["Geist", "Ghost", "Duch", "Spook"], ["Hexe", "Witch", "Czarownica", "Heks"], ["Hochlandrind", "Highland cow", "Krowa szkocka", "Schotse hooglander"], ["Nur Augen", "Eyes only", "Tylko oczy", "Alleen ogen"], ["Vorlagen", "Presets", "Szablony", "Sjablonen"], ["Süß", "Cute", "Słodkie", "Schattig"], ["Glanzauge gelb", "Glossy eye yellow", "Błyszczące oko żółte", "Glansoog geel"], ["Glanzauge pink", "Glossy eye pink", "Błyszczące oko różowe", "Glansoog roze"], ["Glanzauge türkis", "Glossy eye turquoise", "Błyszczące oko turkusowe", "Glansoog turquoise"], ["Herzchen", "Hearts", "Serduszka", "Hartjes"], ["Anime blau", "Anime blue", "Anime niebieskie", "Anime blauw"], ["Schläfrig", "Sleepy", "Śpiący", "Slaperig"], ["Hundeblick", "Puppy eyes", "Psie oczy", "Puppyogen"], ["Grusel & Halloween", "Spooky & Halloween", "Straszne i Halloween", "Griezelig & Halloween"], ["Feuerauge", "Fire eye", "Ogniste oko", "Vuuroog"], ["Blutunterlaufen", "Bloodshot", "Przekrwione", "Bloeddoorlopen"], ["Skelett", "Skeleton", "Szkielet", "Skelet"], ["Dämon", "Demon", "Demon", "Demon"], ["Kürbis-Glut", "Pumpkin glow", "Żar dyni", "Pompoengloed"], ["Ziege", "Goat", "Koza", "Geit"], ["Grimmig", "Grim", "Groźny", "Grimmig"], ["Werwolf", "Werewolf", "Wilkołak", "Weerwolf"], ["Drache", "Dragon", "Smok", "Draak"], ["Besessen", "Possessed", "Opętany", "Bezeten"], ["Meine Designs", "My designs", "Moje projekty", "Mijn ontwerpen"], ["Noch keine eigenen Designs.", "No designs of your own yet.", "Brak własnych projektów.", "Nog geen eigen ontwerpen."], ["Speichern", "Save", "Zapisz", "Opslaan"], ["Gespeicherte Designs bleiben in diesem Browser.", "Saved designs stay in this browser.", "Zapisane projekty pozostają w tej przeglądarce.", "Opgeslagen ontwerpen blijven in deze browser."], ["Alle Regler auf Vorlage zurücksetzen", "Reset all sliders to preset", "Przywróć wszystkie suwaki do szablonu", "Alle schuifregelaars terugzetten naar sjabloon"], ["Augapfel", "Eyeball", "Gałka oczna", "Oogbol"], ["Augenweiß", "Eye white", "Białko oka", "Oogwit"], ["Randschatten", "Edge shadow", "Cień krawędzi", "Randschaduw"], ["Rötung", "Redness", "Zaczerwienienie", "Roodheid"], ["Lidfarbe", "Lid colour", "Kolor powieki", "Ooglidkleur"], ["Adern", "Veins", "Żyłki", "Adertjes"], ["Anzahl", "Count", "Liczba", "Aantal"], ["Farbe", "Colour", "Kolor", "Kleur"], ["Länge", "Length", "Długość", "Lengte"], ["Verzweigung", "Branching", "Rozgałęzienie", "Vertakking"], ["Dicke", "Thickness", "Grubość", "Dikte"], ["Muster", "Pattern", "Wzór", "Patroon"], ["Iris", "Iris", "Tęczówka", "Iris"], ["Größe", "Size", "Rozmiar", "Grootte"], ["Verlauf", "Gradient", "Gradient", "Verloop"], ["Rund (außen → innen)", "Round (outside → inside)", "Okrągły (zewn. → wewn.)", "Rond (buiten → binnen)"], ["Senkrecht (oben → unten)", "Vertical (top → bottom)", "Pionowy (góra → dół)", "Verticaal (boven → onder)"], ["bewegt sich mit", "moves along", "porusza się razem", "beweegt mee"], ["steht fest, nur Pupille bewegt", "fixed, only the pupil moves", "nieruchoma, rusza się tylko źrenica", "staat vast, alleen de pupil beweegt"], ["Farbe außen/oben", "Colour outer/top", "Kolor zewn./góra", "Kleur buiten/boven"], ["Farbe innen/unten", "Colour inner/bottom", "Kolor wewn./dół", "Kleur binnen/onder"], ["Rand dunkel", "Dark rim", "Ciemna obwódka", "Donkere rand"], ["Randfarbe", "Rim colour", "Kolor obwódki", "Randkleur"], ["Strahlen", "Rays", "Promienie", "Stralen"], ["Strahlenfarbe", "Ray colour", "Kolor promieni", "Straalkleur"], ["Strahlenlänge", "Ray length", "Długość promieni", "Straallengte"], ["Pupille", "Pupil", "Źrenica", "Pupil"], ["Form", "Shape", "Kształt", "Vorm"], ["Rund", "Round", "Okrągła", "Rond"], ["Schlitz (Katze)", "Slit (cat)", "Szczelina (kot)", "Spleet (kat)"], ["Herz", "Heart", "Serce", "Hart"], ["Ring", "Ring", "Pierścień", "Ring"], ["Ziege (quer)", "Goat (horizontal)", "Koza (pozioma)", "Geit (horizontaal)"], ["Schlitz-Breite", "Slit width", "Szerokość szczeliny", "Spleetbreedte"], ["Leuchten", "Glow", "Poświata", "Gloed"], ["Leuchtfarbe", "Glow colour", "Kolor poświaty", "Gloedkleur"], ["Atmen", "Breathing", "Oddychanie", "Ademen"], ["Atem-Takt", "Breathing rate", "Tempo oddechu", "Ademritme"], ["Glanzpunkte", "Highlights", "Odblaski", "Glanspunten"], ["Groß", "Large", "Duży", "Groot"], ["Mittel", "Medium", "Średni", "Middel"], ["Klein", "Small", "Mały", "Klein"], ["Position X", "Position X", "Pozycja X", "Positie X"], ["Position Y", "Position Y", "Pozycja Y", "Positie Y"], ["Glanzbogen", "Highlight arc", "Łuk odblasku", "Glansboog"], ["Abstand Mitte", "Distance from centre", "Odległość od środka", "Afstand tot midden"], ["Start", "Start", "Początek", "Start"], ["Lider & Ausdruck", "Lids & expression", "Powieki i mimika", "Oogleden & expressie"], ["Oberlid zu", "Upper lid closed", "Górna powieka", "Bovenooglid dicht"], ["Unterlid zu", "Lower lid closed", "Dolna powieka", "Onderooglid dicht"], ["Bogen oben", "Upper curve", "Łuk górny", "Boog boven"], ["Bogen unten", "Lower curve", "Łuk dolny", "Boog onder"], ["Neigung", "Tilt", "Nachylenie", "Helling"], ["Wimpernlinie", "Lash line", "Linia rzęs", "Wimperlijn"], ["Wimpernfarbe", "Lash colour", "Kolor rzęs", "Wimperkleur"], ["Lid folgt Blick", "Lid follows gaze", "Powieka podąża za wzrokiem", "Ooglid volgt blik"], ["Emotionen", "Emotions", "Emocje", "Emoties"], ["Modus", "Mode", "Tryb", "Modus"], ["Aus", "Off", "Wył.", "Uit"], ["Zufall", "Random", "Losowo", "Willekeurig"], ["Der Reihe nach", "In order", "Po kolei", "Op volgorde"], ["Pause ab", "Pause from", "Przerwa od", "Pauze vanaf"], ["Pause bis", "Pause to", "Przerwa do", "Pauze tot"], ["Dauer ab", "Duration from", "Czas od", "Duur vanaf"], ["Dauer bis", "Duration to", "Czas do", "Duur tot"], ["Übergang", "Transition", "Przejście", "Overgang"], ["Häufigkeit je Emotion (0 = aus)", "Frequency per emotion (0 = off)", "Częstotliwość emocji (0 = wył.)", "Frequentie per emotie (0 = uit)"], ["Symbole", "Symbols", "Symbole", "Symbolen"], ["Hintergrund", "Background", "Tło", "Achtergrond"], ["Farbe > <", "Colour > <", "Kolor > <", "Kleur > <"], ["Farbe Herz", "Heart colour", "Kolor serca", "Kleur hart"], ["Farbe Stern", "Star colour", "Kolor gwiazdy", "Kleur ster"], ["Farbe X", "Colour X", "Kolor X", "Kleur X"], ["Farbe Spirale", "Spiral colour", "Kolor spirali", "Kleur spiraal"], ["Farbe Tränen", "Tear colour", "Kolor łez", "Kleur tranen"], ["Farbe Wangen", "Cheek colour", "Kolor policzków", "Kleur wangen"], ["Strichstärke", "Line width", "Grubość linii", "Lijndikte"], ["Öffnung > <", "Opening > <", "Rozwarcie > <", "Opening > <"], ["Drehen", "Rotate", "Obrót", "Draaien"], ["Dreh-Tempo", "Rotation speed", "Tempo obrotu", "Draaisnelheid"], ["Pulsieren", "Pulse", "Pulsowanie", "Pulseren"], ["Puls-Tempo", "Pulse speed", "Tempo pulsowania", "Pulssnelheid"], ["Wackeln", "Wobble", "Drganie", "Wiebelen"], ["Wackel-Tempo", "Wobble speed", "Tempo drgania", "Wiebelsnelheid"], ["Bewegung", "Movement", "Ruch", "Beweging"], ["Blick seitlich", "Gaze sideways", "Wzrok na boki", "Blik opzij"], ["Blick hoch/runter", "Gaze up/down", "Wzrok góra/dół", "Blik omhoog/omlaag"], ["Augen-Tempo", "Eye speed", "Szybkość oczu", "Oogsnelheid"], ["Pause min", "Pause min", "Przerwa min", "Pauze min"], ["Pause max", "Pause max", "Przerwa maks", "Pauze max"], ["Blinzel-Dauer", "Blink duration", "Czas mrugnięcia", "Knipperduur"], ["Blinzeln ab", "Blink from", "Mruganie od", "Knipperen vanaf"], ["Blinzeln bis", "Blink to", "Mruganie do", "Knipperen tot"], ["Doppelblinzeln", "Double blink", "Podwójne mrugnięcie", "Dubbel knipperen"], ["Arduino-Sketch", "Arduino sketch", "Szkic Arduino", "Arduino-sketch"], ["Schließen", "Close", "Zamknij", "Sluiten"], ["Welches ESP32-Board?", "Which ESP32 board?", "Która płytka ESP32?", "Welk ESP32-board?"], ["Empfohlene Pins übernehmen", "Use recommended pins", "Użyj zalecanych pinów", "Aanbevolen pins gebruiken"], ["Nutzbar: GPIO 0–10, 20, 21.", "Usable: GPIO 0–10, 20, 21.", "Dostępne: GPIO 0–10, 20, 21.", "Bruikbaar: GPIO 0–10, 20, 21."], ["CS links", "CS left", "CS lewe", "CS links"], ["CS rechts", "CS right", "CS prawe", "CS rechts"], ["SPI-Takt", "SPI clock", "Zegar SPI", "SPI-klok"], ["Drehung links", "Rotation left", "Obrót lewe", "Rotatie links"], ["Drehung rechts", "Rotation right", "Obrót prawe", "Rotatie rechts"], ["0° (normal)", "0° (normal)", "0° (normalnie)", "0° (normaal)"], ["90° im Uhrzeigersinn", "90° clockwise", "90° zgodnie z zegarem", "90° met de klok mee"], ["270° im Uhrzeigersinn", "270° clockwise", "270° zgodnie z zegarem", "270° met de klok mee"], ["0° gespiegelt", "0° mirrored", "0° lustrzanie", "0° gespiegeld"], ["90° gespiegelt", "90° mirrored", "90° lustrzanie", "90° gespiegeld"], ["180° gespiegelt", "180° mirrored", "180° lustrzanie", "180° gespiegeld"], ["270° gespiegelt", "270° mirrored", "270° lustrzanie", "270° gespiegeld"], ["Alle Pins passen zu diesem Board.", "All pins fit this board.", "Wszystkie piny pasują do tej płytki.", "Alle pins passen bij dit board."], ["Code kopieren", "Copy code", "Kopiuj kod", "Code kopiëren"], ["Als .ino speichern", "Save as .ino", "Zapisz jako .ino", "Opslaan als .ino"], ["Blickrichtung ziehen", "Drag gaze direction", "Przeciągnij kierunek wzroku", "Kijkrichting slepen"], ["Name für dein Design", "Name for your design", "Nazwa projektu", "Naam voor je ontwerp"], ["Auf Vorlagenwert zurücksetzen", "Reset to preset value", "Przywróć wartość szablonu", "Terugzetten naar sjabloonwaarde"], ["zurücksetzen", "reset", "przywróć", "terugzetten"], ["0 = aus", "0 = off", "0 = wył.", "0 = uit"], ["− traurig · + böse", "− sad · + angry", "− smutny · + zły", "− verdrietig · + boos"], ["klein = spitzer, Enden flacher", "small = sharper, flatter ends", "mniej = ostrzej, płaskie końce", "klein = scherper, vlakkere uiteinden"], ["Verdrahtung: VCC → 3V3, GND → GND, die übrigen Kabel wie oben eingestellt. Arduino IDE: Bibliothek „LovyanGFX“ installieren,", "Wiring: VCC → 3V3, GND → GND, other wires as set above. Arduino IDE: install the “LovyanGFX” library,", "Okablowanie: VCC → 3V3, GND → GND, pozostałe przewody jak ustawiono wyżej. Arduino IDE: zainstaluj bibliotekę „LovyanGFX”,", "Bedrading: VCC → 3V3, GND → GND, overige draden zoals hierboven ingesteld. Arduino IDE: installeer de bibliotheek „LovyanGFX”,"], ["Neuen Sketch anlegen, Code einfügen, hochladen.", "Create a new sketch, paste the code, upload.", "Utwórz nowy szkic, wklej kod, wgraj.", "Nieuwe sketch maken, code plakken, uploaden."], ["Board „ESP32C3 Dev Module“, USB CDC On Boot „Enabled“.", "board “ESP32C3 Dev Module”, USB CDC On Boot “Enabled”.", "płytka „ESP32C3 Dev Module”, USB CDC On Boot „Enabled”.", "board „ESP32C3 Dev Module”, USB CDC On Boot „Enabled”."], ["Board „ESP32 Dev Module“. Falls der Upload hängt: beim „Connecting…“ den BOOT-Taster gedrückt halten.", "board “ESP32 Dev Module”. If the upload hangs: hold the BOOT button during “Connecting…”.", "płytka „ESP32 Dev Module”. Jeśli wgrywanie się zawiesza: przytrzymaj przycisk BOOT podczas „Connecting…”.", "board „ESP32 Dev Module”. Blijft het uploaden hangen: houd de BOOT-knop ingedrukt tijdens „Connecting…”."], ["Board „ESP32S3 Dev Module“. Beim USB-Anschluss „USB“ (nicht „UART“) zusätzlich USB CDC On Boot „Enabled“.", "board “ESP32S3 Dev Module”. On the “USB” port (not “UART”) also set USB CDC On Boot to “Enabled”.", "płytka „ESP32S3 Dev Module”. Przy porcie „USB” (nie „UART”) ustaw też USB CDC On Boot na „Enabled”.", "board „ESP32S3 Dev Module”. Bij de „USB”-poort (niet „UART”) ook USB CDC On Boot op „Enabled”."], ["Hardware-SPI: SCK = GPIO18, MOSI = GPIO23. Gut nutzbar: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Hardware SPI: SCK = GPIO18, MOSI = GPIO23. Good to use: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Sprzętowe SPI: SCK = GPIO18, MOSI = GPIO23. Dobre do użycia: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Hardware-SPI: SCK = GPIO18, MOSI = GPIO23. Goed bruikbaar: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33."], ["Gleicher Chip wie die 30-Pin-Variante. Die zusätzlichen Pins sind GPIO 0 und 6–11. Die Pins 6–11 (SD0–SD3, CLK, CMD) gehören zum Flash und sind tabu.", "Same chip as the 30-pin version. The extra pins are GPIO 0 and 6–11. Pins 6–11 (SD0–SD3, CLK, CMD) belong to the flash and must not be used.", "Ten sam układ co wersja 30-pinowa. Dodatkowe piny to GPIO 0 i 6–11. Piny 6–11 (SD0–SD3, CLK, CMD) należą do pamięci flash i nie wolno ich używać.", "Zelfde chip als de 30-pins variant. De extra pins zijn GPIO 0 en 6–11. Pins 6–11 (SD0–SD3, CLK, CMD) horen bij het flashgeheugen en zijn taboe."], ["Gut nutzbar: GPIO 1–18, 21, 38–42. Das S3 ist deutlich schneller und eignet sich gut für zwei Augen.", "Good to use: GPIO 1–18, 21, 38–42. The S3 is much faster and well suited for two eyes.", "Dobre do użycia: GPIO 1–18, 21, 38–42. S3 jest znacznie szybszy i dobrze nadaje się do dwóch oczu.", "Goed bruikbaar: GPIO 1–18, 21, 38–42. De S3 is veel sneller en geschikt voor twee ogen."], ["ist mit dem Flash-Speicher verbunden und auf dem Board nicht herausgeführt.", "is connected to the flash memory and not broken out on the board.", "jest połączony z pamięcią flash i nie jest wyprowadzony na płytce.", "is verbonden met het flashgeheugen en niet naar buiten gevoerd."], ["ist USB D− und wird für das Hochladen gebraucht.", "is USB D− and needed for uploading.", "to USB D− i jest potrzebny do wgrywania.", "is USB D− en nodig voor het uploaden."], ["ist USB D+ und wird für das Hochladen gebraucht.", "is USB D+ and needed for uploading.", "to USB D+ i jest potrzebny do wgrywania.", "is USB D+ en nodig voor het uploaden."], ["ist ein Strapping-Pin (muss beim Start HIGH sein). Besser meiden.", "is a strapping pin (must be HIGH at boot). Better avoid.", "to pin strapping (musi być HIGH przy starcie). Lepiej unikać.", "is een strapping-pin (moet bij opstarten HIGH zijn). Beter vermijden."], ["ist ein Strapping-Pin und hängt an der Onboard-LED. Besser meiden.", "is a strapping pin connected to the onboard LED. Better avoid.", "to pin strapping podłączony do diody LED na płytce. Lepiej unikać.", "is een strapping-pin en zit aan de onboard-LED. Beter vermijden."], ["ist der BOOT-Taster. Wird er beim Start LOW gezogen, startet der Upload-Modus.", "is the BOOT button. If pulled LOW at boot, upload mode starts.", "to przycisk BOOT. Jeśli przy starcie jest LOW, uruchamia się tryb wgrywania.", "is de BOOT-knop. Wordt hij bij opstarten LOW, dan start de uploadmodus."], ["ist RX der seriellen Schnittstelle. Funktioniert mit USB CDC.", "is the serial RX. Works with USB CDC.", "to RX portu szeregowego. Działa z USB CDC.", "is RX van de seriële poort. Werkt met USB CDC."], ["ist TX der seriellen Schnittstelle. Funktioniert mit USB CDC.", "is the serial TX. Works with USB CDC.", "to TX portu szeregowego. Działa z USB CDC.", "is TX van de seriële poort. Werkt met USB CDC."], ["ist mit dem Flash-Speicher verbunden. Nicht benutzen, sonst stürzt der ESP ab.", "is connected to the flash memory. Do not use, or the ESP will crash.", "jest połączony z pamięcią flash. Nie używać, inaczej ESP się zawiesi.", "is verbonden met het flashgeheugen. Niet gebruiken, anders crasht de ESP."], ["gibt es auf dem ESP32 nicht.", "does not exist on the ESP32.", "nie istnieje w ESP32.", "bestaat niet op de ESP32."], ["ist nur ein Eingang und kann kein Signal ans Display senden.", "is input-only and cannot send a signal to the display.", "jest tylko wejściem i nie może wysyłać sygnału do wyświetlacza.", "is alleen een ingang en kan geen signaal naar het scherm sturen."], ["ist der BOOT-Taster (Strapping-Pin). Funktioniert meist, kann aber das Hochladen stören.", "is the BOOT button (strapping pin). Usually works but can interfere with uploading.", "to przycisk BOOT (pin strapping). Zwykle działa, ale może przeszkadzać we wgrywaniu.", "is de BOOT-knop (strapping-pin). Werkt meestal, maar kan het uploaden storen."], ["ist TX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.", "is the serial TX (Serial Monitor/upload). Better avoid.", "to TX portu szeregowego (monitor/wgrywanie). Lepiej unikać.", "is TX van de seriële poort (monitor/upload). Beter vermijden."], ["ist RX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.", "is the serial RX (Serial Monitor/upload). Better avoid.", "to RX portu szeregowego (monitor/wgrywanie). Lepiej unikać.", "is RX van de seriële poort (monitor/upload). Beter vermijden."], ["ist ein Strapping-Pin und hängt oft an der Onboard-LED.", "is a strapping pin and often connected to the onboard LED.", "to pin strapping, często podłączony do diody LED.", "is een strapping-pin en zit vaak aan de onboard-LED."], ["ist ein Strapping-Pin. Als CS meist unproblematisch.", "is a strapping pin. Usually fine as CS.", "to pin strapping. Jako CS zwykle bez problemu.", "is een strapping-pin. Als CS meestal geen probleem."], ["ist ein Strapping-Pin. Ist er beim Start HIGH, bootet der ESP nicht. Besser meiden.", "is a strapping pin. If HIGH at boot, the ESP won't start. Better avoid.", "to pin strapping. Jeśli przy starcie jest HIGH, ESP nie wystartuje. Lepiej unikać.", "is een strapping-pin. Is hij bij opstarten HIGH, dan start de ESP niet. Beter vermijden."], ["ist ein Strapping-Pin. Funktioniert meist, gibt beim Start aber Debug-Ausgaben.", "is a strapping pin. Usually works but prints debug output at boot.", "to pin strapping. Zwykle działa, ale przy starcie wysyła komunikaty debug.", "is een strapping-pin. Werkt meestal, maar geeft debug-uitvoer bij opstarten."], ["gibt es auf dem ESP32-S3 nicht.", "does not exist on the ESP32-S3.", "nie istnieje w ESP32-S3.", "bestaat niet op de ESP32-S3."], ["ist mit dem Flash-Speicher verbunden. Nicht benutzen.", "is connected to the flash memory. Do not use.", "jest połączony z pamięcią flash. Nie używać.", "is verbonden met het flashgeheugen. Niet gebruiken."], ["ist der BOOT-Taster (Strapping-Pin). Besser meiden.", "is the BOOT button (strapping pin). Better avoid.", "to przycisk BOOT (pin strapping). Lepiej unikać.", "is de BOOT-knop (strapping-pin). Beter vermijden."], ["ist ein Strapping-Pin. Besser meiden.", "is a strapping pin. Better avoid.", "to pin strapping. Lepiej unikać.", "is een strapping-pin. Beter vermijden."], ["ist bei Modulen mit 8 MB PSRAM (z. B. N8R8, N16R8) belegt. Nur bei Modulen ohne Octal-PSRAM nutzen.", "is used on modules with 8 MB PSRAM (e.g. N8R8, N16R8). Only use on modules without octal PSRAM.", "jest zajęty w modułach z 8 MB PSRAM (np. N8R8, N16R8). Używaj tylko w modułach bez Octal-PSRAM.", "is bezet bij modules met 8 MB PSRAM (bijv. N8R8, N16R8). Alleen gebruiken bij modules zonder octal-PSRAM."], ["ist TX der seriellen Schnittstelle.", "is the serial TX.", "to TX portu szeregowego.", "is TX van de seriële poort."], ["ist RX der seriellen Schnittstelle.", "is the serial RX.", "to RX portu szeregowego.", "is RX van de seriële poort."], ["hängt bei vielen Boards an der RGB-LED.", "is connected to the RGB LED on many boards.", "na wielu płytkach jest podłączony do diody RGB.", "zit op veel boards aan de RGB-LED."], ["keine Pin-Nummer eingetragen.", "no pin number entered.", "nie wpisano numeru pinu.", "geen pinnummer ingevuld."], ["gibt es auf diesem Board nicht.", "does not exist on this board.", "nie istnieje na tej płytce.", "bestaat niet op dit board."], ["und", "and", "i", "en"], ["liegen beide auf", "are both on", "są oba na", "zitten allebei op"], ["Jedes Kabel braucht einen eigenen Pin.", "Each wire needs its own pin.", "Każdy przewód potrzebuje własnego pinu.", "Elke draad heeft een eigen pin nodig."], ["Kopiert. In der Arduino IDE einfügen.", "Copied. Paste it into the Arduino IDE.", "Skopiowano. Wklej do Arduino IDE.", "Gekopieerd. Plak in de Arduino IDE."], ["Code markiert. Mit Strg+C kopieren.", "Code selected. Copy with Ctrl+C.", "Kod zaznaczony. Skopiuj Ctrl+C.", "Code geselecteerd. Kopieer met Ctrl+C."], ["augen.ino gespeichert. Arduino legt beim Öffnen einen Ordner „augen“ an.", "augen.ino saved. Arduino creates a folder “augen” when opening it.", "Zapisano augen.ino. Arduino przy otwarciu utworzy folder „augen”.", "augen.ino opgeslagen. Arduino maakt bij openen een map „augen” aan."], ["Sprache", "Language", "Język", "Taal"]];
+const DICT={}; { const ix=LANGS.findIndex(l=>l[0]===LANG); if(ix>0) I18N.forEach(r=>DICT[r[0]]=r[ix]); }
+const tr=s=>DICT[s]||s;
+function trAny(s){ if(DICT[s]) return DICT[s]; let m;
+  if((m=s.match(/^(.*) → GPIO$/))) return tr(m[1])+' → GPIO';
+  if((m=s.match(/^(.*) zurücksetzen$/))) return tr(m[1])+' – '+tr('zurücksetzen');
+  return s; }
+function translatePage(root){ if(LANG==='de') return;
+  const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('script,style,textarea,svg,output,canvas')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[]; let n; while(n=w.nextNode()) nodes.push(n);
+  nodes.forEach(n=>{ const v=n.nodeValue, t=v.trim(); if(!t) return; const x=trAny(t); if(x!==t) n.nodeValue=v.replace(t,x); });
+  (root||document.body).querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>['placeholder','title','aria-label'].forEach(a=>{ const v=e.getAttribute(a); if(v){ const x=trAny(v); if(x!==v) e.setAttribute(a,x); } }));
+  document.documentElement.lang=LANG; }
+const FLAGS={
+ de:'<svg viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>',
+ en:'<svg viewBox="0 0 60 30"><clipPath id="fgU"><path d="M0,0v30h60V0z"/></clipPath><clipPath id="fgV"><path d="M30,15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#fgU)"><path d="M0,0v30h60V0z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#fgV)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></g></svg>',
+ pl:'<svg viewBox="0 0 8 5"><rect width="8" height="5" fill="#fff"/><rect y="2.5" width="8" height="2.5" fill="#DC143C"/></svg>',
+ nl:'<svg viewBox="0 0 9 6"><rect width="9" height="2" fill="#AE1C28"/><rect y="2" width="9" height="2" fill="#fff"/><rect y="4" width="9" height="2" fill="#21468B"/></svg>'};
+(function(){ const box=document.getElementById('langs');
+  LANGS.forEach(([k,name])=>{ const b=document.createElement('button'); b.type='button'; b.className='lang-btn'; b.title=name; b.setAttribute('aria-pressed',k===LANG);
+    b.innerHTML=FLAGS[k]+k.toUpperCase();
+    b.onclick=()=>{ if(k===LANG) return; try{ localStorage.setItem('augenstudio.lang',k); }catch(e){} location.hash=k; location.reload(); };
+    box.appendChild(b); }); })();
+
+// ---------- Emotionen ----------
+// sym: 1 > <, 2 Herz, 3 Stern, 4 X, 5 Spirale | sonst Ausdruck über Lider, Pupille, Blick
+const EMOS=[
+ {k:'freude',n:'Freude > <',sym:1},
+ {k:'liebe',n:'Verliebt',sym:2},
+ {k:'stern',n:'Begeistert',sym:3},
+ {k:'ko',n:'K.O.',sym:4},
+ {k:'dizzy',n:'Schwindelig',sym:5},
+ {k:'froh',n:'Fröhlich',lo:0.62,lowArch:-85,up:0.04,pupil:1.12,gy:-6},
+ {k:'zwinkern',n:'Zwinkern',lo:0.55,lowArch:-80,wink:1},
+ {k:'traurig',n:'Traurig',tilt:-40,up:0.6,lo:0.2,pupil:1.2,gy:14,speed:0.4,sacc:2.2,range:0.5},
+ {k:'weinen',n:'Weinen',tilt:-44,up:0.64,lo:0.3,pupil:1.25,gy:16,speed:0.35,sacc:2.5,range:0.4,tears:1},
+ {k:'wut',n:'Wütend',tilt:50,up:0.66,lo:0.3,pupil:0.7,speed:1.6,sacc:0.5},
+ {k:'schreck',n:'Erschrocken',up:0,lo:0,pupil:0.45,iris:0.82,jitter:1.5,noBlink:1,speed:2,sacc:0.3},
+ {k:'aufgeregt',n:'Aufgeregt',pupil:1.35,speed:2.6,sacc:0.22,range:1.2,jitter:1.2,blinkMul:0.35},
+ {k:'muede',n:'Müde',up:0.68,lo:0.25,gy:10,speed:0.3,sacc:2.5,range:0.4,droop:0.3},
+ {k:'skeptisch',n:'Misstrauisch',up:0.66,lo:0.62,tilt:12,pupil:0.85,scan:1},
+ {k:'neugierig',n:'Neugierig',up:0,asym:0.62,pupil:1.2,gy:-12,speed:1.3},
+ {k:'verlegen',n:'Verlegen',up:0.45,pupil:1.15,gx:-24,gy:18,speed:0.6,sacc:1.6,range:0.3,blush:1},
+];
+const EMO_DEF={sym:0,up:null,lo:null,tilt:null,arch:null,lowArch:null,pupil:1,iris:1,gx:0,gy:0,speed:1,sacc:1,range:1,jitter:0,droop:0,asym:0,
+  scan:0,tears:0,blush:0,wink:0,noBlink:0,blinkMul:1};
+EMOS.forEach(e=>{ for(const k in EMO_DEF) if(!(k in e)) e[k]=EMO_DEF[k]; });
+
+// ---------- Schema ----------
+const SCHEMA = [
+ {sec:'Augapfel', open:false, items:[
+  {k:'sclera',t:'color',l:'Augenweiß',d:'#f5f3ee'},
+  {k:'shade',t:'range',l:'Randschatten',min:0,max:40,d:14,u:'px'},
+  {k:'redness',t:'range',l:'Rötung',min:0,max:100,d:0,u:'%'},
+  {k:'fur',t:'color',l:'Lidfarbe',d:'#0a0a0a'},
+  {sub:'Adern'},
+  {k:'veins',t:'range',l:'Anzahl',min:0,max:40,d:0,u:''},
+  {k:'veinCol',t:'color',l:'Farbe',d:'#b3121b'},
+  {k:'veinLen',t:'range',l:'Länge',min:10,max:100,d:60,u:'%'},
+  {k:'veinBranch',t:'range',l:'Verzweigung',min:0,max:100,d:40,u:'%'},
+  {k:'veinWidth',t:'range',l:'Dicke',min:1,max:2,d:1,u:'px'},
+  {k:'veinSeed',t:'range',l:'Muster',min:1,max:99,d:7,u:''},
+ ]},
+ {sec:'Iris', open:true, items:[
+  {k:'irisR',t:'range',l:'Größe',min:20,max:118,d:80,u:'px'},
+  {k:'irisGrad',t:'select',l:'Verlauf',d:0,opts:['Rund (außen → innen)','Senkrecht (oben → unten)']},
+  {k:'irisFix',t:'select',l:'Iris',d:0,opts:['bewegt sich mit','steht fest, nur Pupille bewegt']},
+  {k:'irisOut',t:'color',l:'Farbe außen/oben',d:'#3c2312'},
+  {k:'irisIn',t:'color',l:'Farbe innen/unten',d:'#8a5a2c'},
+  {k:'limbus',t:'range',l:'Rand dunkel',min:0,max:14,d:4,u:'px'},
+  {k:'limbusCol',t:'color',l:'Randfarbe',d:'#1e120a'},
+  {k:'strands',t:'range',l:'Strahlen',min:0,max:60,d:20,u:''},
+  {k:'strandCol',t:'color',l:'Strahlenfarbe',d:'#a8733f'},
+  {k:'strandLen',t:'range',l:'Strahlenlänge',min:10,max:100,d:70,u:'%'},
+ ]},
+ {sec:'Pupille', open:true, items:[
+  {k:'pupilShape',t:'select',l:'Form',d:0,opts:['Rund','Schlitz (Katze)','Herz','Ring','Ziege (quer)']},
+  {k:'pupilR',t:'range',l:'Größe',min:4,max:120,d:44,u:'px'},
+  {k:'pupilRatio',t:'range',l:'Schlitz-Breite',min:10,max:100,d:60,u:'%'},
+  {k:'pupilCol',t:'color',l:'Farbe',d:'#0f0805'},
+  {k:'glow',t:'range',l:'Leuchten',min:0,max:40,d:0,u:'px'},
+  {k:'glowCol',t:'color',l:'Leuchtfarbe',d:'#ff3020'},
+  {k:'breath',t:'range',l:'Atmen',min:0,max:40,d:6,u:'%'},
+  {k:'breathMs',t:'range',l:'Atem-Takt',min:400,max:8000,d:3500,u:'ms',step:100},
+ ]},
+ {sec:'Glanzpunkte', open:false, items:[
+  {k:'shine1',t:'range',l:'Groß',min:0,max:40,d:17,u:'px'},
+  {k:'shine2',t:'range',l:'Mittel',min:0,max:24,d:8,u:'px'},
+  {k:'shine3',t:'range',l:'Klein',min:0,max:12,d:4,u:'px'},
+  {k:'shineX',t:'range',l:'Position X',min:-60,max:60,d:-24,u:'px'},
+  {k:'shineY',t:'range',l:'Position Y',min:-60,max:60,d:-28,u:'px'},
+  {k:'shineCol',t:'color',l:'Farbe',d:'#ffffff'},
+  {sub:'Glanzbogen'},
+  {k:'arcW',t:'range',l:'Dicke',min:0,max:30,d:0,u:'px',hint:'0 = aus'},
+  {k:'arcR',t:'range',l:'Abstand Mitte',min:10,max:110,d:60,u:'px'},
+  {k:'arcFrom',t:'range',l:'Start',min:0,max:359,d:200,u:'°'},
+  {k:'arcSpan',t:'range',l:'Länge',min:10,max:180,d:70,u:'°'},
+  {k:'arcCol',t:'color',l:'Farbe',d:'#d6e0ee'},
+ ]},
+ {sec:'Lider & Ausdruck', open:true, items:[
+  {k:'upper',t:'range',l:'Oberlid zu',min:0,max:90,d:0,u:'%'},
+  {k:'lower',t:'range',l:'Unterlid zu',min:0,max:80,d:0,u:'%'},
+  {k:'arch',t:'range',l:'Bogen oben',min:0,max:140,d:70,u:'px'},
+  {k:'lowArch',t:'range',l:'Bogen unten',min:0,max:140,d:60,u:'px'},
+  {k:'tilt',t:'range',l:'Neigung',min:-60,max:60,d:0,u:'px',hint:'− traurig · + böse'},
+  {k:'lash',t:'range',l:'Wimpernlinie',min:0,max:10,d:0,u:'px'},
+  {k:'lashCol',t:'color',l:'Wimpernfarbe',d:'#000000'},
+  {k:'lidFollow',t:'range',l:'Lid folgt Blick',min:0,max:100,d:40,u:'%'},
+ ]},
+ {sec:'Emotionen', open:true, items:[
+  {k:'emoMode',t:'select',l:'Modus',d:0,opts:['Aus','Zufall','Der Reihe nach']},
+  {k:'emoPauseMin',t:'range',l:'Pause ab',min:1,max:60,d:6,u:'s'},
+  {k:'emoPauseMax',t:'range',l:'Pause bis',min:2,max:120,d:15,u:'s'},
+  {k:'emoDurMin',t:'range',l:'Dauer ab',min:0.5,max:20,d:2,u:'s',step:0.5},
+  {k:'emoDurMax',t:'range',l:'Dauer bis',min:0.5,max:30,d:4,u:'s',step:0.5},
+  {k:'emoTrans',t:'range',l:'Übergang',min:100,max:1500,d:350,u:'ms',step:10},
+  {sub:'Häufigkeit je Emotion (0 = aus)'},
+  ...EMOS.map(e=>({k:'w_'+e.k,t:'range',l:e.n,min:0,max:10,d:0,u:''})),
+ ]},
+ {sec:'Symbole', open:false, items:[
+  {k:'happyBg',t:'color',l:'Hintergrund',d:'#0b0f1a'},
+  {k:'happyCol',t:'color',l:'Farbe > <',d:'#ffa31a'},
+  {k:'heartCol',t:'color',l:'Farbe Herz',d:'#ff4f8b'},
+  {k:'starCol',t:'color',l:'Farbe Stern',d:'#ffd23a'},
+  {k:'koCol',t:'color',l:'Farbe X',d:'#f2f2f2'},
+  {k:'dizzyCol',t:'color',l:'Farbe Spirale',d:'#b9a6ff'},
+  {k:'tearCol',t:'color',l:'Farbe Tränen',d:'#6fc3ff'},
+  {k:'blushCol',t:'color',l:'Farbe Wangen',d:'#ff8fa8'},
+  {k:'happySize',t:'range',l:'Größe',min:20,max:110,d:78,u:'px'},
+  {k:'happyThick',t:'range',l:'Strichstärke',min:3,max:24,d:11,u:'px'},
+  {k:'happyOpen',t:'range',l:'Öffnung > <',min:12,max:70,d:26,u:'°',hint:'klein = spitzer, Enden flacher'},
+  {k:'happyRock',t:'range',l:'Drehen',min:0,max:30,d:10,u:'°'},
+  {k:'happyRockMs',t:'range',l:'Dreh-Tempo',min:150,max:1500,d:520,u:'ms',step:10},
+  {k:'happyPulse',t:'range',l:'Pulsieren',min:0,max:30,d:10,u:'%'},
+  {k:'happyPulseMs',t:'range',l:'Puls-Tempo',min:150,max:1500,d:380,u:'ms',step:10},
+  {k:'happyWiggle',t:'range',l:'Wackeln',min:0,max:15,d:1,u:'px'},
+  {k:'happyWiggleMs',t:'range',l:'Wackel-Tempo',min:60,max:600,d:180,u:'ms',step:10},
+ ]},
+ {sec:'Bewegung', open:false, items:[
+  {k:'gazeX',t:'range',l:'Blick seitlich',min:0,max:70,d:35,u:'px'},
+  {k:'gazeY',t:'range',l:'Blick hoch/runter',min:0,max:60,d:25,u:'px'},
+  {k:'speed',t:'range',l:'Augen-Tempo',min:5,max:100,d:30,u:'%'},
+  {k:'pauseMin',t:'range',l:'Pause min',min:100,max:4000,d:400,u:'ms',step:50},
+  {k:'pauseMax',t:'range',l:'Pause max',min:300,max:9000,d:3000,u:'ms',step:50},
+  {k:'center',t:'range',l:'Geradeaus',min:0,max:100,d:25,u:'%'},
+  {k:'blinkMs',t:'range',l:'Blinzel-Dauer',min:80,max:700,d:200,u:'ms',step:10},
+  {k:'blinkMin',t:'range',l:'Blinzeln ab',min:500,max:10000,d:2000,u:'ms',step:100},
+  {k:'blinkMax',t:'range',l:'Blinzeln bis',min:1000,max:15000,d:6000,u:'ms',step:100},
+  {k:'double',t:'range',l:'Doppelblinzeln',min:0,max:100,d:15,u:'%'},
+ ]},
+];
+const DEF = {}; SCHEMA.forEach(s=>s.items.forEach(i=>{ if(i.k) DEF[i.k]=i.d; }));
+
+// Vorlagen: face = passendes Gesicht
+const GLANZ={fur:'#05070c',sclera:'#05070c',shade:0,irisR:119,irisGrad:1,irisFix:1,irisOut:'#d6f000',irisIn:'#ff8a10',limbus:3,limbusCol:'#10140c',
+  strands:0,pupilShape:0,pupilR:66,pupilCol:'#040508',breath:3,shine1:8,shine2:0,shine3:0,shineX:22,shineY:-24,
+  arcW:11,arcR:48,arcFrom:282,arcSpan:66,arcCol:'#c4cfe0',arch:30,lowArch:30,gazeX:34,gazeY:26,emoMode:1,w_freude:5,w_froh:3,w_neugierig:2,w_liebe:1};
+const PRESETS_CUTE = {
+  'Panda': {face:'panda'},
+  'Hochlandrind': {face:'hochlandrind',...GLANZ},
+  'Glanzauge gelb': {face:'keins',...GLANZ},
+  'Glanzauge pink': {face:'keins',...GLANZ,irisOut:'#ff7ad9',irisIn:'#8a5cff',happyCol:'#ff7ad9'},
+  'Glanzauge türkis': {face:'keins',...GLANZ,irisOut:'#3ef0ff',irisIn:'#2a7bff',happyCol:'#3ef0ff'},
+  'Herzchen': {irisR:86,irisOut:'#5a1e4a',irisIn:'#e8649f',limbus:4,limbusCol:'#2c0a22',strands:0,pupilShape:2,pupilR:42,
+    pupilCol:'#2a0a20',shine1:20,shine2:10,shine3:5,shineX:-30,shineY:-34},
+  'Anime blau': {irisR:104,irisOut:'#0c2a5a',irisIn:'#4fb3ff',limbus:3,limbusCol:'#06142c',strands:0,pupilShape:1,pupilRatio:72,
+    pupilR:50,pupilCol:'#051024',shine1:30,shine2:14,shine3:6,shineX:-34,shineY:-38,arch:90},
+  'Katze': {face:'katze',fur:'#b86e2a',irisR:96,irisOut:'#3e6b1a',irisIn:'#c7d94a',limbus:5,limbusCol:'#1a2e0a',strands:34,strandCol:'#e6ee8a',strandLen:80,
+    pupilShape:1,pupilRatio:22,pupilR:66,breath:14,shine1:12,shine2:6,shine3:0,shineX:-30,shineY:-36},
+  'Eule': {face:'eule',fur:'#5e412a',sclera:'#2a1c10',shade:0,irisR:112,irisOut:'#8a3c00',irisIn:'#ffbf2e',limbus:6,limbusCol:'#2a1404',
+    strands:40,strandCol:'#ffd77a',strandLen:85,pupilR:46,shine1:14,shine2:6,shine3:3,shineX:-26,shineY:-30,gazeX:20,gazeY:14,speed:60,
+    pauseMin:1200,pauseMax:5000,blinkMs:320,arch:40,lowArch:40},
+  'Schläfrig': {upper:48,lower:12,tilt:-12,blinkMs:420,gazeX:16,gazeY:10,speed:10,pauseMin:1500,pauseMax:6000,center:50,lash:3},
+  'Hundeblick': {face:'teddy',fur:'#6e4628',irisR:98,irisOut:'#2a1606',irisIn:'#7a4a1e',strands:26,strandCol:'#9a6a3a',pupilR:54,
+    shine1:26,shine2:12,shine3:6,shineX:-30,shineY:-34,tilt:-24,upper:6,lowArch:40,breath:8},
+  'Frosch': {face:'frosch',fur:'#4a8f2e',sclera:'#d8e86a',shade:18,irisR:100,irisOut:'#6a5200',irisIn:'#f2c94c',strands:30,strandCol:'#ffe48a',
+    pupilShape:4,pupilRatio:45,pupilR:58,shine1:14,shine2:6,shine3:0,gazeX:18,gazeY:10,blinkMs:300,arch:40,lowArch:30},
+  'Roboter': {face:'roboter',fur:'#2a3036',sclera:'#0b1622',shade:0,irisR:70,irisOut:'#003a4a',irisIn:'#00e5ff',limbus:4,limbusCol:'#00141c',
+    strands:24,strandCol:'#7ff6ff',strandLen:100,pupilShape:3,pupilR:30,pupilCol:'#00141c',glow:8,glowCol:'#9ffcff',breath:10,breathMs:1200,
+    shine1:6,shine2:0,shine3:0,arch:0,lowArch:0,speed:80,pauseMin:600,pauseMax:2500,blinkMs:120,double:40},
+  'Alien': {face:'alien',fur:'#111111',sclera:'#060606',shade:0,irisR:116,irisOut:'#050505',irisIn:'#1a2a1a',limbus:0,strands:0,pupilR:40,
+    pupilCol:'#000000',shine1:22,shine2:10,shine3:5,shineX:-40,shineY:-46,arch:20,speed:90,gazeX:30,blinkMs:160},
+};
+const PRESETS_SPOOKY = {
+  'Feuerauge': {sclera:'#fbf3e6',shade:24,fur:'#121212',irisR:70,irisOut:'#8c1a06',irisIn:'#ff9a1f',limbus:6,limbusCol:'#3a0a02',
+    strands:44,strandCol:'#ffd166',strandLen:88,pupilR:24,breath:12,shine1:9,shine2:0,shine3:0,shineX:-18,shineY:-24,veins:10,veinLen:40},
+  'Blutunterlaufen': {face:'keins',sclera:'#f2ddd3',shade:26,redness:65,veins:30,veinCol:'#a8101a',veinLen:72,veinBranch:70,veinWidth:2,veinSeed:23,
+    irisR:62,irisOut:'#24331f',irisIn:'#6f8f58',strands:22,strandCol:'#a9c48f',pupilR:22,shine1:7,shine2:3,shine3:0,
+    upper:20,lower:12,lash:2,lashCol:'#4a0606',fur:'#2a0d0d',speed:70,pauseMin:250,pauseMax:1400,center:10,breath:18,breathMs:1200},
+  'Monster': {face:'monster',fur:'#3f5e2c',sclera:'#e8df6a',shade:30,redness:20,veins:12,veinCol:'#7a6a10',veinLen:45,irisR:92,irisOut:'#0d3a0a',
+    irisIn:'#7cff3a',limbus:8,limbusCol:'#062006',strands:50,strandCol:'#c8ff70',strandLen:90,pupilShape:1,pupilRatio:16,pupilR:72,
+    shine1:8,shine2:4,shine3:0,shineX:-30,shineY:-40,tilt:20,upper:12,lash:3,lashCol:'#1b1f17'},
+  'Skelett': {face:'skelett',fur:'#000000',sclera:'#000000',shade:0,irisR:46,irisOut:'#000000',irisIn:'#2a0000',limbus:0,strands:0,
+    pupilShape:0,pupilR:13,pupilCol:'#ff3a1e',glow:30,glowCol:'#ff1e0a',breath:35,breathMs:1600,shine1:3,shine2:0,shine3:0,shineX:-6,shineY:-6,
+    gazeX:40,gazeY:26,speed:45,blinkMin:4000,blinkMax:12000,double:0,arch:30,lowArch:30},
+  'Zombie': {face:'monster',fur:'#2f3b26',sclera:'#d8dcc0',shade:30,redness:35,veins:18,veinCol:'#7a2f22',veinLen:55,veinBranch:60,veinSeed:41,
+    irisR:70,irisOut:'#56676a',irisIn:'#c8d2d2',limbus:2,limbusCol:'#3a4646',strands:14,strandCol:'#e4eaea',strandLen:60,pupilR:10,
+    pupilCol:'#6f7a7a',breath:0,shine1:0,shine2:0,shine3:0,upper:32,lower:16,tilt:-8,speed:7,pauseMin:1800,pauseMax:7000,center:5,
+    blinkMs:600,blinkMin:6000,blinkMax:14000,double:0},
+  'Dämon': {face:'keins',fur:'#120202',sclera:'#140202',shade:0,irisR:98,irisOut:'#5a0000',irisIn:'#ffb000',limbus:5,limbusCol:'#200000',
+    strands:60,strandCol:'#ffdd55',strandLen:92,pupilShape:1,pupilRatio:14,pupilR:76,glow:10,glowCol:'#ff5a00',
+    shine1:5,shine2:0,shine3:0,shineX:-28,shineY:-40,tilt:42,upper:22,lash:4,lashCol:'#000000'},
+  'Kürbis-Glut': {face:'kuerbis',fur:'#2a0e02',sclera:'#140600',shade:0,irisR:100,irisOut:'#3a0800',irisIn:'#ffcf40',limbus:0,
+    strands:48,strandCol:'#ff8a00',strandLen:95,pupilR:18,pupilCol:'#120400',glow:18,glowCol:'#ff4a00',breath:22,breathMs:900,
+    shine1:0,shine2:0,shine3:0,arch:40},
+  'Ziege': {face:'keins',sclera:'#d9c9a0',shade:22,irisR:104,irisOut:'#6a4a00',irisIn:'#f0c040',limbus:6,limbusCol:'#2a1c00',
+    strands:36,strandCol:'#ffe08a',strandLen:80,pupilShape:4,pupilRatio:28,pupilR:64,shine1:8,shine2:0,shine3:0,shineX:-36,shineY:-36,
+    fur:'#3b2a18',speed:20,center:60},
+  'Grimmig': {upper:26,tilt:38,lowArch:30,lower:14,pupilR:30,gazeX:28,speed:55,lash:4},
+  'Vampir': {face:'vampir',fur:'#3a2a40',sclera:'#f4e8ea',shade:26,redness:30,veins:14,veinCol:'#9a0d1a',veinLen:50,irisR:74,irisOut:'#4a0006',
+    irisIn:'#e0102a',limbus:6,limbusCol:'#200003',strands:36,strandCol:'#ff6070',pupilShape:1,pupilRatio:40,pupilR:30,glow:6,glowCol:'#ff2040',
+    shine1:7,shine2:0,shine3:0,tilt:26,upper:16,lash:4,lashCol:'#14101a'},
+  'Geist': {face:'geist',fur:'#1a1c28',sclera:'#0d1020',shade:0,irisR:64,irisOut:'#0d1020',irisIn:'#5a7aff',limbus:0,strands:0,pupilShape:3,
+    pupilR:30,pupilCol:'#cfe0ff',glow:30,glowCol:'#cfe0ff',breath:30,breathMs:2600,shine1:0,shine2:0,shine3:0,speed:12,gazeX:26,gazeY:14,blinkMs:500},
+  'Hexe': {face:'hexe',fur:'#5f8f40',sclera:'#f0f2d8',shade:22,irisR:78,irisOut:'#1e4a0a',irisIn:'#9cff3a',strands:30,strandCol:'#e0ff9a',
+    pupilShape:1,pupilRatio:30,pupilR:42,shine1:8,shine2:4,shine3:0,tilt:20,upper:14,lash:3},
+  'Werwolf': {face:'keins',fur:'#2b2118',sclera:'#e9dcae',shade:26,irisR:96,irisOut:'#7a3a00',irisIn:'#ffcf3a',limbus:8,limbusCol:'#2a1000',
+    strands:50,strandCol:'#ffe48a',pupilR:18,shine1:6,shine2:0,shine3:0,tilt:44,upper:24,lash:5,speed:75,pauseMin:200,pauseMax:1200,center:10},
+  'Drache': {face:'keins',fur:'#3a1a10',sclera:'#2a0800',shade:0,irisR:116,irisOut:'#6a0e00',irisIn:'#ffb020',strands:60,strandCol:'#ffe070',
+    strandLen:100,pupilShape:1,pupilRatio:12,pupilR:80,glow:6,glowCol:'#ff4a00',shine1:6,shine2:0,shine3:0,tilt:30,upper:14,lowArch:20},
+  'Cyborg': {face:'roboter',fur:'#2a3036',sclera:'#120000',shade:0,irisR:58,irisOut:'#200000',irisIn:'#ff1a1a',limbus:0,strands:0,pupilShape:3,
+    pupilR:24,pupilCol:'#300000',glow:26,glowCol:'#ff5a3a',breath:15,breathMs:700,shine1:4,shine2:0,shine3:0,arch:0,lowArch:0,upper:30,tilt:10,
+    speed:95,pauseMin:300,pauseMax:1500,blinkMs:90},
+  'Besessen': {face:'geist',fur:'#1a1c28',sclera:'#efeee8',shade:30,redness:25,veins:20,veinCol:'#9a2020',veinSeed:63,irisR:60,irisOut:'#d8d6d0',
+    irisIn:'#f2f1ec',limbus:2,limbusCol:'#bdbab2',strands:0,pupilR:6,pupilCol:'#c8c5bd',breath:0,shine1:0,shine2:0,shine3:0,
+    speed:6,pauseMin:2500,pauseMax:8000,center:0,blinkMin:8000,blinkMax:15000,double:0},
+};
+
+let FACE = 'panda';
+let P = Object.assign({}, DEF), BASE = {...DEF};
+try{ const s = JSON.parse(localStorage.getItem('augenstudio.current')||'null'); if(s){ P = Object.assign({}, DEF, s.p||s); if(s.base) BASE=Object.assign({},DEF,s.base); if(s.face) FACE=s.face; } }catch(e){}
+
+// ---------- Gesichter ----------
+function jag(cx,cy,r1,r2,n,rot=0){ let d=''; for(let i=0;i<n*2;i++){ const a=rot+i*Math.PI/n, r=i%2?r2:r1;
+  d+=(i?'L':'M')+(cx+Math.cos(a)*r).toFixed(1)+' '+(cy+Math.sin(a)*r).toFixed(1); } return d+'Z'; }
+const EYES=[[195,200],[405,200]];
+const FACES = {
+  panda:{name:'Panda', svg:`
+    <circle cx="112" cy="78" r="70" fill="#141414"/><circle cx="488" cy="78" r="70" fill="#141414"/>
+    <ellipse cx="300" cy="235" rx="272" ry="200" fill="#f3f1ea"/>
+    <ellipse cx="192" cy="212" rx="112" ry="128" transform="rotate(22 192 212)" fill="#141414"/>
+    <ellipse cx="408" cy="212" rx="112" ry="128" transform="rotate(-22 408 212)" fill="#141414"/>
+    <ellipse cx="128" cy="350" rx="30" ry="16" fill="#f4b6b6" opacity=".7"/><ellipse cx="472" cy="350" rx="30" ry="16" fill="#f4b6b6" opacity=".7"/>
+    <ellipse cx="300" cy="332" rx="34" ry="22" fill="#141414"/>
+    <path d="M300 352v18M300 370q-24 22-46 4M300 370q24 22 46 4" stroke="#141414" stroke-width="7" fill="none" stroke-linecap="round"/>`},
+  katze:{name:'Katze', svg:`
+    <path d="M70 210L92 12L250 112Z" fill="#e39a4a"/><path d="M530 210L508 12L350 112Z" fill="#e39a4a"/>
+    <path d="M102 160L112 58L202 116Z" fill="#f5b5b8"/><path d="M498 160L488 58L398 116Z" fill="#f5b5b8"/>
+    <ellipse cx="300" cy="250" rx="268" ry="185" fill="#e39a4a"/>
+    <path d="M300 72v46M262 78l9 38M338 78l-9 38" stroke="#b86e2a" stroke-width="11" stroke-linecap="round"/>
+    <path d="M52 260h40M52 300h36M548 260h-40M548 300h-36" stroke="#b86e2a" stroke-width="10" stroke-linecap="round"/>
+    <ellipse cx="268" cy="352" rx="46" ry="32" fill="#f7eee2"/><ellipse cx="332" cy="352" rx="46" ry="32" fill="#f7eee2"/>
+    <path d="M284 318h32l-16 18Z" fill="#f08a96"/>
+    <path d="M300 336v14q-20 18-38 2M300 350q20 18 38 2" stroke="#6a3a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M230 345L80 322M230 360L84 372M370 345L520 322M370 360L516 372" stroke="#6a3a1a" stroke-width="3" stroke-linecap="round"/>`},
+  eule:{name:'Eule', svg:`
+    <path d="M70 130L40 6L190 82Z" fill="#5e412a"/><path d="M530 130L560 6L410 82Z" fill="#5e412a"/>
+    <ellipse cx="300" cy="245" rx="282" ry="196" fill="#7a5638"/>
+    <circle cx="195" cy="200" r="126" fill="#e9d6b0" stroke="#b48a5a" stroke-width="10"/>
+    <circle cx="405" cy="200" r="126" fill="#e9d6b0" stroke="#b48a5a" stroke-width="10"/>
+    <path d="M300 236L272 286L300 348L328 286Z" fill="#e8a33a"/>
+    <path d="M190 392q20 22 40 0m30 0q20 22 40 0m30 0q20 22 40 0M240 414q20 18 40 0m30 0q20 18 40 0" stroke="#5e412a" stroke-width="6" fill="none" stroke-linecap="round"/>`},
+  kuerbis:{name:'Kürbis', svg:`
+    <path d="M282 48q4-32 34-40l10 14q-22 8-22 30z" fill="#56662a"/>
+    <ellipse cx="300" cy="250" rx="290" ry="188" fill="#d9661a"/>
+    <ellipse cx="300" cy="250" rx="200" ry="192" fill="#e8781f"/>
+    <ellipse cx="300" cy="250" rx="96" ry="194" fill="#f28c2c"/>
+    <path d="M${jag(195,200,104,116,14).slice(1)}" fill="#2a0e02" stroke="#ffb347" stroke-width="5"/>
+    <path d="M${jag(405,200,104,116,14,.3).slice(1)}" fill="#2a0e02" stroke="#ffb347" stroke-width="5"/>
+    <path d="M300 300L280 336H320Z" fill="#2a0e02" stroke="#ffb347" stroke-width="4"/>
+    <path d="M130 340Q300 450 470 340L438 352L414 328L384 362L350 334L318 372L300 348L282 372L250 334L216 362L186 328L162 352Z" fill="#2a0e02" stroke="#ffb347" stroke-width="5" stroke-linejoin="round"/>`},
+  skelett:{name:'Totenkopf', svg:`
+    <path d="M300 14C472 14 566 118 566 222C566 300 526 334 486 352L474 408H126L114 352C74 334 34 300 34 222C34 118 128 14 300 14Z" fill="#e9e4d4"/>
+    <rect x="176" y="352" width="248" height="78" rx="18" fill="#e9e4d4"/>
+    <path d="M176 392H424M206 356v70M236 356v70M266 356v70M300 356v70M334 356v70M364 356v70M394 356v70" stroke="#8f8774" stroke-width="3"/>
+    <path d="${jag(195,200,100,110,16)}" fill="#050505"/><path d="${jag(405,200,100,110,16,.2)}" fill="#050505"/>
+    <path d="M300 282L272 334Q300 324 328 334Z" fill="#050505"/>
+    <path d="M300 16l-12 40 18 24-14 30M470 70l-30 26 8 22M110 300l34-6 10 22" stroke="#8f8774" stroke-width="4" fill="none" stroke-linejoin="round"/>`},
+  monster:{name:'Monster', svg:`
+    <rect x="0" y="252" width="60" height="44" rx="8" fill="#8a9097"/><rect x="540" y="252" width="60" height="44" rx="8" fill="#8a9097"/>
+    <rect x="45" y="36" width="510" height="400" rx="70" fill="#7dab5a"/>
+    <path d="M45 124V90Q45 28 110 28H490Q555 28 555 90V124L520 102L490 128L455 100L420 130L385 102L350 132L315 102L280 130L245 100L210 128L175 102L140 130L105 102L75 128Z" fill="#1b1f17"/>
+    <circle cx="195" cy="200" r="102" fill="#3f5e2c"/><circle cx="405" cy="200" r="102" fill="#3f5e2c"/>
+    <path d="M300 252L284 322H316Z" fill="#6a9449"/>
+    <path d="M340 346L470 314M360 330l8 20M390 322l8 20M420 315l8 20M448 308l8 20" stroke="#3a2a2a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M196 386H404M226 374v24M260 374v24M294 374v24M328 374v24M362 374v24" stroke="#24331a" stroke-width="7" stroke-linecap="round"/>`},
+  roboter:{name:'Roboter', svg:`
+    <path d="M300 52V16" stroke="#5d676e" stroke-width="8"/><circle cx="300" cy="14" r="13" fill="#ff4a3a"/>
+    <rect x="8" y="180" width="40" height="96" rx="10" fill="#5d676e"/><rect x="552" y="180" width="40" height="96" rx="10" fill="#5d676e"/>
+    <rect x="40" y="50" width="520" height="376" rx="36" fill="#9aa5ad"/>
+    <rect x="68" y="78" width="464" height="320" rx="24" fill="#c3ccd2"/>
+    <rect x="96" y="101" width="198" height="198" rx="30" fill="#2a3036"/><rect x="306" y="101" width="198" height="198" rx="30" fill="#2a3036"/>
+    <rect x="190" y="322" width="220" height="50" rx="10" fill="#2a3036"/>
+    <path d="M216 330v34M242 330v34M268 330v34M294 330v34M320 330v34M346 330v34M372 330v34" stroke="#6c7880" stroke-width="5"/>
+    <circle cx="86" cy="96" r="7" fill="#5d676e"/><circle cx="514" cy="96" r="7" fill="#5d676e"/><circle cx="86" cy="380" r="7" fill="#5d676e"/><circle cx="514" cy="380" r="7" fill="#5d676e"/>`},
+  alien:{name:'Alien', svg:`
+    <path d="M300 8C482 8 584 108 584 208C584 330 420 432 300 432C180 432 16 330 16 208C16 108 118 8 300 8Z" fill="#8fd16a"/>
+    <ellipse cx="190" cy="205" rx="124" ry="104" transform="rotate(25 190 205)" fill="#111"/>
+    <ellipse cx="410" cy="205" rx="124" ry="104" transform="rotate(-25 410 205)" fill="#111"/>
+    <circle cx="289" cy="322" r="5" fill="#3f6e2a"/><circle cx="311" cy="322" r="5" fill="#3f6e2a"/>
+    <path d="M268 372q32 14 64 0" stroke="#3f6e2a" stroke-width="6" fill="none" stroke-linecap="round"/>`},
+  frosch:{name:'Frosch', svg:`
+    <circle cx="195" cy="196" r="124" fill="#5fae3e"/><circle cx="405" cy="196" r="124" fill="#5fae3e"/>
+    <ellipse cx="300" cy="312" rx="290" ry="128" fill="#5fae3e"/>
+    <ellipse cx="150" cy="360" rx="34" ry="16" fill="#f39ab0" opacity=".75"/><ellipse cx="450" cy="360" rx="34" ry="16" fill="#f39ab0" opacity=".75"/>
+    <circle cx="282" cy="300" r="5" fill="#2f6a1e"/><circle cx="318" cy="300" r="5" fill="#2f6a1e"/>
+    <path d="M120 338Q300 436 480 338" stroke="#2f6a1e" stroke-width="9" fill="none" stroke-linecap="round"/>`},
+  teddy:{name:'Teddy', svg:`
+    <circle cx="108" cy="82" r="72" fill="#a8714a"/><circle cx="492" cy="82" r="72" fill="#a8714a"/>
+    <circle cx="108" cy="82" r="40" fill="#e2b68a"/><circle cx="492" cy="82" r="40" fill="#e2b68a"/>
+    <ellipse cx="300" cy="240" rx="272" ry="196" fill="#a8714a"/>
+    <ellipse cx="300" cy="344" rx="98" ry="70" fill="#e2b68a"/>
+    <ellipse cx="300" cy="314" rx="32" ry="21" fill="#3a2416"/>
+    <path d="M300 334v20M300 354q-22 20-42 4M300 354q22 20 42 4" stroke="#3a2416" stroke-width="7" fill="none" stroke-linecap="round"/>`},
+  vampir:{name:'Vampir', svg:`
+    <path d="M300 30C450 30 540 130 540 232C540 340 430 426 300 426C170 426 60 340 60 232C60 130 150 30 300 30Z" fill="#e6e1ea"/>
+    <path d="M60 236C38 112 150 16 300 16C450 16 562 112 540 236C522 160 462 104 360 106L300 150L240 106C138 104 78 160 60 236Z" fill="#14101a"/>
+    <circle cx="195" cy="202" r="112" fill="#b9a8c4" opacity=".55"/><circle cx="405" cy="202" r="112" fill="#b9a8c4" opacity=".55"/>
+    <path d="M232 360Q300 386 368 360" stroke="#7a1020" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M262 368l10 26 10-24ZM318 370l10 24 10-26Z" fill="#ffffff"/>
+    <path d="M272 396q5 10 0 18q-5-8 0-18Z" fill="#b3121b"/>`},
+  geist:{name:'Geist', svg:`
+    <path d="M300 8C462 8 562 110 562 240V432L512 402L462 432L412 402L362 432L300 402L238 432L188 402L138 432L88 402L38 432V240C38 110 138 8 300 8Z" fill="#f4f6fb"/>
+    <ellipse cx="195" cy="200" rx="104" ry="112" fill="#1a1c28"/><ellipse cx="405" cy="200" rx="104" ry="112" fill="#1a1c28"/>
+    <ellipse cx="300" cy="350" rx="34" ry="44" fill="#1a1c28"/>`},
+  hexe:{name:'Hexe', svg:`
+    <path d="M58 140q-34 130 12 270M542 140q34 130-12 270" stroke="#5a2a7a" stroke-width="34" fill="none" stroke-linecap="round"/>
+    <ellipse cx="300" cy="272" rx="252" ry="166" fill="#7fb35a"/>
+    <path d="M168 100L350 0L436 100Z" fill="#1c1426"/>
+    <ellipse cx="300" cy="98" rx="292" ry="22" fill="#1c1426"/>
+    <rect x="176" y="78" width="256" height="16" fill="#7a3fa0"/>
+    <path d="M300 250q42 52 10 92q-22 0-28-14q20-20 18-78Z" fill="#6a9a48"/>
+    <circle cx="324" cy="302" r="6" fill="#4f7a35"/>
+    <path d="M220 372q80 40 160-10" stroke="#2c3d1e" stroke-width="7" fill="none" stroke-linecap="round"/>`},
+  hochlandrind:{name:'Hochlandrind', svg:`
+    <path d="M150 128Q30 122 10 22Q64 92 176 92Z" fill="#efe2c4"/><path d="M450 128Q570 122 590 22Q536 92 424 92Z" fill="#efe2c4"/>
+    <ellipse cx="70" cy="200" rx="62" ry="26" transform="rotate(-18 70 200)" fill="#a8784c"/>
+    <ellipse cx="530" cy="200" rx="62" ry="26" transform="rotate(18 530 200)" fill="#a8784c"/>
+    <ellipse cx="300" cy="250" rx="252" ry="188" fill="#c49566"/>
+    <path d="M64 230L40 262L72 270L50 306L86 304L74 344L110 330M536 230L560 262L528 270L550 306L514 304L526 344L490 330" fill="#c49566" stroke="#a8784c" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M70 172Q90 36 300 28Q510 36 530 172L500 122L472 168L440 108L404 150L370 98L336 142L300 92L264 142L230 98L196 150L160 108L128 168L100 122Z" fill="#d9ab78"/>
+    <path d="M180 60q30 30 24 70M300 44q8 34-4 66M420 60q-30 30-24 70" stroke="#b98a58" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M140 400l20-22 16 26 18-24 18 28 20-26 18 28 20-28 18 30 20-30 18 30 20-28 18 28 20-26 18 24 16-24 20 22" fill="none" stroke="#a8784c" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="198" y="282" width="204" height="116" rx="58" fill="#f3a9b5"/>
+    <ellipse cx="256" cy="334" rx="17" ry="24" transform="rotate(-12 256 334)" fill="#d97a8c"/>
+    <ellipse cx="344" cy="334" rx="17" ry="24" transform="rotate(12 344 334)" fill="#d97a8c"/>`},
+  keins:{name:'Nur Augen', svg:''},
+};
+const facesEl=document.getElementById('faces'), faceSvg=document.getElementById('faceSvg');
+Object.entries(FACES).forEach(([k,f])=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.face=k;
+  b.textContent=f.name; b.onclick=()=>{setFace(k); persist();}; facesEl.appendChild(b); });
+function setFace(k){ FACE=FACES[k]?k:'panda'; faceSvg.innerHTML=FACES[FACE].svg;
+  facesEl.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.face===FACE)); }
+
+// ---------- Farben & Adern ----------
+const hex2rgb = h => [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const to565 = ([r,g,b]) => ((r&0xF8)<<8)|((g&0xFC)<<3)|(b>>3);
+const from565 = c => [((c>>11)&31)*255/31|0,((c>>5)&63)*255/63|0,(c&31)*255/31|0];
+const mix = (a,b,t) => a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const css = rgb => `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+const q = rgb => from565(to565(rgb));
+const hex565 = rgb => '0x'+to565(rgb).toString(16).toUpperCase().padStart(4,'0');
+const SCL_N = 6, IRIS_N = 7, GLOW_N = 5, IRIS_V_N = 24;
+
+function rng32(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function makeVeins(p,eye){
+  const segs=[], r=rng32(p.veinSeed*7919+eye*104729+1);
+  const walk=(x,y,ang,len,steps,w,depth)=>{ const L=len/steps;
+    for(let i=0;i<steps && segs.length<500;i++){ ang+=(r()-0.5)*0.9;
+      const nx=x+Math.cos(ang)*L, ny=y+Math.sin(ang)*L;
+      segs.push([Math.round(x),Math.round(y),Math.round(nx),Math.round(ny),(w>1&&i<steps/2)?2:1]);
+      if(depth<2 && r()<p.veinBranch/100*0.35) walk(nx,ny,ang+(r()<0.5?-1:1)*(0.5+r()*0.5),len*0.45,Math.max(2,steps>>1),1,depth+1);
+      x=nx; y=ny; } };
+  for(let i=0;i<p.veins;i++){ const a=r()*Math.PI*2, r0=117;
+    walk(120+Math.cos(a)*r0,120+Math.sin(a)*r0,a+Math.PI+(r()-0.5)*0.6,(117-30)*p.veinLen/100*(0.5+0.5*r()),8,p.veinWidth,0); }
+  return segs;
+}
+function palette(p){
+  const red=p.redness/100, scl=mix(hex2rgb(p.sclera),[240,176,160],red*0.45);
+  const shadeC=mix(scl.map(v=>Math.round(v*0.68)),[122,13,13],red);
+  const sclRing=[]; for(let i=0;i<=SCL_N;i++) sclRing.push(mix(shadeC,scl,i/SCL_N));
+  const io=hex2rgb(p.irisOut), ii=hex2rgb(p.irisIn), gc=hex2rgb(p.glowCol);
+  const irisRing=[]; for(let i=0;i<IRIS_N;i++) irisRing.push(mix(io,ii,i/(IRIS_N-1)));
+  const glowRing=[]; for(let i=0;i<GLOW_N;i++) glowRing.push(mix(ii,gc,(i+1)/GLOW_N));
+  const irisV=[]; for(let i=0;i<IRIS_V_N;i++) irisV.push(mix(io,ii,i/(IRIS_V_N-1)));
+  const raw={sclRing,irisRing,glowRing,irisV,arc:hex2rgb(p.arcCol),happy:hex2rgb(p.happyCol),happyBg:hex2rgb(p.happyBg),heart:hex2rgb(p.heartCol),star:hex2rgb(p.starCol),ko:hex2rgb(p.koCol),dizzy:hex2rgb(p.dizzyCol),tear:hex2rgb(p.tearCol),blush:hex2rgb(p.blushCol),fur:hex2rgb(p.fur),lash:hex2rgb(p.lashCol),limbus:hex2rgb(p.limbusCol),
+    strand:hex2rgb(p.strandCol),pupil:hex2rgb(p.pupilCol),shine:hex2rgb(p.shineCol),vein:hex2rgb(p.veinCol)};
+  const c={raw,veins:[makeVeins(p,0),makeVeins(p,1)]};
+  for(const k in raw) c[k]=Array.isArray(raw[k][0])?raw[k].map(x=>css(q(x))):css(q(raw[k]));
+  return c;
+}
+let PAL = palette(P);
+
+// ---------- Renderer (identisch zur Firmware) ----------
+function circ(c,x,y,r,col){ if(r<=0) return; c.fillStyle=col; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill(); }
+function heart(c,ix,iy,pr,col){ const r=pr*0.52; circ(c,ix-Math.trunc(r*0.9),iy-Math.trunc(r*0.35),Math.trunc(r),col); circ(c,ix+Math.trunc(r*0.9),iy-Math.trunc(r*0.35),Math.trunc(r),col);
+  c.fillStyle=col; c.beginPath(); c.moveTo(ix-Math.trunc(r*1.85),iy-Math.trunc(r*0.05)); c.lineTo(ix+Math.trunc(r*1.85),iy-Math.trunc(r*0.05)); c.lineTo(ix,iy+Math.trunc(r*1.9)); c.closePath(); c.fill(); }
+function tearDrop(c,x,y,col){ circ(c,x,y,10,col); c.fillStyle=col; c.beginPath(); c.moveTo(x-9,y-4); c.lineTo(x+9,y-4); c.lineTo(x,y-25); c.closePath(); c.fill(); }
+function drawEye(c,p,pal,gx,gy,side,L,now){
+  const veins=pal.veins[side>0?0:1];
+  c.fillStyle=pal.fur; c.fillRect(0,0,240,240);
+  circ(c,120,120,119,pal.sclRing[0]);
+  for(let i=1;i<=SCL_N;i++) circ(c,120,120,119-Math.trunc(p.shade*i/SCL_N),pal.sclRing[i]);
+  if(veins.length){ c.strokeStyle=pal.vein; c.lineWidth=1; c.beginPath();
+    for(const v of veins){ c.moveTo(v[0]+.5,v[1]+.5); c.lineTo(v[2]+.5,v[3]+.5); if(v[4]>1){ c.moveTo(v[0]+1.5,v[1]+.5); c.lineTo(v[2]+1.5,v[3]+.5);} }
+    c.stroke(); }
+  const fix=+p.irisFix===1, ix=120+Math.trunc(gx), iy=120+Math.trunc(gy), qx=fix?120:ix, qy=fix?120:iy, irR=p.irisR*(fix?1:L.iris), rin=irR-p.limbus;
+  if(p.limbus>0) circ(c,qx,qy,Math.trunc(irR),pal.limbus);
+  if(+p.irisGrad===1){ const R=Math.trunc(rin);
+    for(let dy=-R;dy<=R;dy++){ const w=Math.trunc(Math.sqrt(R*R-dy*dy)); c.fillStyle=pal.irisV[Math.trunc((dy+R)*IRIS_V_N/(2*R+1))]; c.fillRect(qx-w,qy+dy,2*w+1,1); } }
+  else for(let i=0;i<IRIS_N;i++) circ(c,qx,qy,Math.trunc(rin*(1-0.75*i/IRIS_N)),pal.irisRing[i]);
+  const pr=p.pupilR*L.pupil;
+  if(p.strands>0){ c.strokeStyle=pal.strand; c.lineWidth=1; c.beginPath();
+    for(let k=0;k<p.strands;k++){ const a=k*6.2832/p.strands+0.13*(k%3), r0=pr*1.05, r1=r0+(rin-r0)*p.strandLen/100;
+      c.moveTo(ix+Math.cos(a)*r0,iy+Math.sin(a)*r0); c.lineTo(ix+Math.cos(a)*r1,iy+Math.sin(a)*r1); }
+    c.stroke(); }
+  if(p.glow>0) for(let i=0;i<GLOW_N;i++) circ(c,ix,iy,Math.trunc(pr+p.glow*(1-i/GLOW_N)),pal.glowRing[i]);
+  const sh=+p.pupilShape; c.fillStyle=pal.pupil;
+  if(sh===0) circ(c,ix,iy,Math.trunc(pr),pal.pupil);
+  else if(sh===1){ c.beginPath(); c.ellipse(ix,iy,Math.max(1,Math.trunc(pr*p.pupilRatio/100)),Math.max(1,Math.trunc(pr)),0,0,Math.PI*2); c.fill(); }
+  else if(sh===2) heart(c,ix,iy,pr,pal.pupil);
+  else if(sh===3){ circ(c,ix,iy,Math.trunc(pr),pal.pupil); circ(c,ix,iy,Math.trunc(pr*0.55),pal.irisRing[IRIS_N-1]); }
+  else { c.beginPath(); c.ellipse(ix,iy,Math.max(1,Math.trunc(pr)),Math.max(1,Math.trunc(pr*p.pupilRatio/100)),0,0,Math.PI*2); c.fill(); }
+  arcShine(c,ix,iy,p,pal);
+  circ(c,ix+p.shineX,iy+p.shineY,p.shine1,pal.shine);
+  circ(c,ix-Math.trunc(p.shineX*0.9),iy-Math.trunc(p.shineY*0.8),p.shine2,pal.shine);
+  circ(c,ix+Math.trunc(p.shineX*0.17),iy+Math.trunc(p.shineY*1.65),p.shine3,pal.shine);
+  // Lider
+  const MEET=140, tilt=L.tilt*side*(1-L.blink), f=p.lidFollow/100;
+  const top0=-L.arch-Math.abs(L.tilt)-12-p.lash, ub=top0+(MEET-top0)*L.upC+gy*f;
+  const bot0=252+Math.max(0,L.lowArch), lb=bot0+(MEET-bot0)*L.loC+gy*f*0.5;
+  const ue=x=>{const dx=(x-120)/120; return ub+L.arch*dx*dx+tilt*dx;};
+  const le=x=>{const dx=(x-120)/120; return lb-L.lowArch*dx*dx;};
+  c.fillStyle=pal.fur; c.beginPath(); c.moveTo(0,0);
+  for(let x=0;x<=240;x+=2) c.lineTo(x,ue(x)); c.lineTo(240,0); c.closePath(); c.fill();
+  if(p.lash>0){ c.fillStyle=pal.lash; c.beginPath();
+    for(let x=0;x<=240;x+=2) c.lineTo(x,ue(x)); for(let x=240;x>=0;x-=2) c.lineTo(x,ue(x)+p.lash); c.closePath(); c.fill(); }
+  c.fillStyle=pal.fur; c.beginPath(); c.moveTo(0,240);
+  for(let x=0;x<=240;x+=2) c.lineTo(x,le(x)); c.lineTo(240,240); c.closePath(); c.fill();
+  // Wangen & Tränen
+  if(L.blush>0.3){ c.fillStyle=pal.blush; c.beginPath(); c.ellipse(120-side*48,214,26,9,0,0,Math.PI*2); c.fill(); }
+  if(L.tears>0.5){ const tx=120-side*56, y0=Math.min(196,Math.max(150,Math.trunc(le(tx))-6));
+    for(let j=0;j<2;j++){ const ph=((now+j*550)%1100)/1100; tearDrop(c,tx,Math.trunc(y0+ph*(250-y0)),pal.tear); } }
+}
+
+function arcShine(c,cx,cy,p,pal){ if(p.arcW<=0) return;
+  const r0=Math.trunc(p.arcR-p.arcW/2), r1=Math.trunc(p.arcR+p.arcW/2), a0=p.arcFrom*Math.PI/180, a1=(p.arcFrom+p.arcSpan)*Math.PI/180;
+  c.fillStyle=pal.arc; c.beginPath(); c.arc(cx,cy,r1,a0,a1); c.arc(cx,cy,Math.max(0,r0),a1,a0,true); c.closePath(); c.fill();
+  const cr=Math.trunc(p.arcW/2);
+  circ(c,cx+Math.trunc(Math.cos(a0)*p.arcR),cy+Math.trunc(Math.sin(a0)*p.arcR),cr,pal.arc);
+  circ(c,cx+Math.trunc(Math.cos(a1)*p.arcR),cy+Math.trunc(Math.sin(a1)*p.arcR),cr,pal.arc); }
+function thickLine(c,x0,y0,x1,y1,r,col){ const dx=x1-x0, dy=y1-y0, L=Math.hypot(dx,dy); if(L<0.01) return;
+  const nx=Math.trunc(-dy/L*r), ny=Math.trunc(dx/L*r); x0=Math.trunc(x0); y0=Math.trunc(y0); x1=Math.trunc(x1); y1=Math.trunc(y1);
+  c.fillStyle=col; c.beginPath(); c.moveTo(x0+nx,y0+ny); c.lineTo(x1+nx,y1+ny); c.lineTo(x1-nx,y1-ny); c.lineTo(x0-nx,y0-ny); c.closePath(); c.fill();
+  circ(c,x0,y0,Math.trunc(r),col); circ(c,x1,y1,Math.trunc(r),col); }
+function popScale(t){ if(t>=160) return 1; const x=t/160-1; return 0.55+0.45*(1+2.70158*x*x*x+1.70158*x*x); }
+function drawSymbol(c,p,pal,side,t,sym){
+  c.fillStyle=pal.fur; c.fillRect(0,0,240,240); circ(c,120,120,119,pal.happyBg);
+  const sc=popScale(t)*(1+p.happyPulse/100*Math.sin(6.2832*t/p.happyPulseMs));
+  const ph=6.2832*t/p.happyWiggleMs, cx=120+side*p.happyWiggle*Math.sin(ph), cy=120+p.happyWiggle*0.6*Math.sin(ph*0.5+1.3);
+  const rot=side*p.happyRock*Math.PI/180*Math.sin(6.2832*t/p.happyRockMs), cr=Math.cos(rot), sr=Math.sin(rot), r=p.happyThick/2*sc;
+  const P2=(x,y)=>[cx+x*cr-y*sr, cy+x*sr+y*cr];
+  if(sym===1){ const L=p.happySize*sc, a=p.happyOpen*Math.PI/180, hx=L*Math.cos(a)*0.5, hy=L*Math.sin(a);
+    const T=P2(side*hx,0), E1=P2(-side*hx,-hy), E2=P2(-side*hx,hy);
+    thickLine(c,E1[0],E1[1],T[0],T[1],r,pal.happy); thickLine(c,T[0],T[1],E2[0],E2[1],r,pal.happy); }
+  else if(sym===2){ heart(c,Math.trunc(cx),Math.trunc(cy),p.happySize*0.72*sc,pal.heart); }
+  else if(sym===3){ const R=p.happySize*0.8*sc, ri=R*0.5, a0=rot+side*t*0.0015-Math.PI/2; c.fillStyle=pal.star;
+    for(let i=0;i<10;i++){ const a1=a0+i*Math.PI/5, a2=a1+Math.PI/5, r1=i%2?ri:R, r2=i%2?R:ri;
+      c.beginPath(); c.moveTo(Math.trunc(cx),Math.trunc(cy)); c.lineTo(Math.trunc(cx+Math.cos(a1)*r1),Math.trunc(cy+Math.sin(a1)*r1));
+      c.lineTo(Math.trunc(cx+Math.cos(a2)*r2),Math.trunc(cy+Math.sin(a2)*r2)); c.closePath(); c.fill(); } }
+  else if(sym===4){ const h=p.happySize*0.42*sc, A1=P2(-h,-h), A2=P2(h,h), B1=P2(-h,h), B2=P2(h,-h);
+    thickLine(c,A1[0],A1[1],A2[0],A2[1],r,pal.ko); thickLine(c,B1[0],B1[1],B2[0],B2[1],r,pal.ko); }
+  else { const k=p.happySize/78*sc, dr=Math.max(2,Math.trunc(p.happyThick*0.45*sc));
+    for(let i=0;i<90;i++){ const a=i*0.25+side*t*0.006, rr=(3+i*0.72)*k; circ(c,Math.trunc(cx+Math.cos(a)*rr),Math.trunc(cy+Math.sin(a)*rr),dr,pal.dizzy); } }
+}
+
+// ---------- Animation ----------
+const ctxL=document.getElementById('cvL').getContext('2d'), ctxR=document.getElementById('cvR').getContext('2d');
+const tgBlink=document.getElementById('tgBlink'), tgLook=document.getElementById('tgLook'), tgBreath=document.getElementById('tgBreath');
+const pad=document.getElementById('pad'), knob=document.getElementById('knob');
+const A={gx:0,gy:0,tx:0,ty:0,nextSacc:0,nextBlink:1500,blinking:false,blinkStart:0,last:0,drag:false,
+  e:-1,eph:0,et0:0,ehold:0,enext:5000,eseq:-1,rangeF:1,saccF:1,shownE:-2};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const smooth=x=>x*x*(3-2*x);
+function pickTarget(now){
+  const gX=P.gazeX*A.rangeF, gY=P.gazeY*A.rangeF;
+  if(Math.random()*100<P.center){A.tx=0;A.ty=0;}
+  else{ let x=rnd(-gX,gX), y=rnd(-gY,gY);
+    const e=(gX?(x/gX)**2:0)+(gY?(y/gY)**2:0); if(e>1){x/=Math.sqrt(e);y/=Math.sqrt(e);} A.tx=x;A.ty=y; }
+  A.nextSacc=now+rnd(P.pauseMin,Math.max(P.pauseMin,P.pauseMax))*A.saccF;
+}
+function emoList(){ return EMOS.map((e,i)=>i).filter(i=>P['w_'+EMOS[i].k]>0); }
+function emoStart(i,now){ A.e=i; A.eph=1; A.et0=now; A.ehold=rnd(P.emoDurMin,Math.max(P.emoDurMin,P.emoDurMax))*1000; A.blinking=false; }
+function emoPick(){ const l=emoList(); if(!l.length) return -1;
+  if(+P.emoMode===2){ A.eseq=(A.eseq+1)%l.length; return l[A.eseq]; }
+  let tot=0; l.forEach(i=>tot+=P['w_'+EMOS[i].k]); let r=Math.random()*tot;
+  for(const i of l){ r-=P['w_'+EMOS[i].k]; if(r<0) return i; } return l[l.length-1]; }
+function frame(now){
+  const dt=A.last?Math.min(100,now-A.last):16; A.last=now;
+  // Emotion
+  if(A.eph===0 && +P.emoMode>0 && now>=A.enext){ const i=emoPick(); if(i>=0) emoStart(i,now); else A.enext=now+2000; }
+  const E=A.e>=0?EMOS[A.e]:EMO_DEF; let ek=0, symT=-1;
+  if(A.eph){ const t=now-A.et0;
+    if(A.eph===1){ ek=Math.min(1,t/P.emoTrans); if(t>=P.emoTrans){A.eph=2;A.et0=now;} }
+    else if(A.eph===2){ ek=1; if(E.sym) symT=t; if(t>=A.ehold){A.eph=3;A.et0=now;} }
+    else { ek=Math.max(0,1-t/P.emoTrans); if(t>=P.emoTrans){ A.eph=0; A.e=-1;
+      A.enext=now+rnd(P.emoPauseMin,Math.max(P.emoPauseMin,P.emoPauseMax))*1000; A.nextBlink=now+rnd(P.blinkMin,Math.max(P.blinkMin,P.blinkMax)); } } }
+  const sym=E.sym, kk=sym?0:smooth(ek), mixK=(b,v)=>v==null?b:b+(v-b)*kk, mul=v=>1+(v-1)*kk;
+  // Blick
+  A.rangeF=mul(E.range); A.saccF=mul(E.sacc);
+  if(!A.drag && tgLook.checked && now>=A.nextSacc) pickTarget(now);
+  const sp=Math.min(0.95,P.speed/100*mul(E.speed)), k=1-Math.pow(1-sp,dt/33); A.gx+=(A.tx-A.gx)*k; A.gy+=(A.ty-A.gy)*k;
+  // Blinzeln
+  let blink=0;
+  if(sym && A.eph){ blink=A.eph===2?1:ek; }
+  else {
+    if(!A.blinking && tgBlink.checked && now>=A.nextBlink && !(E.noBlink && kk>0.5)){A.blinking=true;A.blinkStart=now;}
+    if(A.blinking){ const t=now-A.blinkStart;
+      if(t>=P.blinkMs){A.blinking=false; A.nextBlink=now+(Math.random()*100<P.double?120:rnd(P.blinkMin,Math.max(P.blinkMin,P.blinkMax))*mul(E.blinkMul));}
+      else{const h=P.blinkMs/2; blink=t<h?t/h:(P.blinkMs-t)/h;} } }
+  // Ausdruck
+  let gx=A.gx+E.gx*kk, gy=A.gy+E.gy*kk;
+  if(E.scan) gx+=((P.gazeX>0?P.gazeX:30)*Math.sin(now*6.2832/2600)-gx)*kk;
+  if(E.jitter>0 && kk>0){ gx+=(Math.random()*2-1)*E.jitter*kk*2; gy+=(Math.random()*2-1)*E.jitter*kk*2; }
+  let up=mixK(P.upper/100,E.up); const lo=mixK(P.lower/100,E.lo);
+  if(E.droop>0) up=Math.min(0.95,up+E.droop*kk*0.5*(1+Math.sin(now*6.2832/2600)));
+  const breath=tgBreath.checked?1+P.breath/100*Math.sin(now*6.2832/P.breathMs):1;
+  const base={tilt:mixK(P.tilt,E.tilt),arch:mixK(P.arch,E.arch),lowArch:mixK(P.lowArch,E.lowArch),pupil:breath*mul(E.pupil),iris:mul(E.iris),
+    tears:E.tears?kk:0,blush:E.blush?kk:0};
+  const look=side=>{ const u=Math.min(0.95,up+(side<0?E.asym*kk:0)), b=(E.wink&&side<0)?Math.max(blink,kk):blink;
+    return {...base,upC:u+(1-u)*b,loC:lo+(1-lo)*b,blink:b}; };
+  if(symT>=0){ drawSymbol(ctxL,P,PAL,1,symT,sym); drawSymbol(ctxR,P,PAL,-1,symT,sym); }
+  else { drawEye(ctxL,P,PAL,gx,gy,1,look(1),now); drawEye(ctxR,P,PAL,gx,gy,-1,look(-1),now); }
+  if(A.shownE!==A.e){ A.shownE=A.e; emoBtnEls.forEach((b,i)=>b.setAttribute('aria-pressed',i===A.e)); }
+  knob.style.transform=`translate(${(A.gx/Math.max(1,P.gazeX||70))*30}px,${(A.gy/Math.max(1,P.gazeY||60))*30}px)`;
+  requestAnimationFrame(frame);
+}
+const emoBtnEls=EMOS.map((e,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=e.n;
+  b.onclick=()=>emoStart(i,performance.now()); document.getElementById('emoBtns').appendChild(b); return b; });
+
+// ---------- Inspektor ----------
+const insp=document.getElementById('inspector'), inputs={};
+function fmt(it,v){ return it.u==='ms'&&v>=1000?(v/1000).toFixed(1)+' s':v+(it.u?' '+it.u:''); }
+SCHEMA.forEach(sec=>{
+  const d=document.createElement('details'); d.className='block'; d.open=sec.open;
+  d.innerHTML=`<summary>${sec.sec}</summary><div class="rows"></div>`;
+  const rows=d.querySelector('.rows');
+  sec.items.forEach(it=>{
+    if(it.sub){ const h=document.createElement('div'); h.className='sub'; h.textContent=it.sub; rows.appendChild(h); return; }
+    const row=document.createElement('div'); row.className='row'; const id='p_'+it.k; let ctl;
+    if(it.t==='range') ctl=`<input type="range" id="${id}" min="${it.min}" max="${it.max}" step="${it.step||1}"><output id="o_${it.k}"></output>`;
+    else if(it.t==='color') ctl=`<input type="color" id="${id}"><output id="o_${it.k}"></output>`;
+    else ctl=`<select id="${id}">${it.opts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select><span></span>`;
+    row.innerHTML=`<label for="${id}" title="${it.hint||''}">${it.l}</label>${ctl}<button type="button" class="rst same" title="Auf Vorlagenwert zurücksetzen" aria-label="${it.l} zurücksetzen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 1 0 1.6-3.7"/><path d="M3 2.5v3h3"/></svg></button>`;
+    rows.appendChild(row);
+    const el=row.querySelector('#'+id), rb=row.querySelector('.rst'); inputs[it.k]={el,it,out:row.querySelector('output'),rb};
+    rb.addEventListener('click',()=>{ P[it.k]=BASE[it.k]; sync(it.k); changed(); });
+    el.addEventListener('input',()=>{ P[it.k]=it.t==='color'?el.value:+el.value; sync(it.k); changed(); });
+  });
+  insp.appendChild(d);
+});
+function sync(k){ const {el,it,out,rb}=inputs[k]; if(el.value!=P[k]) el.value=P[k];
+  if(out) out.textContent=it.t==='color'?String(P[k]).toUpperCase():fmt(it,P[k]);
+  const same=String(P[k]).toLowerCase()===String(BASE[k]).toLowerCase(); rb.classList.toggle('same',same); rb.tabIndex=same?-1:0; }
+function syncAll(){ Object.keys(inputs).forEach(sync); }
+let saveT;
+function persist(){ clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem('augenstudio.current',JSON.stringify({p:P,face:FACE,base:BASE}));}catch(e){}},300); }
+function changed(){ PAL=palette(P); persist(); if(!drawer.hidden) renderCode(); }
+function applyDesign(obj){ const {face,...vals}=obj; P=Object.assign({},DEF,vals); BASE={...P}; if(face) setFace(face); syncAll(); changed(); }
+document.getElementById('resetAll').onclick=()=>{ P={...BASE}; syncAll(); changed(); };
+
+// ---------- Vorlagen & eigene Designs ----------
+function fillPresets(el,set){ Object.keys(set).forEach(n=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n;
+  b.onclick=()=>applyDesign(set[n]); el.appendChild(b); }); }
+fillPresets(document.getElementById('presetsCute'),PRESETS_CUTE);
+fillPresets(document.getElementById('presetsSpooky'),PRESETS_SPOOKY);
+const mineEl=document.getElementById('mine'), saveName=document.getElementById('saveName');
+function loadMine(){ try{return JSON.parse(localStorage.getItem('augenstudio.designs')||'[]');}catch(e){return [];} }
+function storeMine(l){ try{localStorage.setItem('augenstudio.designs',JSON.stringify(l));}catch(e){} }
+function renderMine(){ mineEl.innerHTML=''; const l=loadMine();
+  if(!l.length){ mineEl.innerHTML='<span class="hint" style="margin:0">'+tr('Noch keine eigenen Designs.')+'</span>'; return; }
+  l.forEach((d,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip mine';
+    b.innerHTML=`${d.name.replace(/</g,'&lt;')} <span aria-label="Löschen">×</span>`;
+    b.onclick=e=>{ if(e.target.tagName==='SPAN'){const l2=loadMine(); l2.splice(i,1); storeMine(l2); renderMine(); return;}
+      applyDesign({...d.p,face:d.face}); };
+    mineEl.appendChild(b); }); }
+document.getElementById('saveForm').addEventListener('submit',e=>{ e.preventDefault();
+  const n=saveName.value.trim()||('Design '+(loadMine().length+1)); const l=loadMine().filter(d=>d.name!==n);
+  l.push({name:n,p:{...P},face:FACE}); storeMine(l); saveName.value=''; renderMine(); });
+
+// ---------- Bedienfeld ----------
+function padMove(e){ const r=pad.getBoundingClientRect(); let x=(e.clientX-r.left)/r.width*2-1, y=(e.clientY-r.top)/r.height*2-1;
+  const m=Math.hypot(x,y); if(m>1){x/=m;y/=m;} A.tx=x*(P.gazeX||70); A.ty=y*(P.gazeY||60); }
+pad.addEventListener('pointerdown',e=>{A.drag=true;pad.setPointerCapture(e.pointerId);padMove(e);});
+pad.addEventListener('pointermove',e=>{if(A.drag)padMove(e);});
+pad.addEventListener('pointerup',()=>{A.drag=false;A.nextSacc=performance.now()+1500;});
+document.getElementById('btnBlink').onclick=()=>{A.blinking=true;A.blinkStart=performance.now();};
+document.getElementById('btnCenter').onclick=()=>{A.tx=0;A.ty=0;A.nextSacc=performance.now()+2500;};
+const eyeSize=document.getElementById('eyeSize');
+eyeSize.addEventListener('input',()=>document.documentElement.style.setProperty('--box',eyeSize.value+'px'));
+
+// ---------- Export ----------
+const PINS=[['sck','SCL'],['mosi','SDA'],['dc','DC'],['rst','RST'],['csL','CS links'],['csR','CS rechts']];
+const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const ESP32_BAD={}; [6,7,8,9,10,11].forEach(g=>ESP32_BAD[g]='ist mit dem Flash-Speicher verbunden. Nicht benutzen, sonst stürzt der ESP ab.');
+[34,35,36,37,38,39].forEach(g=>ESP32_BAD[g]='ist nur ein Eingang und kann kein Signal ans Display senden.');
+[20,24,28,29,30,31].forEach(g=>ESP32_BAD[g]='gibt es auf dem ESP32 nicht.');
+const ESP32_WARN={0:'ist der BOOT-Taster (Strapping-Pin). Funktioniert meist, kann aber das Hochladen stören.',
+  2:'ist ein Strapping-Pin und hängt oft an der Onboard-LED.',5:'ist ein Strapping-Pin. Als CS meist unproblematisch.',
+  12:'ist ein Strapping-Pin. Ist er beim Start HIGH, bootet der ESP nicht. Besser meiden.',
+  15:'ist ein Strapping-Pin. Funktioniert meist, gibt beim Start aber Debug-Ausgaben.',
+  1:'ist TX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.',3:'ist RX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.'};
+const BOARDS={
+  c3:{name:'ESP32-C3 (Super Mini, DevKitM …)',arduino:'ESP32C3 Dev Module',host:'SPI2_HOST',max:21,
+    pins:{sck:4,mosi:6,dc:3,rst:1,csL:7,csR:0},
+    ide:'Board „ESP32C3 Dev Module“, USB CDC On Boot „Enabled“.',
+    hint:'Nutzbar: GPIO 0–10, 20, 21.',
+    bad:Object.assign({18:'ist USB D− und wird für das Hochladen gebraucht.',19:'ist USB D+ und wird für das Hochladen gebraucht.'},
+      Object.fromEntries(rng(11,17).map(g=>[g,'ist mit dem Flash-Speicher verbunden und auf dem Board nicht herausgeführt.']))),
+    warn:{2:'ist ein Strapping-Pin (muss beim Start HIGH sein). Besser meiden.',8:'ist ein Strapping-Pin und hängt an der Onboard-LED. Besser meiden.',
+      9:'ist der BOOT-Taster. Wird er beim Start LOW gezogen, startet der Upload-Modus.',20:'ist RX der seriellen Schnittstelle. Funktioniert mit USB CDC.',21:'ist TX der seriellen Schnittstelle. Funktioniert mit USB CDC.'}},
+  esp32_30:{name:'ESP32 DevKit 30 Pin (WROOM-32)',arduino:'ESP32 Dev Module',host:'SPI3_HOST',max:39,
+    pins:{sck:18,mosi:23,dc:21,rst:22,csL:5,csR:4},
+    ide:'Board „ESP32 Dev Module“. Falls der Upload hängt: beim „Connecting…“ den BOOT-Taster gedrückt halten.',
+    hint:'Hardware-SPI: SCK = GPIO18, MOSI = GPIO23. Gut nutzbar: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.',
+    bad:ESP32_BAD,warn:ESP32_WARN},
+  esp32_38:{name:'ESP32 DevKit 38 Pin (WROOM-32)',arduino:'ESP32 Dev Module',host:'SPI3_HOST',max:39,
+    pins:{sck:18,mosi:23,dc:21,rst:22,csL:5,csR:4},
+    ide:'Board „ESP32 Dev Module“. Falls der Upload hängt: beim „Connecting…“ den BOOT-Taster gedrückt halten.',
+    hint:'Gleicher Chip wie die 30-Pin-Variante. Die zusätzlichen Pins sind GPIO 0 und 6–11. Die Pins 6–11 (SD0–SD3, CLK, CMD) gehören zum Flash und sind tabu.',
+    bad:ESP32_BAD,warn:ESP32_WARN},
+  s3:{name:'ESP32-S3 (DevKitC, S3 Zero/Mini …)',arduino:'ESP32S3 Dev Module',host:'SPI2_HOST',max:48,
+    pins:{sck:12,mosi:11,dc:9,rst:8,csL:10,csR:7},
+    ide:'Board „ESP32S3 Dev Module“. Beim USB-Anschluss „USB“ (nicht „UART“) zusätzlich USB CDC On Boot „Enabled“.',
+    hint:'Gut nutzbar: GPIO 1–18, 21, 38–42. Das S3 ist deutlich schneller und eignet sich gut für zwei Augen.',
+    bad:Object.assign({19:'ist USB D− und wird für das Hochladen gebraucht.',20:'ist USB D+ und wird für das Hochladen gebraucht.'},
+      Object.fromEntries(rng(22,25).map(g=>[g,'gibt es auf dem ESP32-S3 nicht.'])),
+      Object.fromEntries(rng(26,32).map(g=>[g,'ist mit dem Flash-Speicher verbunden. Nicht benutzen.']))),
+    warn:Object.assign({0:'ist der BOOT-Taster (Strapping-Pin). Besser meiden.',3:'ist ein Strapping-Pin. Besser meiden.',
+      45:'ist ein Strapping-Pin. Besser meiden.',46:'ist ein Strapping-Pin. Besser meiden.',43:'ist TX der seriellen Schnittstelle.',44:'ist RX der seriellen Schnittstelle.',
+      48:'hängt bei vielen Boards an der RGB-LED.'},
+      Object.fromEntries(rng(33,37).map(g=>[g,'ist bei Modulen mit 8 MB PSRAM (z. B. N8R8, N16R8) belegt. Nur bei Modulen ohne Octal-PSRAM nutzen.'])))},
+};
+const boardSel=document.getElementById('board'), pinsEl=document.getElementById('pins'), pinMsg=document.getElementById('pinMsg');
+Object.entries(BOARDS).forEach(([k,b])=>{ const o=document.createElement('option'); o.value=k; o.textContent=b.name; boardSel.appendChild(o); });
+let HW={board:'c3',pins:{}}; try{ const h=JSON.parse(localStorage.getItem('augenstudio.hw')||'null'); if(h&&BOARDS[h.board]) HW=h; }catch(e){}
+if(!HW.pins[HW.board]) HW.pins[HW.board]={...BOARDS[HW.board].pins};
+let PN=HW.pins[HW.board];
+function saveHW(){ try{localStorage.setItem('augenstudio.hw',JSON.stringify(HW));}catch(e){} }
+PINS.forEach(([k,l])=>{ const w=document.createElement('label'); w.htmlFor='pin_'+k;
+  w.innerHTML=`${l} → GPIO<input id="pin_${k}" type="number" min="0" max="48">`; pinsEl.appendChild(w);
+  w.querySelector('input').addEventListener('input',e=>{ PN[k]=e.target.value===''?'':+e.target.value; saveHW(); checkPins(); renderCode(); }); });
+const fw=document.createElement('label'); fw.htmlFor='pin_freq';
+fw.innerHTML=`SPI-Takt<select id="pin_freq"><option value="27000000">27 MHz</option><option value="40000000" selected>40 MHz</option><option value="80000000">80 MHz</option></select>`;
+pinsEl.appendChild(fw); fw.querySelector('select').addEventListener('change',renderCode);
+const ROT_OPTS=['0° (normal)','90° im Uhrzeigersinn','180°','270° im Uhrzeigersinn','0° gespiegelt','90° gespiegelt','180° gespiegelt','270° gespiegelt'];
+[['rotL','Drehung links'],['rotR','Drehung rechts']].forEach(([k,l])=>{ if(HW[k]==null) HW[k]=0;
+  const w=document.createElement('label'); w.htmlFor='hw_'+k; w.style.gridColumn='span 2';
+  w.innerHTML=`${l}<select id="hw_${k}">${ROT_OPTS.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select>`;
+  pinsEl.appendChild(w); const sel=w.querySelector('select'); sel.value=HW[k];
+  sel.addEventListener('change',()=>{ HW[k]=+sel.value; saveHW(); updRot(); renderCode(); }); });
+// Drehung direkt im Bedienfeld
+const rotRow=document.getElementById('rotRow'), rotChips={rotL:[],rotR:[]};
+[['rotL','Links'],['rotR','Rechts']].forEach(([k,l])=>{ const g=document.createElement('div'); g.className='rg'; g.innerHTML=`<b>${l}</b>`;
+  [0,90,180,270].forEach((deg,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=deg+'°';
+    b.title=`${deg}°`;
+    b.onclick=()=>{ HW[k]=i; saveHW(); document.getElementById('hw_'+k).value=i; updRot(); if(!drawer.hidden) renderCode(); };
+    g.appendChild(b); rotChips[k].push(b); });
+  rotRow.appendChild(g); });
+function updRot(){ ['rotL','rotR'].forEach(k=>rotChips[k].forEach((b,i)=>b.setAttribute('aria-pressed',HW[k]===i))); }
+updRot();
+function loadBoard(){ const b=BOARDS[HW.board]; boardSel.value=HW.board; PN=HW.pins[HW.board]||(HW.pins[HW.board]={...b.pins});
+  PINS.forEach(([k])=>document.getElementById('pin_'+k).value=PN[k]);
+  document.getElementById('boardHint').textContent=tr(b.hint);
+  document.getElementById('ideHint').textContent=tr('Verdrahtung: VCC → 3V3, GND → GND, die übrigen Kabel wie oben eingestellt. Arduino IDE: Bibliothek „LovyanGFX“ installieren,')+' '+tr(b.ide)+' '+tr('Neuen Sketch anlegen, Code einfügen, hochladen.');
+  checkPins(); }
+boardSel.addEventListener('change',()=>{ HW.board=boardSel.value; saveHW(); loadBoard(); renderCode(); });
+document.getElementById('pinDefaults').onclick=()=>{ HW.pins[HW.board]={...BOARDS[HW.board].pins}; saveHW(); loadBoard(); renderCode(); };
+let PIN_ISSUES=[];
+function checkPins(){ const b=BOARDS[HW.board], out=[], used={};
+  PINS.forEach(([k,l0])=>{ const l=tr(l0), g=PN[k], inp=document.getElementById('pin_'+k); let lvl='';
+    if(g===''||isNaN(g)){ out.push(['err',`${l}: ${tr('keine Pin-Nummer eingetragen.')}`]); lvl='err'; }
+    else if(g<0||g>b.max){ out.push(['err',`${l}: GPIO${g} ${tr('gibt es auf diesem Board nicht.')}`]); lvl='err'; }
+    else if(b.bad[g]){ out.push(['err',`${l}: GPIO${g} ${tr(b.bad[g])}`]); lvl='err'; }
+    else if(b.warn[g]){ out.push(['warn',`${l}: GPIO${g} ${tr(b.warn[g])}`]); lvl='warn'; }
+    if(g!==''&&!isNaN(g)){ if(used[g]){ out.push(['err',`${l} ${tr('und')} ${used[g]} ${tr('liegen beide auf')} GPIO${g}. ${tr('Jedes Kabel braucht einen eigenen Pin.')}`]); lvl='err'; } else used[g]=l; }
+    inp.classList.toggle('err',lvl==='err'); inp.classList.toggle('warn',lvl==='warn'); });
+  PIN_ISSUES=out;
+  pinMsg.innerHTML=out.length?out.map(([c,t])=>`<li class="${c}">${t}</li>`).join(''):'<li>'+tr('Alle Pins passen zu diesem Board.')+'</li>'; }
+loadBoard();
+
+const n=(v,d=2)=>Number(v).toFixed(Math.max(1,d))+'f';
+function veinArray(v){ if(!v.length) return '{ {0, 0, 0, 0, 0} }';
+  const rows=[]; for(let i=0;i<v.length;i+=6) rows.push('  '+v.slice(i,i+6).map(s=>`{${s.join(',')}}`).join(', '));
+  return '{\n'+rows.join(',\n')+'\n}'; }
+function emoTable(p){
+  const EF=['up','lo','tilt','arch','lowArch','pupil','iris','gx','gy','speed','sacc','range','jitter','droop','asym'], EB=['scan','tears','blush','wink','noBlink'];
+  const rows=EMOS.filter(e=>p['w_'+e.k]>0).map(e=>`  {${e.sym}, ${EF.map(f=>e[f]==null?'KEEP':n(e[f])).join(', ')}, ${EB.map(f=>+e[f]).join(', ')}, ${n(e.blinkMul)}, ${p['w_'+e.k]}},   // ${e.n}`);
+  return `const int EMO_N = ${rows.length};
+const Emo EMOS[] = {
+${rows.length?rows.join('\n'):'  {0, KEEP, KEEP, KEEP, KEEP, KEEP, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 1.0f, 0}   // Platzhalter'}
+};`;
+}
+function makeSketch(){
+  const p=P, pal=palette(p), raw=pal.raw, freq=document.getElementById('pin_freq').value, B=BOARDS[HW.board];
+  const arr=a=>a.map(hex565).join(', ');
+  const issues=PIN_ISSUES.filter(i=>i[0]==='err').map(i=>'// ACHTUNG: '+i[1]).join('\n');
+  return `${issues?issues+'\n\n':''}// Augen – erzeugt mit dem LCD Eye Studio (MEUWI)
+// 2x GC9A01 (240x240) an ${B.name}
+// Bibliothek: LovyanGFX | Arduino-Board: "${B.arduino}"
+//
+// Verdrahtung (beide Displays parallel, nur CS getrennt):
+//   VCC -> 3V3 | GND -> GND | SCL -> GPIO${PN.sck} | SDA -> GPIO${PN.mosi}
+//   DC  -> GPIO${PN.dc} | RST -> GPIO${PN.rst} | CS links -> GPIO${PN.csL} | CS rechts -> GPIO${PN.csR}
+
+#define LGFX_USE_V1
+#include <LovyanGFX.hpp>
+
+#define PIN_SCK   ${PN.sck}
+#define PIN_MOSI  ${PN.mosi}
+#define PIN_DC    ${PN.dc}
+#define PIN_RST   ${PN.rst}
+#define PIN_CS_L  ${PN.csL}
+#define PIN_CS_R  ${PN.csR}
+
+// Einbau-Drehung je Display (im Uhrzeigersinn): 0 = 0°, 1 = 90°, 2 = 180°, 3 = 270°, 4–7 = dasselbe gespiegelt
+#define ROT_L     ${HW.rotL||0}
+#define ROT_R     ${HW.rotR||0}
+
+class LGFX : public lgfx::LGFX_Device {
+  lgfx::Panel_GC9A01 _panel;
+  lgfx::Bus_SPI      _bus;
+public:
+  LGFX() {
+    {
+      auto cfg = _bus.config();
+      cfg.spi_host    = ${B.host};
+      cfg.spi_mode    = 0;
+      cfg.freq_write  = ${freq};
+      cfg.freq_read   = 16000000;
+      cfg.spi_3wire   = true;
+      cfg.use_lock    = true;
+      cfg.dma_channel = SPI_DMA_CH_AUTO;
+      cfg.pin_sclk    = PIN_SCK;
+      cfg.pin_mosi    = PIN_MOSI;
+      cfg.pin_miso    = -1;
+      cfg.pin_dc      = PIN_DC;
+      _bus.config(cfg);
+      _panel.setBus(&_bus);
+    }
+    {
+      auto cfg = _panel.config();
+      cfg.pin_cs       = -1;          // CS wird manuell umgeschaltet
+      cfg.pin_rst      = PIN_RST;
+      cfg.pin_busy     = -1;
+      cfg.panel_width  = 240;
+      cfg.panel_height = 240;
+      cfg.readable     = false;
+      cfg.invert       = true;        // Farben negativ? -> false
+      cfg.rgb_order    = false;       // Rot/Blau vertauscht? -> true
+      cfg.bus_shared   = false;
+      _panel.config(cfg);
+    }
+    setPanel(&_panel);
+  }
+};
+
+LGFX lcd;
+LGFX_Sprite spr(&lcd);
+
+// ================= DESIGN =================
+const uint16_t COL_FUR    = ${hex565(raw.fur)};
+const uint16_t COL_LASH   = ${hex565(raw.lash)};
+const uint16_t COL_LIMBUS = ${hex565(raw.limbus)};
+const uint16_t COL_STRAND = ${hex565(raw.strand)};
+const uint16_t COL_PUPIL  = ${hex565(raw.pupil)};
+const uint16_t COL_SHINE  = ${hex565(raw.shine)};
+const uint16_t COL_VEIN   = ${hex565(raw.vein)};
+const uint16_t COL_ARC    = ${hex565(raw.arc)};
+const uint16_t COL_HAPPY  = ${hex565(raw.happy)};
+const uint16_t COL_HAPPY_BG = ${hex565(raw.happyBg)};
+const uint16_t COL_HEART  = ${hex565(raw.heart)};
+const uint16_t COL_STAR   = ${hex565(raw.star)};
+const uint16_t COL_KO     = ${hex565(raw.ko)};
+const uint16_t COL_DIZZY  = ${hex565(raw.dizzy)};
+const uint16_t COL_TEAR   = ${hex565(raw.tear)};
+const uint16_t COL_BLUSH  = ${hex565(raw.blush)};
+const int      SCLERA_N   = ${SCL_N};
+const uint16_t SCLERA_RING[SCLERA_N + 1] = { ${arr(raw.sclRing)} };
+const int      IRIS_N     = ${IRIS_N};
+const uint16_t IRIS_RING[IRIS_N] = { ${arr(raw.irisRing)} };
+const int      GLOW_N     = ${GLOW_N};
+const uint16_t GLOW_RING[GLOW_N] = { ${arr(raw.glowRing)} };
+const int      IRIS_GRAD  = ${+p.irisGrad};      // 0 rund, 1 senkrecht
+const int      IRIS_FIX   = ${+p.irisFix};       // 1 = Iris steht fest, nur Pupille bewegt
+const int      IRIS_V_N   = ${IRIS_V_N};
+const uint16_t IRIS_V[IRIS_V_N] = { ${arr(raw.irisV)} };
+
+// Adern: x0, y0, x1, y1, Dicke – je Auge ein eigenes Muster
+const int     VEIN_NL = ${pal.veins[0].length};
+const int16_t VEINS_L[][5] = ${veinArray(pal.veins[0])};
+const int     VEIN_NR = ${pal.veins[1].length};
+const int16_t VEINS_R[][5] = ${veinArray(pal.veins[1])};
+
+const float SHADE_W     = ${n(p.shade,1)};
+const float IRIS_R      = ${n(p.irisR,1)};
+const float LIMBUS_W    = ${n(p.limbus,1)};
+const int   STRANDS     = ${p.strands};
+const float STRAND_LEN  = ${n(p.strandLen/100)};
+const int   PUPIL_SHAPE = ${+p.pupilShape};     // 0 rund, 1 Schlitz, 2 Herz, 3 Ring, 4 Ziege
+const float PUPIL_R     = ${n(p.pupilR,1)};
+const float PUPIL_RATIO = ${n(p.pupilRatio/100)};
+const float GLOW_W      = ${n(p.glow,1)};
+const float BREATH_AMP  = ${n(p.breath/100)};
+const float BREATH_MS   = ${n(p.breathMs,1)};
+const float SHINE1 = ${n(p.shine1,1)}, SHINE2 = ${n(p.shine2,1)}, SHINE3 = ${n(p.shine3,1)};
+const float SHINE_X = ${n(p.shineX,1)}, SHINE_Y = ${n(p.shineY,1)};
+const float ARC_W = ${n(p.arcW,1)}, ARC_R = ${n(p.arcR,1)}, ARC_FROM = ${n(p.arcFrom,1)}, ARC_SPAN = ${n(p.arcSpan,1)};
+
+// Symbole (Freude, Herz, Stern, X, Spirale)
+const float HAPPY_SIZE  = ${n(p.happySize,1)};
+const float HAPPY_THICK = ${n(p.happyThick,1)};
+const float HAPPY_OPEN  = ${n(p.happyOpen,1)};
+const float HAPPY_WIG   = ${n(p.happyWiggle,1)};
+const float HAPPY_ROCK  = ${n(p.happyRock,1)}, HAPPY_ROCK_MS = ${n(p.happyRockMs,1)};
+const float HAPPY_PULSE = ${n(p.happyPulse/100)}, HAPPY_PULSE_MS = ${n(p.happyPulseMs,1)};
+const float HAPPY_WIG_MS = ${n(p.happyWiggleMs,1)};
+
+const float LID_UPPER  = ${n(p.upper/100)};
+const float LID_LOWER  = ${n(p.lower/100)};
+const float ARCH_UP    = ${n(p.arch,1)};
+const float ARCH_LOW   = ${n(p.lowArch,1)};
+const float TILT       = ${n(p.tilt,1)};
+const float LASH_W     = ${n(p.lash,1)};
+const float LID_FOLLOW = ${n(p.lidFollow/100)};
+
+const float GAZE_X     = ${n(p.gazeX,1)};
+const float GAZE_Y     = ${n(p.gazeY,1)};
+const float GAZE_SPEED = ${n(p.speed/100)};
+const long  PAUSE_MIN  = ${p.pauseMin}, PAUSE_MAX = ${Math.max(p.pauseMin,p.pauseMax)};
+const long  CENTER_PCT = ${p.center};
+const long  BLINK_MS   = ${p.blinkMs};
+const long  BLINK_MIN  = ${p.blinkMin}, BLINK_MAX = ${Math.max(p.blinkMin,p.blinkMax)};
+const long  DOUBLE_PCT = ${p.double};
+
+// Emotionen
+#define KEEP -999.0f   // Wert aus dem Design übernehmen
+// Zustand eines Auges pro Bild (muss vor allen Funktionen stehen, sonst meldet Arduino "'Look' does not name a type")
+struct Look { float upC, loC, tilt, arch, lowArch, pupil, iris, blink, tears, blush; };
+struct Emo {
+  int8_t sym;          // 0 Ausdruck, 1 > <, 2 Herz, 3 Stern, 4 X, 5 Spirale
+  float up, lo, tilt, arch, lowArch, pupil, iris, gx, gy, speed, sacc, range, jitter, droop, asym;
+  uint8_t scan, tears, blush, wink, noBlink;
+  float blinkMul;
+  uint8_t weight;
+};
+const int  EMO_MODE = ${+p.emoMode};        // 0 aus, 1 Zufall, 2 der Reihe nach
+const long EMO_PAUSE_MIN = ${Math.round(p.emoPauseMin*1000)}, EMO_PAUSE_MAX = ${Math.round(Math.max(p.emoPauseMin,p.emoPauseMax)*1000)};
+const long EMO_DUR_MIN = ${Math.round(p.emoDurMin*1000)}, EMO_DUR_MAX = ${Math.round(Math.max(p.emoDurMin,p.emoDurMax)*1000)};
+const float EMO_TRANS = ${n(p.emoTrans,1)};
+${emoTable(p)}
+const Emo EMO_NONE = {0, KEEP, KEEP, KEEP, KEEP, KEEP, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 1.0f, 0};
+// ==========================================
+
+void selectEye(int eye) {
+  digitalWrite(PIN_CS_L, eye == 0 ? LOW : HIGH);
+  digitalWrite(PIN_CS_R, eye == 1 ? LOW : HIGH);
+}
+void deselect() {
+  lcd.waitDMA();
+  digitalWrite(PIN_CS_L, HIGH);
+  digitalWrite(PIN_CS_R, HIGH);
+}
+
+// MADCTL-Werte des GC9A01 für Drehung 0–7 (inkl. BGR-Bit)
+const uint8_t MADCTL_TAB[8] = { 0x08, 0x68, 0xC8, 0xA8, 0x88, 0x28, 0x48, 0xE8 };
+void setMadctl(int eye, uint8_t v) {
+  selectEye(eye);
+  lcd.startWrite();
+  lcd.writeCommand(0x36);
+  lcd.writeData(v);
+  lcd.endWrite();
+  deselect();
+}
+
+void fillHeart(int cx, int cy, float s, uint16_t c) {
+  float r = s * 0.52f;
+  spr.fillCircle(cx - (int)(r * 0.9f), cy - (int)(r * 0.35f), (int)r, c);
+  spr.fillCircle(cx + (int)(r * 0.9f), cy - (int)(r * 0.35f), (int)r, c);
+  spr.fillTriangle(cx - (int)(r * 1.85f), cy - (int)(r * 0.05f),
+                   cx + (int)(r * 1.85f), cy - (int)(r * 0.05f),
+                   cx, cy + (int)(r * 1.9f), c);
+}
+
+void arcShine(int cx, int cy) {
+  if (ARC_W <= 0) return;
+  int r0 = (int)(ARC_R - ARC_W / 2), r1 = (int)(ARC_R + ARC_W / 2);
+  spr.fillArc(cx, cy, max(0, r0), r1, ARC_FROM, ARC_FROM + ARC_SPAN, COL_ARC);
+  float a0 = ARC_FROM * 0.0174533f, a1 = (ARC_FROM + ARC_SPAN) * 0.0174533f;
+  int cr = (int)(ARC_W / 2);
+  spr.fillCircle(cx + (int)(cosf(a0) * ARC_R), cy + (int)(sinf(a0) * ARC_R), cr, COL_ARC);
+  spr.fillCircle(cx + (int)(cosf(a1) * ARC_R), cy + (int)(sinf(a1) * ARC_R), cr, COL_ARC);
+}
+
+void thickLine(float x0, float y0, float x1, float y1, float r, uint16_t c) {
+  float dx = x1 - x0, dy = y1 - y0, L = sqrtf(dx * dx + dy * dy);
+  if (L < 0.01f) return;
+  int nx = (int)(-dy / L * r), ny = (int)(dx / L * r);
+  int ax = (int)x0, ay = (int)y0, bx = (int)x1, by = (int)y1;
+  spr.fillTriangle(ax + nx, ay + ny, bx + nx, by + ny, bx - nx, by - ny, c);
+  spr.fillTriangle(ax + nx, ay + ny, bx - nx, by - ny, ax - nx, ay - ny, c);
+  spr.fillCircle(ax, ay, (int)r, c);
+  spr.fillCircle(bx, by, (int)r, c);
+}
+
+void tearDrop(int x, int y) {
+  spr.fillCircle(x, y, 10, COL_TEAR);
+  spr.fillTriangle(x - 9, y - 4, x + 9, y - 4, x, y - 25, COL_TEAR);
+}
+
+float popScale(float t) {
+  if (t >= 160) return 1.0f;
+  float x = t / 160.0f - 1.0f;
+  return 0.55f + 0.45f * (1.0f + 2.70158f * x * x * x + 1.70158f * x * x);
+}
+
+void drawSymbol(int side, float t, int sym) {
+  spr.fillScreen(COL_FUR);
+  spr.fillCircle(120, 120, 119, COL_HAPPY_BG);
+  float sc = popScale(t) * (1.0f + HAPPY_PULSE * sinf(6.2832f * t / HAPPY_PULSE_MS));
+  float ph = 6.2832f * t / HAPPY_WIG_MS;
+  float cx = 120 + side * HAPPY_WIG * sinf(ph), cy = 120 + HAPPY_WIG * 0.6f * sinf(ph * 0.5f + 1.3f);
+  float rot = side * HAPPY_ROCK * 0.0174533f * sinf(6.2832f * t / HAPPY_ROCK_MS), cr = cosf(rot), sr = sinf(rot);
+  float r = HAPPY_THICK / 2 * sc;
+  #define RX(x, y) (cx + (x) * cr - (y) * sr)
+  #define RY(x, y) (cy + (x) * sr + (y) * cr)
+  if (sym == 1) {                      // Freude > <
+    float L = HAPPY_SIZE * sc, a = HAPPY_OPEN * 0.0174533f, hx = L * cosf(a) * 0.5f, hy = L * sinf(a);
+    thickLine(RX(-side * hx, -hy), RY(-side * hx, -hy), RX(side * hx, 0), RY(side * hx, 0), r, COL_HAPPY);
+    thickLine(RX(side * hx, 0), RY(side * hx, 0), RX(-side * hx, hy), RY(-side * hx, hy), r, COL_HAPPY);
+  } else if (sym == 2) {               // Herz
+    fillHeart((int)cx, (int)cy, HAPPY_SIZE * 0.72f * sc, COL_HEART);
+  } else if (sym == 3) {               // Stern
+    float R = HAPPY_SIZE * 0.8f * sc, ri = R * 0.5f, a0 = rot + side * t * 0.0015f - 1.5708f;
+    for (int i = 0; i < 10; i++) {
+      float a1 = a0 + i * 0.6283f, a2 = a1 + 0.6283f, r1 = (i % 2) ? ri : R, r2 = (i % 2) ? R : ri;
+      spr.fillTriangle((int)cx, (int)cy, (int)(cx + cosf(a1) * r1), (int)(cy + sinf(a1) * r1),
+                       (int)(cx + cosf(a2) * r2), (int)(cy + sinf(a2) * r2), COL_STAR);
+    }
+  } else if (sym == 4) {               // K.O. X
+    float h = HAPPY_SIZE * 0.42f * sc;
+    thickLine(RX(-h, -h), RY(-h, -h), RX(h, h), RY(h, h), r, COL_KO);
+    thickLine(RX(-h, h), RY(-h, h), RX(h, -h), RY(h, -h), r, COL_KO);
+  } else {                             // Spirale
+    float k = HAPPY_SIZE / 78.0f * sc;
+    int dr = max(2, (int)(HAPPY_THICK * 0.45f * sc));
+    for (int i = 0; i < 90; i++) {
+      float a = i * 0.25f + side * t * 0.006f, rr = (3 + i * 0.72f) * k;
+      spr.fillCircle((int)(cx + cosf(a) * rr), (int)(cy + sinf(a) * rr), dr, COL_DIZZY);
+    }
+  }
+  #undef RX
+  #undef RY
+}
+
+void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
+  spr.fillScreen(COL_FUR);
+
+  // Augapfel mit Randschatten
+  spr.fillCircle(120, 120, 119, SCLERA_RING[0]);
+  for (int i = 1; i <= SCLERA_N; i++)
+    spr.fillCircle(120, 120, 119 - (int)(SHADE_W * i / SCLERA_N), SCLERA_RING[i]);
+
+  // Adern (jedes Auge eigenes Muster)
+  const int16_t (*vv)[5] = side > 0 ? VEINS_L : VEINS_R;
+  int vn = side > 0 ? VEIN_NL : VEIN_NR;
+  for (int i = 0; i < vn; i++) {
+    spr.drawLine(vv[i][0], vv[i][1], vv[i][2], vv[i][3], COL_VEIN);
+    if (vv[i][4] > 1) spr.drawLine(vv[i][0] + 1, vv[i][1], vv[i][2] + 1, vv[i][3], COL_VEIN);
+  }
+
+  // Iris
+  int ix = 120 + (int)gx, iy = 120 + (int)gy;
+  int qx = IRIS_FIX ? 120 : ix, qy = IRIS_FIX ? 120 : iy;      // Iris fest oder mitbewegt
+  float irR = IRIS_R * (IRIS_FIX ? 1.0f : L.iris), rin = irR - LIMBUS_W;
+  if (LIMBUS_W > 0) spr.fillCircle(qx, qy, (int)irR, COL_LIMBUS);
+  if (IRIS_GRAD == 1) {
+    int R = (int)rin;
+    for (int dy = -R; dy <= R; dy++) {
+      int w = (int)sqrtf((float)(R * R - dy * dy));
+      spr.drawFastHLine(qx - w, qy + dy, 2 * w + 1, IRIS_V[(dy + R) * IRIS_V_N / (2 * R + 1)]);
+    }
+  } else {
+    for (int i = 0; i < IRIS_N; i++)
+      spr.fillCircle(qx, qy, (int)(rin * (1.0f - 0.75f * i / IRIS_N)), IRIS_RING[i]);
+  }
+
+  float pr = PUPIL_R * L.pupil;
+  for (int k = 0; k < STRANDS; k++) {
+    float a  = k * 6.2832f / (float)STRANDS + 0.13f * (k % 3);
+    float r0 = pr * 1.05f, r1 = r0 + (rin - r0) * STRAND_LEN;
+    spr.drawLine(ix + (int)(cosf(a) * r0), iy + (int)(sinf(a) * r0),
+                 ix + (int)(cosf(a) * r1), iy + (int)(sinf(a) * r1), COL_STRAND);
+  }
+
+  // Leuchten um die Pupille
+  if (GLOW_W > 0)
+    for (int i = 0; i < GLOW_N; i++)
+      spr.fillCircle(ix, iy, (int)(pr + GLOW_W * (1.0f - (float)i / GLOW_N)), GLOW_RING[i]);
+
+  // Pupille
+  switch (PUPIL_SHAPE) {
+    case 0: spr.fillCircle(ix, iy, (int)pr, COL_PUPIL); break;
+    case 1: spr.fillEllipse(ix, iy, max(1, (int)(pr * PUPIL_RATIO)), max(1, (int)pr), COL_PUPIL); break;
+    case 2: fillHeart(ix, iy, pr, COL_PUPIL); break;
+    case 3: spr.fillCircle(ix, iy, (int)pr, COL_PUPIL);
+            spr.fillCircle(ix, iy, (int)(pr * 0.55f), IRIS_RING[IRIS_N - 1]); break;
+    default: spr.fillEllipse(ix, iy, max(1, (int)pr), max(1, (int)(pr * PUPIL_RATIO)), COL_PUPIL); break;
+  }
+
+  // Glanz
+  arcShine(ix, iy);
+  if (SHINE1 > 0) spr.fillCircle(ix + (int)SHINE_X, iy + (int)SHINE_Y, (int)SHINE1, COL_SHINE);
+  if (SHINE2 > 0) spr.fillCircle(ix - (int)(SHINE_X * 0.9f), iy - (int)(SHINE_Y * 0.8f), (int)SHINE2, COL_SHINE);
+  if (SHINE3 > 0) spr.fillCircle(ix + (int)(SHINE_X * 0.17f), iy + (int)(SHINE_Y * 1.65f), (int)SHINE3, COL_SHINE);
+
+  // Lider
+  const float MEET = 140;
+  float tilt = L.tilt * side * (1.0f - L.blink);
+  float top0 = -L.arch - fabsf(L.tilt) - 12 - LASH_W;
+  float ub   = top0 + (MEET - top0) * L.upC + gy * LID_FOLLOW;
+  float bot0 = 252 + max(0.0f, L.lowArch);
+  float lb   = bot0 + (MEET - bot0) * L.loC + gy * LID_FOLLOW * 0.5f;
+  for (int x = 0; x < 240; x++) {
+    float dx = (x - 120) / 120.0f;
+    int ue = (int)(ub + L.arch * dx * dx + tilt * dx);
+    if (ue > 0) spr.fillRect(x, 0, 1, ue, COL_FUR);
+    if (LASH_W > 0 && ue + LASH_W > 0) spr.fillRect(x, ue, 1, (int)LASH_W, COL_LASH);
+    int le = (int)(lb - L.lowArch * dx * dx);
+    if (le < 240) spr.fillRect(x, le, 1, 240 - le, COL_FUR);
+  }
+
+  // Wangen & Tränen
+  if (L.blush > 0.3f) spr.fillEllipse(120 - side * 48, 214, 26, 9, COL_BLUSH);
+  if (L.tears > 0.5f) {
+    int tx = 120 - side * 56;
+    float dx = (tx - 120) / 120.0f;
+    int y0 = min(196, max(150, (int)(lb - L.lowArch * dx * dx) - 6));
+    for (int j = 0; j < 2; j++) {
+      float ph = (float)((now + j * 550) % 1100) / 1100.0f;
+      tearDrop(tx, (int)(y0 + ph * (250 - y0)));
+    }
+  }
+}
+
+float mixK(float b, float v, float k) { return v <= -998.0f ? b : b + (v - b) * k; }
+float mulK(float v, float k) { return 1.0f + (v - 1.0f) * k; }
+float smooth01(float x) { return x * x * (3 - 2 * x); }
+
+float gx = 0, gy = 0, tx = 0, ty = 0, rangeF = 1, saccF = 1;
+uint32_t nextSacc = 0, nextBlink = 1500, blinkStart = 0, lastMs = 0;
+bool blinking = false;
+int emoIdx = -1, emoPh = 0, emoSeq = -1;   // emoPh: 0 keine, 1 Übergang rein, 2 halten, 3 Übergang raus
+uint32_t emoT0 = 0, emoHold = 0, nextEmo = 5000;
+
+void pickTarget(uint32_t now) {
+  float gX = GAZE_X * rangeF, gY = GAZE_Y * rangeF;
+  if (random(100) < CENTER_PCT) { tx = 0; ty = 0; }
+  else {
+    float x = random((long)(-gX), (long)gX + 1);
+    float y = random((long)(-gY), (long)gY + 1);
+    float e = (gX > 0 ? (x / gX) * (x / gX) : 0) + (gY > 0 ? (y / gY) * (y / gY) : 0);
+    if (e > 1) { float s = sqrtf(e); x /= s; y /= s; }
+    tx = x; ty = y;
+  }
+  nextSacc = now + (uint32_t)(random(PAUSE_MIN, PAUSE_MAX + 1) * saccF);
+}
+
+int pickEmo() {
+  if (EMO_N == 0 || EMOS[0].weight == 0) return -1;
+  if (EMO_MODE == 2) { emoSeq = (emoSeq + 1) % EMO_N; return emoSeq; }
+  long tot = 0;
+  for (int i = 0; i < EMO_N; i++) tot += EMOS[i].weight;
+  long r = random(tot);
+  for (int i = 0; i < EMO_N; i++) { r -= EMOS[i].weight; if (r < 0) return i; }
+  return EMO_N - 1;
+}
+
+void startEmo(int i, uint32_t now) {
+  if (i < 0) { nextEmo = now + 2000; return; }
+  emoIdx = i; emoPh = 1; emoT0 = now; blinking = false;
+  emoHold = random(EMO_DUR_MIN, EMO_DUR_MAX + 1);
+}
+
+void setup() {
+  pinMode(PIN_CS_L, OUTPUT);
+  pinMode(PIN_CS_R, OUTPUT);
+  digitalWrite(PIN_CS_L, LOW);       // beide gleichzeitig initialisieren
+  digitalWrite(PIN_CS_R, LOW);
+  lcd.init();
+  lcd.fillScreen(COL_FUR);
+  deselect();
+
+  // Drehung je Display einzeln setzen: Befehl MADCTL (0x36) direkt an das gewählte Display
+  setMadctl(0, MADCTL_TAB[ROT_L & 7]);
+  setMadctl(1, MADCTL_TAB[ROT_R & 7]);
+
+  // Verdrahtungstest: links ROT, rechts BLAU (zeigt ein Display Lila oder beide Farben -> CS-Kabel prüfen)
+  // Zum Abschalten: WIRING_TEST auf 0 setzen
+#define WIRING_TEST 1
+#if WIRING_TEST
+  // Das weiße Dreieck muss bei beiden Augen OBEN stehen, sonst ROT_L / ROT_R ändern
+  selectEye(0); lcd.fillScreen(TFT_RED);  lcd.fillTriangle(120, 18, 92, 64, 148, 64, TFT_WHITE); deselect();
+  delay(700);
+  selectEye(1); lcd.fillScreen(TFT_BLUE); lcd.fillTriangle(120, 18, 92, 64, 148, 64, TFT_WHITE); deselect();
+  delay(2500);
+#endif
+
+  // beide Displays gemeinsam löschen – setzt das Zeichenfenster bei beiden zurück
+  digitalWrite(PIN_CS_L, LOW);
+  digitalWrite(PIN_CS_R, LOW);
+  lcd.fillScreen(COL_FUR);
+  deselect();
+
+  spr.setColorDepth(16);
+  if (!spr.createSprite(240, 240)) { spr.setColorDepth(8); spr.createSprite(240, 240); }
+  randomSeed(esp_random());
+  nextEmo = millis() + random(EMO_PAUSE_MIN, EMO_PAUSE_MAX + 1);
+}
+
+void loop() {
+  uint32_t now = millis();
+  float dt = lastMs ? (float)(now - lastMs) : 16.0f;
+  if (dt > 100) dt = 100;
+  lastMs = now;
+
+  // Emotion
+  if (emoPh == 0 && EMO_MODE > 0 && now >= nextEmo) startEmo(pickEmo(), now);
+  const Emo& E = emoIdx >= 0 ? EMOS[emoIdx] : EMO_NONE;
+  float ek = 0, symT = -1;
+  if (emoPh) {
+    float t = (float)(now - emoT0);
+    if (emoPh == 1) { ek = min(1.0f, t / EMO_TRANS); if (t >= EMO_TRANS) { emoPh = 2; emoT0 = now; } }
+    else if (emoPh == 2) { ek = 1; if (E.sym) symT = t; if (t >= emoHold) { emoPh = 3; emoT0 = now; } }
+    else {
+      ek = max(0.0f, 1.0f - t / EMO_TRANS);
+      if (t >= EMO_TRANS) {
+        emoPh = 0; emoIdx = -1;
+        nextEmo = now + random(EMO_PAUSE_MIN, EMO_PAUSE_MAX + 1);
+        nextBlink = now + random(BLINK_MIN, BLINK_MAX + 1);
+      }
+    }
+  }
+  int sym = E.sym;
+  float kk = sym ? 0 : smooth01(ek);
+
+  // Blick
+  rangeF = mulK(E.range, kk);
+  saccF  = mulK(E.sacc, kk);
+  if (now >= nextSacc) pickTarget(now);
+  float sp = min(0.95f, GAZE_SPEED * mulK(E.speed, kk));
+  float k = 1.0f - powf(1.0f - sp, dt / 33.0f);
+  gx += (tx - gx) * k;
+  gy += (ty - gy) * k;
+
+  // Blinzeln
+  float blink = 0;
+  if (sym && emoPh) {
+    blink = (emoPh == 2) ? 1.0f : ek;
+  } else {
+    if (!blinking && now >= nextBlink && !(E.noBlink && kk > 0.5f)) { blinking = true; blinkStart = now; }
+    if (blinking) {
+      uint32_t t = now - blinkStart;
+      if (t >= (uint32_t)BLINK_MS) {
+        blinking = false;
+        nextBlink = now + (random(100) < DOUBLE_PCT ? 120 : (uint32_t)(random(BLINK_MIN, BLINK_MAX + 1) * mulK(E.blinkMul, kk)));
+      } else {
+        float h = BLINK_MS / 2.0f;
+        blink = (t < h) ? t / h : (BLINK_MS - t) / h;
+      }
+    }
+  }
+
+  // Ausdruck
+  float dgx = gx + E.gx * kk, dgy = gy + E.gy * kk;
+  if (E.scan) dgx += ((GAZE_X > 0 ? GAZE_X : 30) * sinf(now * 6.2832f / 2600.0f) - dgx) * kk;
+  if (E.jitter > 0 && kk > 0) {
+    dgx += (random(-100, 101) / 100.0f) * E.jitter * kk * 2;
+    dgy += (random(-100, 101) / 100.0f) * E.jitter * kk * 2;
+  }
+  float up = mixK(LID_UPPER, E.up, kk), lo = mixK(LID_LOWER, E.lo, kk);
+  if (E.droop > 0) up = min(0.95f, up + E.droop * kk * 0.5f * (1 + sinf(now * 6.2832f / 2600.0f)));
+  Look base;
+  base.tilt = mixK(TILT, E.tilt, kk);
+  base.arch = mixK(ARCH_UP, E.arch, kk);
+  base.lowArch = mixK(ARCH_LOW, E.lowArch, kk);
+  base.pupil = (1.0f + BREATH_AMP * sinf(now * 6.2832f / BREATH_MS)) * mulK(E.pupil, kk);
+  base.iris = mulK(E.iris, kk);
+  base.tears = E.tears ? kk : 0;
+  base.blush = E.blush ? kk : 0;
+
+  for (int eye = 0; eye < 2; eye++) {
+    int side = eye == 0 ? 1 : -1;
+    if (symT >= 0) drawSymbol(side, symT, sym);
+    else {
+      Look L = base;
+      float u = min(0.95f, up + (side < 0 ? E.asym * kk : 0));
+      float b = (E.wink && side < 0) ? max(blink, kk) : blink;
+      L.upC = u + (1 - u) * b;
+      L.loC = lo + (1 - lo) * b;
+      L.blink = b;
+      drawEye(dgx, dgy, side, L, now);
+    }
+    selectEye(eye);
+    spr.pushSprite(0, 0);
+    deselect();
+  }
+}
+`;
+}
+const drawer=document.getElementById('drawer'), codeEl=document.getElementById('code'), toast=document.getElementById('toast');
+function renderCode(){ codeEl.value=makeSketch(); }
+document.getElementById('openExport').onclick=()=>{renderCode(); drawer.hidden=false; toast.textContent='';};
+document.getElementById('closeExport').onclick=()=>{drawer.hidden=true;};
+drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer.hidden=true;});
+document.getElementById('copy').onclick=()=>{
+  const ok=()=>{toast.textContent=tr('Kopiert. In der Arduino IDE einfügen.');};
+  const fb=()=>{codeEl.focus(); codeEl.select(); toast.textContent=tr('Code markiert. Mit Strg+C kopieren.');};
+  try{ navigator.clipboard.writeText(codeEl.value).then(ok,fb); }catch(e){ fb(); }
+};
+// Speichern als Datei nur in der Desktop-Version (lokal geöffnete Datei)
+const saveIno=document.getElementById('saveIno');
+if(location.protocol==='file:'){ saveIno.hidden=false;
+  saveIno.onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([codeEl.value],{type:'text/plain'}));
+    a.download='augen.ino'; document.body.appendChild(a); a.click(); a.remove();
+    toast.textContent=tr('augen.ino gespeichert. Arduino legt beim Öffnen einen Ordner „augen“ an.'); }; }
+
+setFace(FACE); syncAll(); renderMine(); translatePage(); requestAnimationFrame(frame);
+</script>
+
+</body></html>
