@@ -4,11 +4,13 @@
 
 Zwei runde GC9A01-Displays werden zu lebendigen Augen: Sie blinzeln, schauen sich um und zeigen 16 Emotionen. Gesteuert wird alles von einem **ESP32-C3 Super Mini**. Die Emotion lässt sich per Handy über ein eigenes WLAN umschalten – ganz ohne neuen Code.
 
+> **Update 12/2026:** Displays jetzt an **5V** statt 3V3 (läuft stabiler). Das Tool heißt jetzt **Augen-Studio** v2.0 – neue Augen-Vorlagen, stabilerer Code, Fehler behoben.
+
 **[🇬🇧 English version below](#english)**
 
 | | |
 |---|---|
-| 🎨 **LCD Eye Studio** – Augen gestalten im Browser | **[Studio öffnen](https://meuwi.github.io/LCD-Eyes/)** |
+| 🎨 **Augen-Studio** – Augen gestalten im Browser | **[Studio öffnen](https://meuwi.github.io/LCD-Eyes/)** |
 | 🐼 **Panda-Modell** (MakerWorld) | [Cute Panda mit animierten LCD-Augen](https://makerworld.com/de/models/3590003) |
 | 🐴 **Pony-Modell** (MakerWorld) | [Pony mit animierten LCD-Augen](https://makerworld.com/de/models/3560319) |
 | 📄 **Bauanleitung** (PDF) | [Deutsch](anleitung/LCD-Augen_Anleitung_DE.pdf) · [English](anleitung/LCD-Eyes_Guide_EN.pdf) |
@@ -20,13 +22,13 @@ Zwei runde GC9A01-Displays werden zu lebendigen Augen: Sie blinzeln, schauen sic
 | Ordner / Datei | Was es ist |
 |---|---|
 | [`firmware/LCD_Augen_C3/LCD_Augen_C3.ino`](firmware/LCD_Augen_C3/LCD_Augen_C3.ino) | Fertiger Sketch für den ESP32-C3: Panda-Augen, WLAN-Steuerung, Taster |
-| [`docs/index.html`](docs/index.html) | Das LCD Eye Studio (läuft auch offline: Datei herunterladen, doppelklicken) |
+| [`docs/index.html`](docs/index.html) | Das Augen-Studio (läuft auch offline: Datei herunterladen, doppelklicken) |
 | [`anleitung/`](anleitung/) | Bauanleitung mit Materialliste, Drucken, Verkabelung, Software, Einbau, Fehlerbehebung |
 | [`bilder/`](bilder/) | Schaltplan und Bilder |
 
 ## Materialliste
 
-- 2× GC9A01 Rund-Display 1,28", 240×240, SPI, **3,3 V**
+- 2× GC9A01 Rund-Display 1,28", 240×240, SPI, mit Spannungsregler U3 auf der Rückseite
 - 1× ESP32-C3 Super Mini (USB-C)
 - Dünne Litzen (26–30 AWG), Lötkolben, Schrumpfschlauch
 - USB-C-**Daten**kabel + 5-V-Netzteil (1 A) oder Powerbank
@@ -39,7 +41,7 @@ Zwei runde GC9A01-Displays werden zu lebendigen Augen: Sie blinzeln, schauen sic
 
 | Display | ESP32-C3 | |
 |---|---|---|
-| VCC | 3V3 | beide Displays |
+| VCC | **5V** | beide Displays |
 | GND | GND | beide Displays |
 | SCL | GPIO 4 | beide Displays |
 | SDA | GPIO 6 | beide Displays |
@@ -49,7 +51,7 @@ Zwei runde GC9A01-Displays werden zu lebendigen Augen: Sie blinzeln, schauen sic
 | CS | GPIO 0 | nur rechtes Display |
 | *Taster (optional)* | *GPIO 5 ↔ GND* | |
 
-> Displays **nie an 5 V** anschließen. SCL/SDA heißen nur so – es ist SPI, kein I²C.
+> **VCC an 5V** (nicht 3V3) – die üblichen Displays mit Spannungsregler U3 laufen so stabiler. Nur falls dein Modul keinen Regler hat: 3V3. SCL/SDA heißen nur so – es ist SPI, kein I²C.
 
 ## Hochladen
 
@@ -78,9 +80,9 @@ Die Auswahl bleibt gespeichert, auch nach dem Ausschalten. WLAN-Name, Passwort o
 
 ## Eigene Augen gestalten
 
-![LCD Eye Studio](bilder/studio.jpg)
+![Augen-Studio](bilder/studio.jpg)
 
-Im **[LCD Eye Studio](https://meuwi.github.io/LCD-Eyes/)** wählst du eine Vorlage (Panda, Katze, Eule, Roboter, Halloween …), passt Iris, Pupille, Lider, Bewegung und Emotionen an und klickst auf **Board & Arduino-Code**. Der erzeugte Code läuft auf ESP32-C3, ESP32 (WROOM) und ESP32-S3.
+Im **[Augen-Studio](https://meuwi.github.io/LCD-Eyes/)** wählst du eine Vorlage (Panda, Katze, Eule, Roboter, Halloween …), passt Iris, Pupille, Lider, Bewegung und Emotionen an und klickst auf **Board & Arduino-Code**. Der erzeugte Code läuft auf ESP32-C3, ESP32 (WROOM) und ESP32-S3.
 
 Eigenes Design **mit** WLAN-Steuerung: Im erzeugten Code den Block `// ================= DESIGN =================` bis vor `// Emotionen` kopieren und im Sketch `LCD_Augen_C3.ino` an derselben Stelle ersetzen.
 
@@ -88,10 +90,11 @@ Eigenes Design **mit** WLAN-Steuerung: Im erzeugten Code den Block `// =========
 
 | Problem | Lösung |
 |---|---|
-| Display bleibt schwarz | VCC/GND, RST und DC prüfen; USB-Kabel mit Datenleitung nutzen |
+| Display bleibt schwarz | VCC an 5V? GND, RST und DC prüfen; USB-Kabel mit Datenleitung nutzen |
+| Bild instabil / Display startet neu | VCC an 5V statt 3V3; Netzteil mit mind. 1 A |
 | Farben negativ | im Sketch `cfg.invert = false` |
 | Rot und Blau vertauscht | im Sketch `cfg.rgb_order = true` |
-| Bildstreifen | `cfg.freq_write = 27000000` |
+| Bildstreifen | `cfg.freq_write = 20000000` (Standard ist 27 MHz) |
 | Augen vertauscht | `PIN_CS_L` und `PIN_CS_R` tauschen |
 | WLAN taucht nicht auf / verbindet nicht | Handy näher ran; manche C3-Boards haben eine schwache Antenne |
 
@@ -104,13 +107,13 @@ Ausführlich: [Bauanleitung (PDF)](anleitung/LCD-Augen_Anleitung_DE.pdf)
 
 Two round GC9A01 displays become living eyes: they blink, look around and show 16 emotions, driven by an **ESP32-C3 Super Mini**. Switch the emotion from your phone over the board's own Wi-Fi – no new upload needed.
 
-- **LCD Eye Studio** (design your own eyes in the browser): **[open](https://meuwi.github.io/LCD-Eyes/)**
+- **Eye Studio** (design your own eyes in the browser): **[open](https://meuwi.github.io/LCD-Eyes/)**
 - **Guide (PDF):** [English](anleitung/LCD-Eyes_Guide_EN.pdf) · [Deutsch](anleitung/LCD-Augen_Anleitung_DE.pdf)
 - **Models on MakerWorld:** [Panda](https://makerworld.com/de/models/3590003) · [Pony](https://makerworld.com/de/models/3560319)
 
-**Parts:** 2× GC9A01 1.28" round display (240×240, SPI, 3.3 V), 1× ESP32-C3 Super Mini, thin wire, USB-C data cable, 12× 8 × 2 mm magnets, optional push button.
+**Parts:** 2× GC9A01 1.28" round display (240×240, SPI, with voltage regulator U3 on the back), 1× ESP32-C3 Super Mini, thin wire, USB-C data cable, 12× 8 × 2 mm magnets, optional push button.
 
-**Wiring:** VCC → 3V3, GND → GND, SCL → GPIO 4, SDA → GPIO 6, DC → GPIO 3, RST → GPIO 1 (all shared by both displays). CS left eye → GPIO 7, CS right eye → GPIO 0. Optional button: GPIO 5 ↔ GND. Never power the displays from 5 V.
+**Wiring:** VCC → **5V**, GND → GND, SCL → GPIO 4, SDA → GPIO 6, DC → GPIO 3, RST → GPIO 1 (all shared by both displays). CS left eye → GPIO 7, CS right eye → GPIO 0. Optional button: GPIO 5 ↔ GND. Use 5V for VCC – displays with regulator U3 run more stable (only modules without a regulator go to 3V3).
 
 **Upload:** Arduino IDE 2.x → install board package *esp32 by Espressif Systems* and library *LovyanGFX* → open `firmware/LCD_Augen_C3/LCD_Augen_C3.ino` → board **ESP32C3 Dev Module**, **USB CDC On Boot: Enabled** → upload. On boot the left eye flashes red, the right one blue, each with a white triangle that must point up; otherwise change `ROT_L` / `ROT_R`.
 
@@ -122,7 +125,7 @@ Two round GC9A01 displays become living eyes: they blink, look around and show 1
 
 ## Lizenz · License
 
-Code und LCD Eye Studio: [MIT](LICENSE) © MEUWI.
+Code und Augen-Studio: [MIT](LICENSE) © MEUWI.
 Die 3D-Modelle liegen auf MakerWorld und stehen unter der dort angegebenen Lizenz.
 The 3D models are published on MakerWorld under the license shown there.
 
