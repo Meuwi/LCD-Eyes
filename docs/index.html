@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>LCD Eye Studio · MEUWI</title>
+<title>Augen-Studio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,7 +38,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
   padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.brand .ver{font:500 12px var(--f-mono);color:var(--muted);margin-left:4px}
+.by{font-size:12px;color:var(--muted);text-decoration:none}
+.by b{color:var(--accent);font-weight:700}
+.by:hover{color:var(--fg)}
 .brand h1{font-family:var(--f-display);font-weight:600;font-size:22px;margin:0;letter-spacing:.2px}
 .brand span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .btn{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
@@ -162,7 +166,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 
 <header class="bar">
-  <div class="brand"><h1>LCD Eye Studio</h1><span>2 × GC9A01 · 240 × 240 px · ESP32 / C3 / S3</span></div>
+  <div class="brand"><h1>Augen-Studio <span class="ver" id="ver"></span></h1><a class="by" href="https://makerworld.com/de/@meuwi" target="_blank" rel="noopener">Powered by <b>MEUWI</b> · makerworld.com/@meuwi</a><span>2 × GC9A01 · 240 × 240 px · ESP32 / C3 / S3</span></div>
   <div class="hdr-r">
     <div class="langs" id="langs" role="group" aria-label="Sprache"></div>
     <button class="btn primary" id="openExport" type="button">Board &amp; Arduino-Code</button>
@@ -237,14 +241,16 @@ button,input,select,textarea{font:inherit;color:inherit}
   </div>
 </div>
 
+<script src="sys.js"></script>
 <script>
 // ---------- Sprachen ----------
+const STUDIO_VER='2.0';
 const LANGS=[['de','Deutsch'],['en','English'],['pl','Polski'],['nl','Nederlands']];
 let LANG='de';
 try{ LANG=localStorage.getItem('augenstudio.lang')||'de'; }catch(e){}
 { const h=(location.hash||'').slice(1); if(LANGS.some(l=>l[0]===h)) LANG=h; }
 if(!LANGS.some(l=>l[0]===LANG)) LANG='de';
-const I18N=[["Board & Arduino-Code", "Board & Arduino code", "Płytka i kod Arduino", "Board & Arduino-code"], ["links = CS links · rechts = CS rechts · Vorschau in echter Display-Auflösung", "left = CS left · right = CS right · preview at real display resolution", "lewe = CS lewe · prawe = CS prawe · podgląd w rzeczywistej rozdzielczości", "links = CS links · rechts = CS rechts · voorbeeld in echte schermresolutie"], ["Blick ziehen", "Drag gaze", "Przeciągnij wzrok", "Blik slepen"], ["Auto-Blinzeln", "Auto blink", "Auto mruganie", "Automatisch knipperen"], ["Zufälliger Blick", "Random gaze", "Losowe spojrzenie", "Willekeurige blik"], ["Pupille atmet", "Pupil breathes", "Źrenica oddycha", "Pupil ademt"], ["Blinzeln", "Blink", "Mrugnij", "Knipperen"], ["Geradeaus", "Look ahead", "Na wprost", "Rechtuit"], ["Vorschaugröße", "Preview size", "Rozmiar podglądu", "Voorbeeldgrootte"], ["Einbau-Drehung", "Mounting rotation", "Obrót montażowy", "Inbouwrotatie"], ["im Uhrzeigersinn", "clockwise", "zgodnie z zegarem", "met de klok mee"], ["Links", "Left", "Lewe", "Links"], ["Rechts", "Right", "Prawe", "Rechts"], ["Emotion testen", "Test emotion", "Testuj emocję", "Emotie testen"], ["Freude > <", "Joy > <", "Radość > <", "Vreugde > <"], ["Verliebt", "In love", "Zakochany", "Verliefd"], ["Begeistert", "Thrilled", "Zachwycony", "Enthousiast"], ["Schwindelig", "Dizzy", "Zawroty głowy", "Duizelig"], ["Fröhlich", "Happy", "Wesoły", "Vrolijk"], ["Zwinkern", "Wink", "Mrugnięcie", "Knipoog"], ["Traurig", "Sad", "Smutny", "Verdrietig"], ["Weinen", "Crying", "Płacz", "Huilen"], ["Wütend", "Angry", "Zły", "Boos"], ["Erschrocken", "Scared", "Przestraszony", "Geschrokken"], ["Aufgeregt", "Excited", "Podekscytowany", "Opgewonden"], ["Müde", "Tired", "Zmęczony", "Moe"], ["Misstrauisch", "Suspicious", "Podejrzliwy", "Wantrouwig"], ["Neugierig", "Curious", "Ciekawski", "Nieuwsgierig"], ["Verlegen", "Shy", "Zawstydzony", "Verlegen"], ["Gesicht", "Face", "Twarz", "Gezicht"], ["Katze", "Cat", "Kot", "Kat"], ["Eule", "Owl", "Sowa", "Uil"], ["Kürbis", "Pumpkin", "Dynia", "Pompoen"], ["Totenkopf", "Skull", "Czaszka", "Doodshoofd"], ["Monster", "Monster", "Potwór", "Monster"], ["Roboter", "Robot", "Robot", "Robot"], ["Alien", "Alien", "Kosmita", "Alien"], ["Frosch", "Frog", "Żaba", "Kikker"], ["Teddy", "Teddy", "Miś", "Teddybeer"], ["Vampir", "Vampire", "Wampir", "Vampier"], ["Geist", "Ghost", "Duch", "Spook"], ["Hexe", "Witch", "Czarownica", "Heks"], ["Hochlandrind", "Highland cow", "Krowa szkocka", "Schotse hooglander"], ["Nur Augen", "Eyes only", "Tylko oczy", "Alleen ogen"], ["Vorlagen", "Presets", "Szablony", "Sjablonen"], ["Süß", "Cute", "Słodkie", "Schattig"], ["Glanzauge gelb", "Glossy eye yellow", "Błyszczące oko żółte", "Glansoog geel"], ["Glanzauge pink", "Glossy eye pink", "Błyszczące oko różowe", "Glansoog roze"], ["Glanzauge türkis", "Glossy eye turquoise", "Błyszczące oko turkusowe", "Glansoog turquoise"], ["Herzchen", "Hearts", "Serduszka", "Hartjes"], ["Anime blau", "Anime blue", "Anime niebieskie", "Anime blauw"], ["Schläfrig", "Sleepy", "Śpiący", "Slaperig"], ["Hundeblick", "Puppy eyes", "Psie oczy", "Puppyogen"], ["Grusel & Halloween", "Spooky & Halloween", "Straszne i Halloween", "Griezelig & Halloween"], ["Feuerauge", "Fire eye", "Ogniste oko", "Vuuroog"], ["Blutunterlaufen", "Bloodshot", "Przekrwione", "Bloeddoorlopen"], ["Skelett", "Skeleton", "Szkielet", "Skelet"], ["Dämon", "Demon", "Demon", "Demon"], ["Kürbis-Glut", "Pumpkin glow", "Żar dyni", "Pompoengloed"], ["Ziege", "Goat", "Koza", "Geit"], ["Grimmig", "Grim", "Groźny", "Grimmig"], ["Werwolf", "Werewolf", "Wilkołak", "Weerwolf"], ["Drache", "Dragon", "Smok", "Draak"], ["Besessen", "Possessed", "Opętany", "Bezeten"], ["Meine Designs", "My designs", "Moje projekty", "Mijn ontwerpen"], ["Noch keine eigenen Designs.", "No designs of your own yet.", "Brak własnych projektów.", "Nog geen eigen ontwerpen."], ["Speichern", "Save", "Zapisz", "Opslaan"], ["Gespeicherte Designs bleiben in diesem Browser.", "Saved designs stay in this browser.", "Zapisane projekty pozostają w tej przeglądarce.", "Opgeslagen ontwerpen blijven in deze browser."], ["Alle Regler auf Vorlage zurücksetzen", "Reset all sliders to preset", "Przywróć wszystkie suwaki do szablonu", "Alle schuifregelaars terugzetten naar sjabloon"], ["Augapfel", "Eyeball", "Gałka oczna", "Oogbol"], ["Augenweiß", "Eye white", "Białko oka", "Oogwit"], ["Randschatten", "Edge shadow", "Cień krawędzi", "Randschaduw"], ["Rötung", "Redness", "Zaczerwienienie", "Roodheid"], ["Lidfarbe", "Lid colour", "Kolor powieki", "Ooglidkleur"], ["Adern", "Veins", "Żyłki", "Adertjes"], ["Anzahl", "Count", "Liczba", "Aantal"], ["Farbe", "Colour", "Kolor", "Kleur"], ["Länge", "Length", "Długość", "Lengte"], ["Verzweigung", "Branching", "Rozgałęzienie", "Vertakking"], ["Dicke", "Thickness", "Grubość", "Dikte"], ["Muster", "Pattern", "Wzór", "Patroon"], ["Iris", "Iris", "Tęczówka", "Iris"], ["Größe", "Size", "Rozmiar", "Grootte"], ["Verlauf", "Gradient", "Gradient", "Verloop"], ["Rund (außen → innen)", "Round (outside → inside)", "Okrągły (zewn. → wewn.)", "Rond (buiten → binnen)"], ["Senkrecht (oben → unten)", "Vertical (top → bottom)", "Pionowy (góra → dół)", "Verticaal (boven → onder)"], ["bewegt sich mit", "moves along", "porusza się razem", "beweegt mee"], ["steht fest, nur Pupille bewegt", "fixed, only the pupil moves", "nieruchoma, rusza się tylko źrenica", "staat vast, alleen de pupil beweegt"], ["Farbe außen/oben", "Colour outer/top", "Kolor zewn./góra", "Kleur buiten/boven"], ["Farbe innen/unten", "Colour inner/bottom", "Kolor wewn./dół", "Kleur binnen/onder"], ["Rand dunkel", "Dark rim", "Ciemna obwódka", "Donkere rand"], ["Randfarbe", "Rim colour", "Kolor obwódki", "Randkleur"], ["Strahlen", "Rays", "Promienie", "Stralen"], ["Strahlenfarbe", "Ray colour", "Kolor promieni", "Straalkleur"], ["Strahlenlänge", "Ray length", "Długość promieni", "Straallengte"], ["Pupille", "Pupil", "Źrenica", "Pupil"], ["Form", "Shape", "Kształt", "Vorm"], ["Rund", "Round", "Okrągła", "Rond"], ["Schlitz (Katze)", "Slit (cat)", "Szczelina (kot)", "Spleet (kat)"], ["Herz", "Heart", "Serce", "Hart"], ["Ring", "Ring", "Pierścień", "Ring"], ["Ziege (quer)", "Goat (horizontal)", "Koza (pozioma)", "Geit (horizontaal)"], ["Schlitz-Breite", "Slit width", "Szerokość szczeliny", "Spleetbreedte"], ["Leuchten", "Glow", "Poświata", "Gloed"], ["Leuchtfarbe", "Glow colour", "Kolor poświaty", "Gloedkleur"], ["Atmen", "Breathing", "Oddychanie", "Ademen"], ["Atem-Takt", "Breathing rate", "Tempo oddechu", "Ademritme"], ["Glanzpunkte", "Highlights", "Odblaski", "Glanspunten"], ["Groß", "Large", "Duży", "Groot"], ["Mittel", "Medium", "Średni", "Middel"], ["Klein", "Small", "Mały", "Klein"], ["Position X", "Position X", "Pozycja X", "Positie X"], ["Position Y", "Position Y", "Pozycja Y", "Positie Y"], ["Glanzbogen", "Highlight arc", "Łuk odblasku", "Glansboog"], ["Abstand Mitte", "Distance from centre", "Odległość od środka", "Afstand tot midden"], ["Start", "Start", "Początek", "Start"], ["Lider & Ausdruck", "Lids & expression", "Powieki i mimika", "Oogleden & expressie"], ["Oberlid zu", "Upper lid closed", "Górna powieka", "Bovenooglid dicht"], ["Unterlid zu", "Lower lid closed", "Dolna powieka", "Onderooglid dicht"], ["Bogen oben", "Upper curve", "Łuk górny", "Boog boven"], ["Bogen unten", "Lower curve", "Łuk dolny", "Boog onder"], ["Neigung", "Tilt", "Nachylenie", "Helling"], ["Wimpernlinie", "Lash line", "Linia rzęs", "Wimperlijn"], ["Wimpernfarbe", "Lash colour", "Kolor rzęs", "Wimperkleur"], ["Lid folgt Blick", "Lid follows gaze", "Powieka podąża za wzrokiem", "Ooglid volgt blik"], ["Emotionen", "Emotions", "Emocje", "Emoties"], ["Modus", "Mode", "Tryb", "Modus"], ["Aus", "Off", "Wył.", "Uit"], ["Zufall", "Random", "Losowo", "Willekeurig"], ["Der Reihe nach", "In order", "Po kolei", "Op volgorde"], ["Pause ab", "Pause from", "Przerwa od", "Pauze vanaf"], ["Pause bis", "Pause to", "Przerwa do", "Pauze tot"], ["Dauer ab", "Duration from", "Czas od", "Duur vanaf"], ["Dauer bis", "Duration to", "Czas do", "Duur tot"], ["Übergang", "Transition", "Przejście", "Overgang"], ["Häufigkeit je Emotion (0 = aus)", "Frequency per emotion (0 = off)", "Częstotliwość emocji (0 = wył.)", "Frequentie per emotie (0 = uit)"], ["Symbole", "Symbols", "Symbole", "Symbolen"], ["Hintergrund", "Background", "Tło", "Achtergrond"], ["Farbe > <", "Colour > <", "Kolor > <", "Kleur > <"], ["Farbe Herz", "Heart colour", "Kolor serca", "Kleur hart"], ["Farbe Stern", "Star colour", "Kolor gwiazdy", "Kleur ster"], ["Farbe X", "Colour X", "Kolor X", "Kleur X"], ["Farbe Spirale", "Spiral colour", "Kolor spirali", "Kleur spiraal"], ["Farbe Tränen", "Tear colour", "Kolor łez", "Kleur tranen"], ["Farbe Wangen", "Cheek colour", "Kolor policzków", "Kleur wangen"], ["Strichstärke", "Line width", "Grubość linii", "Lijndikte"], ["Öffnung > <", "Opening > <", "Rozwarcie > <", "Opening > <"], ["Drehen", "Rotate", "Obrót", "Draaien"], ["Dreh-Tempo", "Rotation speed", "Tempo obrotu", "Draaisnelheid"], ["Pulsieren", "Pulse", "Pulsowanie", "Pulseren"], ["Puls-Tempo", "Pulse speed", "Tempo pulsowania", "Pulssnelheid"], ["Wackeln", "Wobble", "Drganie", "Wiebelen"], ["Wackel-Tempo", "Wobble speed", "Tempo drgania", "Wiebelsnelheid"], ["Bewegung", "Movement", "Ruch", "Beweging"], ["Blick seitlich", "Gaze sideways", "Wzrok na boki", "Blik opzij"], ["Blick hoch/runter", "Gaze up/down", "Wzrok góra/dół", "Blik omhoog/omlaag"], ["Augen-Tempo", "Eye speed", "Szybkość oczu", "Oogsnelheid"], ["Pause min", "Pause min", "Przerwa min", "Pauze min"], ["Pause max", "Pause max", "Przerwa maks", "Pauze max"], ["Blinzel-Dauer", "Blink duration", "Czas mrugnięcia", "Knipperduur"], ["Blinzeln ab", "Blink from", "Mruganie od", "Knipperen vanaf"], ["Blinzeln bis", "Blink to", "Mruganie do", "Knipperen tot"], ["Doppelblinzeln", "Double blink", "Podwójne mrugnięcie", "Dubbel knipperen"], ["Arduino-Sketch", "Arduino sketch", "Szkic Arduino", "Arduino-sketch"], ["Schließen", "Close", "Zamknij", "Sluiten"], ["Welches ESP32-Board?", "Which ESP32 board?", "Która płytka ESP32?", "Welk ESP32-board?"], ["Empfohlene Pins übernehmen", "Use recommended pins", "Użyj zalecanych pinów", "Aanbevolen pins gebruiken"], ["Nutzbar: GPIO 0–10, 20, 21.", "Usable: GPIO 0–10, 20, 21.", "Dostępne: GPIO 0–10, 20, 21.", "Bruikbaar: GPIO 0–10, 20, 21."], ["CS links", "CS left", "CS lewe", "CS links"], ["CS rechts", "CS right", "CS prawe", "CS rechts"], ["SPI-Takt", "SPI clock", "Zegar SPI", "SPI-klok"], ["Drehung links", "Rotation left", "Obrót lewe", "Rotatie links"], ["Drehung rechts", "Rotation right", "Obrót prawe", "Rotatie rechts"], ["0° (normal)", "0° (normal)", "0° (normalnie)", "0° (normaal)"], ["90° im Uhrzeigersinn", "90° clockwise", "90° zgodnie z zegarem", "90° met de klok mee"], ["270° im Uhrzeigersinn", "270° clockwise", "270° zgodnie z zegarem", "270° met de klok mee"], ["0° gespiegelt", "0° mirrored", "0° lustrzanie", "0° gespiegeld"], ["90° gespiegelt", "90° mirrored", "90° lustrzanie", "90° gespiegeld"], ["180° gespiegelt", "180° mirrored", "180° lustrzanie", "180° gespiegeld"], ["270° gespiegelt", "270° mirrored", "270° lustrzanie", "270° gespiegeld"], ["Alle Pins passen zu diesem Board.", "All pins fit this board.", "Wszystkie piny pasują do tej płytki.", "Alle pins passen bij dit board."], ["Code kopieren", "Copy code", "Kopiuj kod", "Code kopiëren"], ["Als .ino speichern", "Save as .ino", "Zapisz jako .ino", "Opslaan als .ino"], ["Blickrichtung ziehen", "Drag gaze direction", "Przeciągnij kierunek wzroku", "Kijkrichting slepen"], ["Name für dein Design", "Name for your design", "Nazwa projektu", "Naam voor je ontwerp"], ["Auf Vorlagenwert zurücksetzen", "Reset to preset value", "Przywróć wartość szablonu", "Terugzetten naar sjabloonwaarde"], ["zurücksetzen", "reset", "przywróć", "terugzetten"], ["0 = aus", "0 = off", "0 = wył.", "0 = uit"], ["− traurig · + böse", "− sad · + angry", "− smutny · + zły", "− verdrietig · + boos"], ["klein = spitzer, Enden flacher", "small = sharper, flatter ends", "mniej = ostrzej, płaskie końce", "klein = scherper, vlakkere uiteinden"], ["Verdrahtung: VCC → 3V3, GND → GND, die übrigen Kabel wie oben eingestellt. Arduino IDE: Bibliothek „LovyanGFX“ installieren,", "Wiring: VCC → 3V3, GND → GND, other wires as set above. Arduino IDE: install the “LovyanGFX” library,", "Okablowanie: VCC → 3V3, GND → GND, pozostałe przewody jak ustawiono wyżej. Arduino IDE: zainstaluj bibliotekę „LovyanGFX”,", "Bedrading: VCC → 3V3, GND → GND, overige draden zoals hierboven ingesteld. Arduino IDE: installeer de bibliotheek „LovyanGFX”,"], ["Neuen Sketch anlegen, Code einfügen, hochladen.", "Create a new sketch, paste the code, upload.", "Utwórz nowy szkic, wklej kod, wgraj.", "Nieuwe sketch maken, code plakken, uploaden."], ["Board „ESP32C3 Dev Module“, USB CDC On Boot „Enabled“.", "board “ESP32C3 Dev Module”, USB CDC On Boot “Enabled”.", "płytka „ESP32C3 Dev Module”, USB CDC On Boot „Enabled”.", "board „ESP32C3 Dev Module”, USB CDC On Boot „Enabled”."], ["Board „ESP32 Dev Module“. Falls der Upload hängt: beim „Connecting…“ den BOOT-Taster gedrückt halten.", "board “ESP32 Dev Module”. If the upload hangs: hold the BOOT button during “Connecting…”.", "płytka „ESP32 Dev Module”. Jeśli wgrywanie się zawiesza: przytrzymaj przycisk BOOT podczas „Connecting…”.", "board „ESP32 Dev Module”. Blijft het uploaden hangen: houd de BOOT-knop ingedrukt tijdens „Connecting…”."], ["Board „ESP32S3 Dev Module“. Beim USB-Anschluss „USB“ (nicht „UART“) zusätzlich USB CDC On Boot „Enabled“.", "board “ESP32S3 Dev Module”. On the “USB” port (not “UART”) also set USB CDC On Boot to “Enabled”.", "płytka „ESP32S3 Dev Module”. Przy porcie „USB” (nie „UART”) ustaw też USB CDC On Boot na „Enabled”.", "board „ESP32S3 Dev Module”. Bij de „USB”-poort (niet „UART”) ook USB CDC On Boot op „Enabled”."], ["Hardware-SPI: SCK = GPIO18, MOSI = GPIO23. Gut nutzbar: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Hardware SPI: SCK = GPIO18, MOSI = GPIO23. Good to use: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Sprzętowe SPI: SCK = GPIO18, MOSI = GPIO23. Dobre do użycia: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Hardware-SPI: SCK = GPIO18, MOSI = GPIO23. Goed bruikbaar: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33."], ["Gleicher Chip wie die 30-Pin-Variante. Die zusätzlichen Pins sind GPIO 0 und 6–11. Die Pins 6–11 (SD0–SD3, CLK, CMD) gehören zum Flash und sind tabu.", "Same chip as the 30-pin version. The extra pins are GPIO 0 and 6–11. Pins 6–11 (SD0–SD3, CLK, CMD) belong to the flash and must not be used.", "Ten sam układ co wersja 30-pinowa. Dodatkowe piny to GPIO 0 i 6–11. Piny 6–11 (SD0–SD3, CLK, CMD) należą do pamięci flash i nie wolno ich używać.", "Zelfde chip als de 30-pins variant. De extra pins zijn GPIO 0 en 6–11. Pins 6–11 (SD0–SD3, CLK, CMD) horen bij het flashgeheugen en zijn taboe."], ["Gut nutzbar: GPIO 1–18, 21, 38–42. Das S3 ist deutlich schneller und eignet sich gut für zwei Augen.", "Good to use: GPIO 1–18, 21, 38–42. The S3 is much faster and well suited for two eyes.", "Dobre do użycia: GPIO 1–18, 21, 38–42. S3 jest znacznie szybszy i dobrze nadaje się do dwóch oczu.", "Goed bruikbaar: GPIO 1–18, 21, 38–42. De S3 is veel sneller en geschikt voor twee ogen."], ["ist mit dem Flash-Speicher verbunden und auf dem Board nicht herausgeführt.", "is connected to the flash memory and not broken out on the board.", "jest połączony z pamięcią flash i nie jest wyprowadzony na płytce.", "is verbonden met het flashgeheugen en niet naar buiten gevoerd."], ["ist USB D− und wird für das Hochladen gebraucht.", "is USB D− and needed for uploading.", "to USB D− i jest potrzebny do wgrywania.", "is USB D− en nodig voor het uploaden."], ["ist USB D+ und wird für das Hochladen gebraucht.", "is USB D+ and needed for uploading.", "to USB D+ i jest potrzebny do wgrywania.", "is USB D+ en nodig voor het uploaden."], ["ist ein Strapping-Pin (muss beim Start HIGH sein). Besser meiden.", "is a strapping pin (must be HIGH at boot). Better avoid.", "to pin strapping (musi być HIGH przy starcie). Lepiej unikać.", "is een strapping-pin (moet bij opstarten HIGH zijn). Beter vermijden."], ["ist ein Strapping-Pin und hängt an der Onboard-LED. Besser meiden.", "is a strapping pin connected to the onboard LED. Better avoid.", "to pin strapping podłączony do diody LED na płytce. Lepiej unikać.", "is een strapping-pin en zit aan de onboard-LED. Beter vermijden."], ["ist der BOOT-Taster. Wird er beim Start LOW gezogen, startet der Upload-Modus.", "is the BOOT button. If pulled LOW at boot, upload mode starts.", "to przycisk BOOT. Jeśli przy starcie jest LOW, uruchamia się tryb wgrywania.", "is de BOOT-knop. Wordt hij bij opstarten LOW, dan start de uploadmodus."], ["ist RX der seriellen Schnittstelle. Funktioniert mit USB CDC.", "is the serial RX. Works with USB CDC.", "to RX portu szeregowego. Działa z USB CDC.", "is RX van de seriële poort. Werkt met USB CDC."], ["ist TX der seriellen Schnittstelle. Funktioniert mit USB CDC.", "is the serial TX. Works with USB CDC.", "to TX portu szeregowego. Działa z USB CDC.", "is TX van de seriële poort. Werkt met USB CDC."], ["ist mit dem Flash-Speicher verbunden. Nicht benutzen, sonst stürzt der ESP ab.", "is connected to the flash memory. Do not use, or the ESP will crash.", "jest połączony z pamięcią flash. Nie używać, inaczej ESP się zawiesi.", "is verbonden met het flashgeheugen. Niet gebruiken, anders crasht de ESP."], ["gibt es auf dem ESP32 nicht.", "does not exist on the ESP32.", "nie istnieje w ESP32.", "bestaat niet op de ESP32."], ["ist nur ein Eingang und kann kein Signal ans Display senden.", "is input-only and cannot send a signal to the display.", "jest tylko wejściem i nie może wysyłać sygnału do wyświetlacza.", "is alleen een ingang en kan geen signaal naar het scherm sturen."], ["ist der BOOT-Taster (Strapping-Pin). Funktioniert meist, kann aber das Hochladen stören.", "is the BOOT button (strapping pin). Usually works but can interfere with uploading.", "to przycisk BOOT (pin strapping). Zwykle działa, ale może przeszkadzać we wgrywaniu.", "is de BOOT-knop (strapping-pin). Werkt meestal, maar kan het uploaden storen."], ["ist TX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.", "is the serial TX (Serial Monitor/upload). Better avoid.", "to TX portu szeregowego (monitor/wgrywanie). Lepiej unikać.", "is TX van de seriële poort (monitor/upload). Beter vermijden."], ["ist RX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.", "is the serial RX (Serial Monitor/upload). Better avoid.", "to RX portu szeregowego (monitor/wgrywanie). Lepiej unikać.", "is RX van de seriële poort (monitor/upload). Beter vermijden."], ["ist ein Strapping-Pin und hängt oft an der Onboard-LED.", "is a strapping pin and often connected to the onboard LED.", "to pin strapping, często podłączony do diody LED.", "is een strapping-pin en zit vaak aan de onboard-LED."], ["ist ein Strapping-Pin. Als CS meist unproblematisch.", "is a strapping pin. Usually fine as CS.", "to pin strapping. Jako CS zwykle bez problemu.", "is een strapping-pin. Als CS meestal geen probleem."], ["ist ein Strapping-Pin. Ist er beim Start HIGH, bootet der ESP nicht. Besser meiden.", "is a strapping pin. If HIGH at boot, the ESP won't start. Better avoid.", "to pin strapping. Jeśli przy starcie jest HIGH, ESP nie wystartuje. Lepiej unikać.", "is een strapping-pin. Is hij bij opstarten HIGH, dan start de ESP niet. Beter vermijden."], ["ist ein Strapping-Pin. Funktioniert meist, gibt beim Start aber Debug-Ausgaben.", "is a strapping pin. Usually works but prints debug output at boot.", "to pin strapping. Zwykle działa, ale przy starcie wysyła komunikaty debug.", "is een strapping-pin. Werkt meestal, maar geeft debug-uitvoer bij opstarten."], ["gibt es auf dem ESP32-S3 nicht.", "does not exist on the ESP32-S3.", "nie istnieje w ESP32-S3.", "bestaat niet op de ESP32-S3."], ["ist mit dem Flash-Speicher verbunden. Nicht benutzen.", "is connected to the flash memory. Do not use.", "jest połączony z pamięcią flash. Nie używać.", "is verbonden met het flashgeheugen. Niet gebruiken."], ["ist der BOOT-Taster (Strapping-Pin). Besser meiden.", "is the BOOT button (strapping pin). Better avoid.", "to przycisk BOOT (pin strapping). Lepiej unikać.", "is de BOOT-knop (strapping-pin). Beter vermijden."], ["ist ein Strapping-Pin. Besser meiden.", "is a strapping pin. Better avoid.", "to pin strapping. Lepiej unikać.", "is een strapping-pin. Beter vermijden."], ["ist bei Modulen mit 8 MB PSRAM (z. B. N8R8, N16R8) belegt. Nur bei Modulen ohne Octal-PSRAM nutzen.", "is used on modules with 8 MB PSRAM (e.g. N8R8, N16R8). Only use on modules without octal PSRAM.", "jest zajęty w modułach z 8 MB PSRAM (np. N8R8, N16R8). Używaj tylko w modułach bez Octal-PSRAM.", "is bezet bij modules met 8 MB PSRAM (bijv. N8R8, N16R8). Alleen gebruiken bij modules zonder octal-PSRAM."], ["ist TX der seriellen Schnittstelle.", "is the serial TX.", "to TX portu szeregowego.", "is TX van de seriële poort."], ["ist RX der seriellen Schnittstelle.", "is the serial RX.", "to RX portu szeregowego.", "is RX van de seriële poort."], ["hängt bei vielen Boards an der RGB-LED.", "is connected to the RGB LED on many boards.", "na wielu płytkach jest podłączony do diody RGB.", "zit op veel boards aan de RGB-LED."], ["keine Pin-Nummer eingetragen.", "no pin number entered.", "nie wpisano numeru pinu.", "geen pinnummer ingevuld."], ["gibt es auf diesem Board nicht.", "does not exist on this board.", "nie istnieje na tej płytce.", "bestaat niet op dit board."], ["und", "and", "i", "en"], ["liegen beide auf", "are both on", "są oba na", "zitten allebei op"], ["Jedes Kabel braucht einen eigenen Pin.", "Each wire needs its own pin.", "Każdy przewód potrzebuje własnego pinu.", "Elke draad heeft een eigen pin nodig."], ["Kopiert. In der Arduino IDE einfügen.", "Copied. Paste it into the Arduino IDE.", "Skopiowano. Wklej do Arduino IDE.", "Gekopieerd. Plak in de Arduino IDE."], ["Code markiert. Mit Strg+C kopieren.", "Code selected. Copy with Ctrl+C.", "Kod zaznaczony. Skopiuj Ctrl+C.", "Code geselecteerd. Kopieer met Ctrl+C."], ["augen.ino gespeichert. Arduino legt beim Öffnen einen Ordner „augen“ an.", "augen.ino saved. Arduino creates a folder “augen” when opening it.", "Zapisano augen.ino. Arduino przy otwarciu utworzy folder „augen”.", "augen.ino opgeslagen. Arduino maakt bij openen een map „augen” aan."], ["Sprache", "Language", "Język", "Taal"]];
+const I18N=[["Board & Arduino-Code", "Board & Arduino code", "Płytka i kod Arduino", "Board & Arduino-code"], ["links = CS links · rechts = CS rechts · Vorschau in echter Display-Auflösung", "left = CS left · right = CS right · preview at real display resolution", "lewe = CS lewe · prawe = CS prawe · podgląd w rzeczywistej rozdzielczości", "links = CS links · rechts = CS rechts · voorbeeld in echte schermresolutie"], ["Blick ziehen", "Drag gaze", "Przeciągnij wzrok", "Blik slepen"], ["Auto-Blinzeln", "Auto blink", "Auto mruganie", "Automatisch knipperen"], ["Zufälliger Blick", "Random gaze", "Losowe spojrzenie", "Willekeurige blik"], ["Pupille atmet", "Pupil breathes", "Źrenica oddycha", "Pupil ademt"], ["Blinzeln", "Blink", "Mrugnij", "Knipperen"], ["Geradeaus", "Look ahead", "Na wprost", "Rechtuit"], ["Vorschaugröße", "Preview size", "Rozmiar podglądu", "Voorbeeldgrootte"], ["Einbau-Drehung", "Mounting rotation", "Obrót montażowy", "Inbouwrotatie"], ["im Uhrzeigersinn", "clockwise", "zgodnie z zegarem", "met de klok mee"], ["Links", "Left", "Lewe", "Links"], ["Rechts", "Right", "Prawe", "Rechts"], ["Emotion testen", "Test emotion", "Testuj emocję", "Emotie testen"], ["Freude > <", "Joy > <", "Radość > <", "Vreugde > <"], ["Verliebt", "In love", "Zakochany", "Verliefd"], ["Begeistert", "Thrilled", "Zachwycony", "Enthousiast"], ["Schwindelig", "Dizzy", "Zawroty głowy", "Duizelig"], ["Fröhlich", "Happy", "Wesoły", "Vrolijk"], ["Zwinkern", "Wink", "Mrugnięcie", "Knipoog"], ["Traurig", "Sad", "Smutny", "Verdrietig"], ["Weinen", "Crying", "Płacz", "Huilen"], ["Wütend", "Angry", "Zły", "Boos"], ["Erschrocken", "Scared", "Przestraszony", "Geschrokken"], ["Aufgeregt", "Excited", "Podekscytowany", "Opgewonden"], ["Müde", "Tired", "Zmęczony", "Moe"], ["Misstrauisch", "Suspicious", "Podejrzliwy", "Wantrouwig"], ["Neugierig", "Curious", "Ciekawski", "Nieuwsgierig"], ["Verlegen", "Shy", "Zawstydzony", "Verlegen"], ["Gesicht", "Face", "Twarz", "Gezicht"], ["Katze", "Cat", "Kot", "Kat"], ["Eule", "Owl", "Sowa", "Uil"], ["Kürbis", "Pumpkin", "Dynia", "Pompoen"], ["Totenkopf", "Skull", "Czaszka", "Doodshoofd"], ["Monster", "Monster", "Potwór", "Monster"], ["Roboter", "Robot", "Robot", "Robot"], ["Alien", "Alien", "Kosmita", "Alien"], ["Frosch", "Frog", "Żaba", "Kikker"], ["Teddy", "Teddy", "Miś", "Teddybeer"], ["Vampir", "Vampire", "Wampir", "Vampier"], ["Geist", "Ghost", "Duch", "Spook"], ["Hexe", "Witch", "Czarownica", "Heks"], ["Hochlandrind", "Highland cow", "Krowa szkocka", "Schotse hooglander"], ["Nur Augen", "Eyes only", "Tylko oczy", "Alleen ogen"], ["Vorlagen", "Presets", "Szablony", "Sjablonen"], ["Süß", "Cute", "Słodkie", "Schattig"], ["Glanzauge gelb", "Glossy eye yellow", "Błyszczące oko żółte", "Glansoog geel"], ["Glanzauge pink", "Glossy eye pink", "Błyszczące oko różowe", "Glansoog roze"], ["Glanzauge türkis", "Glossy eye turquoise", "Błyszczące oko turkusowe", "Glansoog turquoise"], ["Herzchen", "Hearts", "Serduszka", "Hartjes"], ["Anime blau", "Anime blue", "Anime niebieskie", "Anime blauw"], ["Schläfrig", "Sleepy", "Śpiący", "Slaperig"], ["Hundeblick", "Puppy eyes", "Psie oczy", "Puppyogen"], ["Grusel & Halloween", "Spooky & Halloween", "Straszne i Halloween", "Griezelig & Halloween"], ["Feuerauge", "Fire eye", "Ogniste oko", "Vuuroog"], ["Blutunterlaufen", "Bloodshot", "Przekrwione", "Bloeddoorlopen"], ["Skelett", "Skeleton", "Szkielet", "Skelet"], ["Dämon", "Demon", "Demon", "Demon"], ["Kürbis-Glut", "Pumpkin glow", "Żar dyni", "Pompoengloed"], ["Ziege", "Goat", "Koza", "Geit"], ["Grimmig", "Grim", "Groźny", "Grimmig"], ["Werwolf", "Werewolf", "Wilkołak", "Weerwolf"], ["Drache", "Dragon", "Smok", "Draak"], ["Besessen", "Possessed", "Opętany", "Bezeten"], ["Meine Designs", "My designs", "Moje projekty", "Mijn ontwerpen"], ["Noch keine eigenen Designs.", "No designs of your own yet.", "Brak własnych projektów.", "Nog geen eigen ontwerpen."], ["Speichern", "Save", "Zapisz", "Opslaan"], ["Gespeicherte Designs bleiben in diesem Browser.", "Saved designs stay in this browser.", "Zapisane projekty pozostają w tej przeglądarce.", "Opgeslagen ontwerpen blijven in deze browser."], ["Alle Regler auf Vorlage zurücksetzen", "Reset all sliders to preset", "Przywróć wszystkie suwaki do szablonu", "Alle schuifregelaars terugzetten naar sjabloon"], ["Augapfel", "Eyeball", "Gałka oczna", "Oogbol"], ["Augenweiß", "Eye white", "Białko oka", "Oogwit"], ["Randschatten", "Edge shadow", "Cień krawędzi", "Randschaduw"], ["Rötung", "Redness", "Zaczerwienienie", "Roodheid"], ["Lidfarbe", "Lid colour", "Kolor powieki", "Ooglidkleur"], ["Adern", "Veins", "Żyłki", "Adertjes"], ["Anzahl", "Count", "Liczba", "Aantal"], ["Farbe", "Colour", "Kolor", "Kleur"], ["Länge", "Length", "Długość", "Lengte"], ["Verzweigung", "Branching", "Rozgałęzienie", "Vertakking"], ["Dicke", "Thickness", "Grubość", "Dikte"], ["Muster", "Pattern", "Wzór", "Patroon"], ["Iris", "Iris", "Tęczówka", "Iris"], ["Größe", "Size", "Rozmiar", "Grootte"], ["Verlauf", "Gradient", "Gradient", "Verloop"], ["Rund (außen → innen)", "Round (outside → inside)", "Okrągły (zewn. → wewn.)", "Rond (buiten → binnen)"], ["Senkrecht (oben → unten)", "Vertical (top → bottom)", "Pionowy (góra → dół)", "Verticaal (boven → onder)"], ["bewegt sich mit", "moves along", "porusza się razem", "beweegt mee"], ["steht fest, nur Pupille bewegt", "fixed, only the pupil moves", "nieruchoma, rusza się tylko źrenica", "staat vast, alleen de pupil beweegt"], ["Farbe außen/oben", "Colour outer/top", "Kolor zewn./góra", "Kleur buiten/boven"], ["Farbe innen/unten", "Colour inner/bottom", "Kolor wewn./dół", "Kleur binnen/onder"], ["Rand dunkel", "Dark rim", "Ciemna obwódka", "Donkere rand"], ["Randfarbe", "Rim colour", "Kolor obwódki", "Randkleur"], ["Strahlen", "Rays", "Promienie", "Stralen"], ["Strahlenfarbe", "Ray colour", "Kolor promieni", "Straalkleur"], ["Strahlenlänge", "Ray length", "Długość promieni", "Straallengte"], ["Pupille", "Pupil", "Źrenica", "Pupil"], ["Form", "Shape", "Kształt", "Vorm"], ["Rund", "Round", "Okrągła", "Rond"], ["Schlitz (Katze)", "Slit (cat)", "Szczelina (kot)", "Spleet (kat)"], ["Herz", "Heart", "Serce", "Hart"], ["Ring", "Ring", "Pierścień", "Ring"], ["Ziege (quer)", "Goat (horizontal)", "Koza (pozioma)", "Geit (horizontaal)"], ["Schlitz-Breite", "Slit width", "Szerokość szczeliny", "Spleetbreedte"], ["Leuchten", "Glow", "Poświata", "Gloed"], ["Leuchtfarbe", "Glow colour", "Kolor poświaty", "Gloedkleur"], ["Atmen", "Breathing", "Oddychanie", "Ademen"], ["Atem-Takt", "Breathing rate", "Tempo oddechu", "Ademritme"], ["Glanzpunkte", "Highlights", "Odblaski", "Glanspunten"], ["Groß", "Large", "Duży", "Groot"], ["Mittel", "Medium", "Średni", "Middel"], ["Klein", "Small", "Mały", "Klein"], ["Position X", "Position X", "Pozycja X", "Positie X"], ["Position Y", "Position Y", "Pozycja Y", "Positie Y"], ["Glanzbogen", "Highlight arc", "Łuk odblasku", "Glansboog"], ["Abstand Mitte", "Distance from centre", "Odległość od środka", "Afstand tot midden"], ["Start", "Start", "Początek", "Start"], ["Lider & Ausdruck", "Lids & expression", "Powieki i mimika", "Oogleden & expressie"], ["Oberlid zu", "Upper lid closed", "Górna powieka", "Bovenooglid dicht"], ["Unterlid zu", "Lower lid closed", "Dolna powieka", "Onderooglid dicht"], ["Bogen oben", "Upper curve", "Łuk górny", "Boog boven"], ["Bogen unten", "Lower curve", "Łuk dolny", "Boog onder"], ["Neigung", "Tilt", "Nachylenie", "Helling"], ["Wimpernlinie", "Lash line", "Linia rzęs", "Wimperlijn"], ["Wimpernfarbe", "Lash colour", "Kolor rzęs", "Wimperkleur"], ["Lid folgt Blick", "Lid follows gaze", "Powieka podąża za wzrokiem", "Ooglid volgt blik"], ["Emotionen", "Emotions", "Emocje", "Emoties"], ["Modus", "Mode", "Tryb", "Modus"], ["Aus", "Off", "Wył.", "Uit"], ["Zufall", "Random", "Losowo", "Willekeurig"], ["Der Reihe nach", "In order", "Po kolei", "Op volgorde"], ["Pause ab", "Pause from", "Przerwa od", "Pauze vanaf"], ["Pause bis", "Pause to", "Przerwa do", "Pauze tot"], ["Dauer ab", "Duration from", "Czas od", "Duur vanaf"], ["Dauer bis", "Duration to", "Czas do", "Duur tot"], ["Übergang", "Transition", "Przejście", "Overgang"], ["Häufigkeit je Emotion (0 = aus)", "Frequency per emotion (0 = off)", "Częstotliwość emocji (0 = wył.)", "Frequentie per emotie (0 = uit)"], ["Symbole", "Symbols", "Symbole", "Symbolen"], ["Hintergrund", "Background", "Tło", "Achtergrond"], ["Farbe > <", "Colour > <", "Kolor > <", "Kleur > <"], ["Farbe Herz", "Heart colour", "Kolor serca", "Kleur hart"], ["Farbe Stern", "Star colour", "Kolor gwiazdy", "Kleur ster"], ["Farbe X", "Colour X", "Kolor X", "Kleur X"], ["Farbe Spirale", "Spiral colour", "Kolor spirali", "Kleur spiraal"], ["Farbe Tränen", "Tear colour", "Kolor łez", "Kleur tranen"], ["Farbe Wangen", "Cheek colour", "Kolor policzków", "Kleur wangen"], ["Strichstärke", "Line width", "Grubość linii", "Lijndikte"], ["Öffnung > <", "Opening > <", "Rozwarcie > <", "Opening > <"], ["Drehen", "Rotate", "Obrót", "Draaien"], ["Dreh-Tempo", "Rotation speed", "Tempo obrotu", "Draaisnelheid"], ["Pulsieren", "Pulse", "Pulsowanie", "Pulseren"], ["Puls-Tempo", "Pulse speed", "Tempo pulsowania", "Pulssnelheid"], ["Wackeln", "Wobble", "Drganie", "Wiebelen"], ["Wackel-Tempo", "Wobble speed", "Tempo drgania", "Wiebelsnelheid"], ["Bewegung", "Movement", "Ruch", "Beweging"], ["Blick seitlich", "Gaze sideways", "Wzrok na boki", "Blik opzij"], ["Blick hoch/runter", "Gaze up/down", "Wzrok góra/dół", "Blik omhoog/omlaag"], ["Augen-Tempo", "Eye speed", "Szybkość oczu", "Oogsnelheid"], ["Pause min", "Pause min", "Przerwa min", "Pauze min"], ["Pause max", "Pause max", "Przerwa maks", "Pauze max"], ["Blinzel-Dauer", "Blink duration", "Czas mrugnięcia", "Knipperduur"], ["Blinzeln ab", "Blink from", "Mruganie od", "Knipperen vanaf"], ["Blinzeln bis", "Blink to", "Mruganie do", "Knipperen tot"], ["Doppelblinzeln", "Double blink", "Podwójne mrugnięcie", "Dubbel knipperen"], ["Arduino-Sketch", "Arduino sketch", "Szkic Arduino", "Arduino-sketch"], ["Schließen", "Close", "Zamknij", "Sluiten"], ["Welches ESP32-Board?", "Which ESP32 board?", "Która płytka ESP32?", "Welk ESP32-board?"], ["Empfohlene Pins übernehmen", "Use recommended pins", "Użyj zalecanych pinów", "Aanbevolen pins gebruiken"], ["Nutzbar: GPIO 0–10, 20, 21.", "Usable: GPIO 0–10, 20, 21.", "Dostępne: GPIO 0–10, 20, 21.", "Bruikbaar: GPIO 0–10, 20, 21."], ["CS links", "CS left", "CS lewe", "CS links"], ["CS rechts", "CS right", "CS prawe", "CS rechts"], ["SPI-Takt", "SPI clock", "Zegar SPI", "SPI-klok"], ["Drehung links", "Rotation left", "Obrót lewe", "Rotatie links"], ["Drehung rechts", "Rotation right", "Obrót prawe", "Rotatie rechts"], ["0° (normal)", "0° (normal)", "0° (normalnie)", "0° (normaal)"], ["90° im Uhrzeigersinn", "90° clockwise", "90° zgodnie z zegarem", "90° met de klok mee"], ["270° im Uhrzeigersinn", "270° clockwise", "270° zgodnie z zegarem", "270° met de klok mee"], ["0° gespiegelt", "0° mirrored", "0° lustrzanie", "0° gespiegeld"], ["90° gespiegelt", "90° mirrored", "90° lustrzanie", "90° gespiegeld"], ["180° gespiegelt", "180° mirrored", "180° lustrzanie", "180° gespiegeld"], ["270° gespiegelt", "270° mirrored", "270° lustrzanie", "270° gespiegeld"], ["Alle Pins passen zu diesem Board.", "All pins fit this board.", "Wszystkie piny pasują do tej płytki.", "Alle pins passen bij dit board."], ["Code kopieren", "Copy code", "Kopiuj kod", "Code kopiëren"], ["Als .ino speichern", "Save as .ino", "Zapisz jako .ino", "Opslaan als .ino"], ["Blickrichtung ziehen", "Drag gaze direction", "Przeciągnij kierunek wzroku", "Kijkrichting slepen"], ["Name für dein Design", "Name for your design", "Nazwa projektu", "Naam voor je ontwerp"], ["Auf Vorlagenwert zurücksetzen", "Reset to preset value", "Przywróć wartość szablonu", "Terugzetten naar sjabloonwaarde"], ["zurücksetzen", "reset", "przywróć", "terugzetten"], ["0 = aus", "0 = off", "0 = wył.", "0 = uit"], ["− traurig · + böse", "− sad · + angry", "− smutny · + zły", "− verdrietig · + boos"], ["klein = spitzer, Enden flacher", "small = sharper, flatter ends", "mniej = ostrzej, płaskie końce", "klein = scherper, vlakkere uiteinden"], ["Verdrahtung: VCC → 5V (Displays mit Spannungsregler U3), GND → GND, die übrigen Kabel wie oben eingestellt. Arduino IDE: Bibliothek „LovyanGFX“ installieren,", "Wiring: VCC → 5V (displays with voltage regulator U3), GND → GND, other wires as set above. Arduino IDE: install the “LovyanGFX” library,", "Okablowanie: VCC → 5V (wyświetlacze ze stabilizatorem U3), GND → GND, pozostałe przewody jak ustawiono wyżej. Arduino IDE: zainstaluj bibliotekę „LovyanGFX”,", "Bedrading: VCC → 5V (displays met spanningsregelaar U3), GND → GND, overige draden zoals hierboven ingesteld. Arduino IDE: installeer de bibliotheek „LovyanGFX”,"], ["Neuen Sketch anlegen, Code einfügen, hochladen.", "Create a new sketch, paste the code, upload.", "Utwórz nowy szkic, wklej kod, wgraj.", "Nieuwe sketch maken, code plakken, uploaden."], ["Board „ESP32C3 Dev Module“, USB CDC On Boot „Enabled“.", "board “ESP32C3 Dev Module”, USB CDC On Boot “Enabled”.", "płytka „ESP32C3 Dev Module”, USB CDC On Boot „Enabled”.", "board „ESP32C3 Dev Module”, USB CDC On Boot „Enabled”."], ["Board „ESP32 Dev Module“. Falls der Upload hängt: beim „Connecting…“ den BOOT-Taster gedrückt halten.", "board “ESP32 Dev Module”. If the upload hangs: hold the BOOT button during “Connecting…”.", "płytka „ESP32 Dev Module”. Jeśli wgrywanie się zawiesza: przytrzymaj przycisk BOOT podczas „Connecting…”.", "board „ESP32 Dev Module”. Blijft het uploaden hangen: houd de BOOT-knop ingedrukt tijdens „Connecting…”."], ["Board „ESP32S3 Dev Module“. Beim USB-Anschluss „USB“ (nicht „UART“) zusätzlich USB CDC On Boot „Enabled“.", "board “ESP32S3 Dev Module”. On the “USB” port (not “UART”) also set USB CDC On Boot to “Enabled”.", "płytka „ESP32S3 Dev Module”. Przy porcie „USB” (nie „UART”) ustaw też USB CDC On Boot na „Enabled”.", "board „ESP32S3 Dev Module”. Bij de „USB”-poort (niet „UART”) ook USB CDC On Boot op „Enabled”."], ["Hardware-SPI: SCK = GPIO18, MOSI = GPIO23. Gut nutzbar: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Hardware SPI: SCK = GPIO18, MOSI = GPIO23. Good to use: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Sprzętowe SPI: SCK = GPIO18, MOSI = GPIO23. Dobre do użycia: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Hardware-SPI: SCK = GPIO18, MOSI = GPIO23. Goed bruikbaar: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33."], ["Gleicher Chip wie die 30-Pin-Variante. Die zusätzlichen Pins sind GPIO 0 und 6–11. Die Pins 6–11 (SD0–SD3, CLK, CMD) gehören zum Flash und sind tabu.", "Same chip as the 30-pin version. The extra pins are GPIO 0 and 6–11. Pins 6–11 (SD0–SD3, CLK, CMD) belong to the flash and must not be used.", "Ten sam układ co wersja 30-pinowa. Dodatkowe piny to GPIO 0 i 6–11. Piny 6–11 (SD0–SD3, CLK, CMD) należą do pamięci flash i nie wolno ich używać.", "Zelfde chip als de 30-pins variant. De extra pins zijn GPIO 0 en 6–11. Pins 6–11 (SD0–SD3, CLK, CMD) horen bij het flashgeheugen en zijn taboe."], ["Gut nutzbar: GPIO 1–18, 21, 38–42. Das S3 ist deutlich schneller und eignet sich gut für zwei Augen.", "Good to use: GPIO 1–18, 21, 38–42. The S3 is much faster and well suited for two eyes.", "Dobre do użycia: GPIO 1–18, 21, 38–42. S3 jest znacznie szybszy i dobrze nadaje się do dwóch oczu.", "Goed bruikbaar: GPIO 1–18, 21, 38–42. De S3 is veel sneller en geschikt voor twee ogen."], ["ist mit dem Flash-Speicher verbunden und auf dem Board nicht herausgeführt.", "is connected to the flash memory and not broken out on the board.", "jest połączony z pamięcią flash i nie jest wyprowadzony na płytce.", "is verbonden met het flashgeheugen en niet naar buiten gevoerd."], ["ist USB D− und wird für das Hochladen gebraucht.", "is USB D− and needed for uploading.", "to USB D− i jest potrzebny do wgrywania.", "is USB D− en nodig voor het uploaden."], ["ist USB D+ und wird für das Hochladen gebraucht.", "is USB D+ and needed for uploading.", "to USB D+ i jest potrzebny do wgrywania.", "is USB D+ en nodig voor het uploaden."], ["ist ein Strapping-Pin (muss beim Start HIGH sein). Besser meiden.", "is a strapping pin (must be HIGH at boot). Better avoid.", "to pin strapping (musi być HIGH przy starcie). Lepiej unikać.", "is een strapping-pin (moet bij opstarten HIGH zijn). Beter vermijden."], ["ist ein Strapping-Pin und hängt an der Onboard-LED. Besser meiden.", "is a strapping pin connected to the onboard LED. Better avoid.", "to pin strapping podłączony do diody LED na płytce. Lepiej unikać.", "is een strapping-pin en zit aan de onboard-LED. Beter vermijden."], ["ist der BOOT-Taster. Wird er beim Start LOW gezogen, startet der Upload-Modus.", "is the BOOT button. If pulled LOW at boot, upload mode starts.", "to przycisk BOOT. Jeśli przy starcie jest LOW, uruchamia się tryb wgrywania.", "is de BOOT-knop. Wordt hij bij opstarten LOW, dan start de uploadmodus."], ["ist RX der seriellen Schnittstelle. Funktioniert mit USB CDC.", "is the serial RX. Works with USB CDC.", "to RX portu szeregowego. Działa z USB CDC.", "is RX van de seriële poort. Werkt met USB CDC."], ["ist TX der seriellen Schnittstelle. Funktioniert mit USB CDC.", "is the serial TX. Works with USB CDC.", "to TX portu szeregowego. Działa z USB CDC.", "is TX van de seriële poort. Werkt met USB CDC."], ["ist mit dem Flash-Speicher verbunden. Nicht benutzen, sonst stürzt der ESP ab.", "is connected to the flash memory. Do not use, or the ESP will crash.", "jest połączony z pamięcią flash. Nie używać, inaczej ESP się zawiesi.", "is verbonden met het flashgeheugen. Niet gebruiken, anders crasht de ESP."], ["gibt es auf dem ESP32 nicht.", "does not exist on the ESP32.", "nie istnieje w ESP32.", "bestaat niet op de ESP32."], ["ist nur ein Eingang und kann kein Signal ans Display senden.", "is input-only and cannot send a signal to the display.", "jest tylko wejściem i nie może wysyłać sygnału do wyświetlacza.", "is alleen een ingang en kan geen signaal naar het scherm sturen."], ["ist der BOOT-Taster (Strapping-Pin). Funktioniert meist, kann aber das Hochladen stören.", "is the BOOT button (strapping pin). Usually works but can interfere with uploading.", "to przycisk BOOT (pin strapping). Zwykle działa, ale może przeszkadzać we wgrywaniu.", "is de BOOT-knop (strapping-pin). Werkt meestal, maar kan het uploaden storen."], ["ist TX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.", "is the serial TX (Serial Monitor/upload). Better avoid.", "to TX portu szeregowego (monitor/wgrywanie). Lepiej unikać.", "is TX van de seriële poort (monitor/upload). Beter vermijden."], ["ist RX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.", "is the serial RX (Serial Monitor/upload). Better avoid.", "to RX portu szeregowego (monitor/wgrywanie). Lepiej unikać.", "is RX van de seriële poort (monitor/upload). Beter vermijden."], ["ist ein Strapping-Pin und hängt oft an der Onboard-LED.", "is a strapping pin and often connected to the onboard LED.", "to pin strapping, często podłączony do diody LED.", "is een strapping-pin en zit vaak aan de onboard-LED."], ["ist ein Strapping-Pin. Als CS meist unproblematisch.", "is a strapping pin. Usually fine as CS.", "to pin strapping. Jako CS zwykle bez problemu.", "is een strapping-pin. Als CS meestal geen probleem."], ["ist ein Strapping-Pin. Ist er beim Start HIGH, bootet der ESP nicht. Besser meiden.", "is a strapping pin. If HIGH at boot, the ESP won't start. Better avoid.", "to pin strapping. Jeśli przy starcie jest HIGH, ESP nie wystartuje. Lepiej unikać.", "is een strapping-pin. Is hij bij opstarten HIGH, dan start de ESP niet. Beter vermijden."], ["ist ein Strapping-Pin. Funktioniert meist, gibt beim Start aber Debug-Ausgaben.", "is a strapping pin. Usually works but prints debug output at boot.", "to pin strapping. Zwykle działa, ale przy starcie wysyła komunikaty debug.", "is een strapping-pin. Werkt meestal, maar geeft debug-uitvoer bij opstarten."], ["gibt es auf dem ESP32-S3 nicht.", "does not exist on the ESP32-S3.", "nie istnieje w ESP32-S3.", "bestaat niet op de ESP32-S3."], ["ist mit dem Flash-Speicher verbunden. Nicht benutzen.", "is connected to the flash memory. Do not use.", "jest połączony z pamięcią flash. Nie używać.", "is verbonden met het flashgeheugen. Niet gebruiken."], ["ist der BOOT-Taster (Strapping-Pin). Besser meiden.", "is the BOOT button (strapping pin). Better avoid.", "to przycisk BOOT (pin strapping). Lepiej unikać.", "is de BOOT-knop (strapping-pin). Beter vermijden."], ["ist ein Strapping-Pin. Besser meiden.", "is a strapping pin. Better avoid.", "to pin strapping. Lepiej unikać.", "is een strapping-pin. Beter vermijden."], ["ist bei Modulen mit 8 MB PSRAM (z. B. N8R8, N16R8) belegt. Nur bei Modulen ohne Octal-PSRAM nutzen.", "is used on modules with 8 MB PSRAM (e.g. N8R8, N16R8). Only use on modules without octal PSRAM.", "jest zajęty w modułach z 8 MB PSRAM (np. N8R8, N16R8). Używaj tylko w modułach bez Octal-PSRAM.", "is bezet bij modules met 8 MB PSRAM (bijv. N8R8, N16R8). Alleen gebruiken bij modules zonder octal-PSRAM."], ["ist TX der seriellen Schnittstelle.", "is the serial TX.", "to TX portu szeregowego.", "is TX van de seriële poort."], ["ist RX der seriellen Schnittstelle.", "is the serial RX.", "to RX portu szeregowego.", "is RX van de seriële poort."], ["hängt bei vielen Boards an der RGB-LED.", "is connected to the RGB LED on many boards.", "na wielu płytkach jest podłączony do diody RGB.", "zit op veel boards aan de RGB-LED."], ["keine Pin-Nummer eingetragen.", "no pin number entered.", "nie wpisano numeru pinu.", "geen pinnummer ingevuld."], ["gibt es auf diesem Board nicht.", "does not exist on this board.", "nie istnieje na tej płytce.", "bestaat niet op dit board."], ["und", "and", "i", "en"], ["liegen beide auf", "are both on", "są oba na", "zitten allebei op"], ["Jedes Kabel braucht einen eigenen Pin.", "Each wire needs its own pin.", "Każdy przewód potrzebuje własnego pinu.", "Elke draad heeft een eigen pin nodig."], ["Kopiert. In der Arduino IDE einfügen.", "Copied. Paste it into the Arduino IDE.", "Skopiowano. Wklej do Arduino IDE.", "Gekopieerd. Plak in de Arduino IDE."], ["Code markiert. Mit Strg+C kopieren.", "Code selected. Copy with Ctrl+C.", "Kod zaznaczony. Skopiuj Ctrl+C.", "Code geselecteerd. Kopieer met Ctrl+C."], ["augen.ino gespeichert. Arduino legt beim Öffnen einen Ordner „augen“ an.", "augen.ino saved. Arduino creates a folder “augen” when opening it.", "Zapisano augen.ino. Arduino przy otwarciu utworzy folder „augen”.", "augen.ino opgeslagen. Arduino maakt bij openen een map „augen” aan."], ["Sprache", "Language", "Język", "Taal"], ["Augen-Studio", "Eye Studio", "Studio oczu", "Ogenstudio"], ["Rotauge keck", "Cheeky red eye", "Zadziorne czerwone oko", "Brutaal rood oog"], ["Rotauge freundlich", "Friendly red eye", "Przyjazne czerwone oko", "Vriendelijk rood oog"], ["Spiegeln", "Mirror", "Odbicie lustrzane", "Spiegelen"], ["beide Augen gleich", "same on both eyes", "tak samo w obu oczach", "beide ogen gelijk"], ["links/rechts gespiegelt", "mirrored left/right", "lustrzanie lewo/prawo", "links/rechts gespiegeld"], ["Oval (hochkant)", "Oval (upright)", "Owal (pionowy)", "Ovaal (staand)"], ["Oval-Breite", "Oval width", "Szerokość owalu", "Ovaalbreedte"], ["Augenrand", "Eye rim", "Obwódka oka", "Oogrand"], ["in Lidfarbe", "in lid colour", "w kolorze powieki", "in ooglidkleur"], ["Schlitz neigen", "Tilt slit", "Nachylenie szczeliny", "Spleet kantelen"], ["Pupille zur Nase", "Pupil towards nose", "Źrenica do nosa", "Pupil naar neus"], ["Pupille hoch/runter", "Pupil up/down", "Źrenica góra/dół", "Pupil omhoog/omlaag"], ["Iris-Form", "Iris shape", "Kształt tęczówki", "Irisvorm"], ["Kreis", "Circle", "Koło", "Cirkel"], ["Abgerundetes Dreieck", "Rounded triangle", "Zaokrąglony trójkąt", "Afgeronde driehoek"], ["Dreieck drehen", "Rotate triangle", "Obróć trójkąt", "Driehoek draaien"], ["Versatz zur Nase", "Offset towards nose", "Przesunięcie do nosa", "Verschuiving naar neus"], ["Versatz hoch/runter", "Offset up/down", "Przesunięcie góra/dół", "Verschuiving omhoog/omlaag"]];
 const DICT={}; { const ix=LANGS.findIndex(l=>l[0]===LANG); if(ix>0) I18N.forEach(r=>DICT[r[0]]=r[ix]); }
 const tr=s=>DICT[s]||s;
 function trAny(s){ if(DICT[s]) return DICT[s]; let m;
@@ -297,6 +303,7 @@ const SCHEMA = [
  {sec:'Augapfel', open:false, items:[
   {k:'sclera',t:'color',l:'Augenweiß',d:'#f5f3ee'},
   {k:'shade',t:'range',l:'Randschatten',min:0,max:40,d:14,u:'px'},
+  {k:'rim',t:'range',l:'Augenrand',min:0,max:30,d:0,u:'px',hint:'in Lidfarbe'},
   {k:'redness',t:'range',l:'Rötung',min:0,max:100,d:0,u:'%'},
   {k:'fur',t:'color',l:'Lidfarbe',d:'#0a0a0a'},
   {sub:'Adern'},
@@ -311,6 +318,11 @@ const SCHEMA = [
   {k:'irisR',t:'range',l:'Größe',min:20,max:118,d:80,u:'px'},
   {k:'irisGrad',t:'select',l:'Verlauf',d:0,opts:['Rund (außen → innen)','Senkrecht (oben → unten)']},
   {k:'irisFix',t:'select',l:'Iris',d:0,opts:['bewegt sich mit','steht fest, nur Pupille bewegt']},
+  {k:'irisShape',t:'select',l:'Iris-Form',d:0,opts:['Kreis','Abgerundetes Dreieck','Oval (hochkant)']},
+  {k:'irisRatio',t:'range',l:'Oval-Breite',min:30,max:100,d:65,u:'%'},
+  {k:'irisRot',t:'range',l:'Dreieck drehen',min:-60,max:60,d:0,u:'°'},
+  {k:'irisOffX',t:'range',l:'Versatz zur Nase',min:-60,max:60,d:0,u:'px'},
+  {k:'irisOffY',t:'range',l:'Versatz hoch/runter',min:-60,max:60,d:0,u:'px'},
   {k:'irisOut',t:'color',l:'Farbe außen/oben',d:'#3c2312'},
   {k:'irisIn',t:'color',l:'Farbe innen/unten',d:'#8a5a2c'},
   {k:'limbus',t:'range',l:'Rand dunkel',min:0,max:14,d:4,u:'px'},
@@ -323,6 +335,9 @@ const SCHEMA = [
   {k:'pupilShape',t:'select',l:'Form',d:0,opts:['Rund','Schlitz (Katze)','Herz','Ring','Ziege (quer)']},
   {k:'pupilR',t:'range',l:'Größe',min:4,max:120,d:44,u:'px'},
   {k:'pupilRatio',t:'range',l:'Schlitz-Breite',min:10,max:100,d:60,u:'%'},
+  {k:'pupilTilt',t:'range',l:'Schlitz neigen',min:-60,max:60,d:0,u:'°'},
+  {k:'pupilOffX',t:'range',l:'Pupille zur Nase',min:-60,max:60,d:0,u:'px'},
+  {k:'pupilOffY',t:'range',l:'Pupille hoch/runter',min:-60,max:60,d:0,u:'px'},
   {k:'pupilCol',t:'color',l:'Farbe',d:'#0f0805'},
   {k:'glow',t:'range',l:'Leuchten',min:0,max:40,d:0,u:'px'},
   {k:'glowCol',t:'color',l:'Leuchtfarbe',d:'#ff3020'},
@@ -336,6 +351,7 @@ const SCHEMA = [
   {k:'shineX',t:'range',l:'Position X',min:-60,max:60,d:-24,u:'px'},
   {k:'shineY',t:'range',l:'Position Y',min:-60,max:60,d:-28,u:'px'},
   {k:'shineCol',t:'color',l:'Farbe',d:'#ffffff'},
+  {k:'shineMirror',t:'select',l:'Spiegeln',d:0,opts:['beide Augen gleich','links/rechts gespiegelt']},
   {sub:'Glanzbogen'},
   {k:'arcW',t:'range',l:'Dicke',min:0,max:30,d:0,u:'px',hint:'0 = aus'},
   {k:'arcR',t:'range',l:'Abstand Mitte',min:10,max:110,d:60,u:'px'},
@@ -426,6 +442,15 @@ const PRESETS_CUTE = {
     shine1:6,shine2:0,shine3:0,arch:0,lowArch:0,speed:80,pauseMin:600,pauseMax:2500,blinkMs:120,double:40},
   'Alien': {face:'alien',fur:'#111111',sclera:'#060606',shade:0,irisR:116,irisOut:'#050505',irisIn:'#1a2a1a',limbus:0,strands:0,pupilR:40,
     pupilCol:'#000000',shine1:22,shine2:10,shine3:5,shineX:-40,shineY:-46,arch:20,speed:90,gazeX:30,blinkMs:160},
+  'Rotauge freundlich': {face:'keins',fur:'#111111',rim:7,sclera:'#fbfbf8',shade:0,irisShape:0,irisR:79,irisOffX:0,irisOffY:4,irisGrad:0,
+    irisOut:'#e2384a',irisIn:'#ff6b74',limbus:5,limbusCol:'#7a1020',strands:0,pupilShape:0,pupilR:4,pupilCol:'#ff6b74',
+    shine1:23,shine2:11,shine3:0,shineX:-23,shineY:-25,shineMirror:1,shineCol:'#ffffff',breath:0,
+    upper:0,lower:0,arch:40,lowArch:40,tilt:0,lash:0,lidFollow:30,gazeX:20,gazeY:14,speed:40,
+    emoMode:1,w_froh:3,w_zwinkern:2,w_liebe:2,w_neugierig:2,w_freude:2},
+  'Rotauge keck': {face:'keins',fur:'#6fbfae',sclera:'#fbfbf8',shade:10,irisShape:1,irisR:72,irisRot:-12,irisOffX:30,irisOffY:-30,irisOut:'#c4182c',irisIn:'#f0394c',limbus:6,limbusCol:'#2a0006',
+    strands:0,pupilShape:1,pupilRatio:42,pupilR:24,pupilCol:'#fdfdfd',breath:0,shine1:0,shine2:0,shine3:0,
+    upper:60,lower:22,arch:24,lowArch:50,tilt:55,lash:6,lashCol:'#151515',lidFollow:20,gazeX:10,gazeY:6,speed:40,
+    emoMode:1,w_froh:3,w_zwinkern:2,w_wut:2,w_neugierig:2,w_muede:1},
 };
 const PRESETS_SPOOKY = {
   'Feuerauge': {sclera:'#fbf3e6',shade:24,fur:'#121212',irisR:70,irisOut:'#8c1a06',irisIn:'#ff9a1f',limbus:6,limbusCol:'#3a0a02',
@@ -645,32 +670,43 @@ function tearDrop(c,x,y,col){ circ(c,x,y,10,col); c.fillStyle=col; c.beginPath()
 function drawEye(c,p,pal,gx,gy,side,L,now){
   const veins=pal.veins[side>0?0:1];
   c.fillStyle=pal.fur; c.fillRect(0,0,240,240);
-  circ(c,120,120,119,pal.sclRing[0]);
-  for(let i=1;i<=SCL_N;i++) circ(c,120,120,119-Math.trunc(p.shade*i/SCL_N),pal.sclRing[i]);
+  const R0=119-Math.trunc(p.rim);
+  circ(c,120,120,R0,pal.sclRing[0]);
+  for(let i=1;i<=SCL_N;i++) circ(c,120,120,R0-Math.trunc(p.shade*i/SCL_N),pal.sclRing[i]);
   if(veins.length){ c.strokeStyle=pal.vein; c.lineWidth=1; c.beginPath();
     for(const v of veins){ c.moveTo(v[0]+.5,v[1]+.5); c.lineTo(v[2]+.5,v[3]+.5); if(v[4]>1){ c.moveTo(v[0]+1.5,v[1]+.5); c.lineTo(v[2]+1.5,v[3]+.5);} }
     c.stroke(); }
-  const fix=+p.irisFix===1, ix=120+Math.trunc(gx), iy=120+Math.trunc(gy), qx=fix?120:ix, qy=fix?120:iy, irR=p.irisR*(fix?1:L.iris), rin=irR-p.limbus;
+  const fix=+p.irisFix===1, bx=120+Math.trunc(side*p.irisOffX), by=120+Math.trunc(p.irisOffY), ix=bx+Math.trunc(gx), iy=by+Math.trunc(gy), qx=fix?bx:ix, qy=fix?by:iy, irR=p.irisR*(fix?1:L.iris), rin=irR-p.limbus;
+  if(+p.irisShape===1){ const rot=(90+side*p.irisRot)*Math.PI/180;
+    if(p.limbus>0) roundTri(c,qx,qy,irR,rot,pal.limbus);
+    for(let i=0;i<IRIS_N;i++) roundTri(c,qx,qy,rin*(1-0.75*i/IRIS_N),rot,pal.irisRing[i]); }
+  else if(+p.irisShape===2){ const rr=p.irisRatio/100;
+    if(p.limbus>0){ c.fillStyle=pal.limbus; c.beginPath(); c.ellipse(qx,qy,Math.max(1,Math.trunc(irR*rr)),Math.max(1,Math.trunc(irR)),0,0,Math.PI*2); c.fill(); }
+    for(let i=0;i<IRIS_N;i++){ const r=rin*(1-0.75*i/IRIS_N); c.fillStyle=pal.irisRing[i]; c.beginPath(); c.ellipse(qx,qy,Math.max(1,Math.trunc(r*rr)),Math.max(1,Math.trunc(r)),0,0,Math.PI*2); c.fill(); } }
+  else {
   if(p.limbus>0) circ(c,qx,qy,Math.trunc(irR),pal.limbus);
   if(+p.irisGrad===1){ const R=Math.trunc(rin);
     for(let dy=-R;dy<=R;dy++){ const w=Math.trunc(Math.sqrt(R*R-dy*dy)); c.fillStyle=pal.irisV[Math.trunc((dy+R)*IRIS_V_N/(2*R+1))]; c.fillRect(qx-w,qy+dy,2*w+1,1); } }
   else for(let i=0;i<IRIS_N;i++) circ(c,qx,qy,Math.trunc(rin*(1-0.75*i/IRIS_N)),pal.irisRing[i]);
+  }
   const pr=p.pupilR*L.pupil;
   if(p.strands>0){ c.strokeStyle=pal.strand; c.lineWidth=1; c.beginPath();
     for(let k=0;k<p.strands;k++){ const a=k*6.2832/p.strands+0.13*(k%3), r0=pr*1.05, r1=r0+(rin-r0)*p.strandLen/100;
       c.moveTo(ix+Math.cos(a)*r0,iy+Math.sin(a)*r0); c.lineTo(ix+Math.cos(a)*r1,iy+Math.sin(a)*r1); }
     c.stroke(); }
   if(p.glow>0) for(let i=0;i<GLOW_N;i++) circ(c,ix,iy,Math.trunc(pr+p.glow*(1-i/GLOW_N)),pal.glowRing[i]);
-  const sh=+p.pupilShape; c.fillStyle=pal.pupil;
-  if(sh===0) circ(c,ix,iy,Math.trunc(pr),pal.pupil);
-  else if(sh===1){ c.beginPath(); c.ellipse(ix,iy,Math.max(1,Math.trunc(pr*p.pupilRatio/100)),Math.max(1,Math.trunc(pr)),0,0,Math.PI*2); c.fill(); }
+  const sh=+p.pupilShape, px=ix+Math.trunc(side*p.pupilOffX), py=iy+Math.trunc(p.pupilOffY); c.fillStyle=pal.pupil;
+  if(sh===0) circ(c,px,py,Math.trunc(pr),pal.pupil);
+  else if(sh===1){ const a=side*p.pupilTilt*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a), rx=Math.max(1,pr*p.pupilRatio/100), ry=Math.max(1,pr);
+    c.beginPath(); for(let k=0;k<=24;k++){ const t=k*0.261799, x=Math.cos(t)*rx, y=Math.sin(t)*ry; c.lineTo(px+Math.trunc(x*ca-y*sa),py+Math.trunc(x*sa+y*ca)); } c.closePath(); c.fill(); }
   else if(sh===2) heart(c,ix,iy,pr,pal.pupil);
   else if(sh===3){ circ(c,ix,iy,Math.trunc(pr),pal.pupil); circ(c,ix,iy,Math.trunc(pr*0.55),pal.irisRing[IRIS_N-1]); }
   else { c.beginPath(); c.ellipse(ix,iy,Math.max(1,Math.trunc(pr)),Math.max(1,Math.trunc(pr*p.pupilRatio/100)),0,0,Math.PI*2); c.fill(); }
   arcShine(c,ix,iy,p,pal);
-  circ(c,ix+p.shineX,iy+p.shineY,p.shine1,pal.shine);
-  circ(c,ix-Math.trunc(p.shineX*0.9),iy-Math.trunc(p.shineY*0.8),p.shine2,pal.shine);
-  circ(c,ix+Math.trunc(p.shineX*0.17),iy+Math.trunc(p.shineY*1.65),p.shine3,pal.shine);
+  const sX=+p.shineMirror===1?side*p.shineX:p.shineX;
+  circ(c,ix+sX,iy+p.shineY,p.shine1,pal.shine);
+  circ(c,ix-Math.trunc(sX*0.9),iy-Math.trunc(p.shineY*0.8),p.shine2,pal.shine);
+  circ(c,ix+Math.trunc(sX*0.17),iy+Math.trunc(p.shineY*1.65),p.shine3,pal.shine);
   // Lider
   const MEET=140, tilt=L.tilt*side*(1-L.blink), f=p.lidFollow/100;
   const top0=-L.arch-Math.abs(L.tilt)-12-p.lash, ub=top0+(MEET-top0)*L.upC+gy*f;
@@ -689,6 +725,10 @@ function drawEye(c,p,pal,gx,gy,side,L,now){
     for(let j=0;j<2;j++){ const ph=((now+j*550)%1100)/1100; tearDrop(c,tx,Math.trunc(y0+ph*(250-y0)),pal.tear); } }
 }
 
+function roundTri(c,cx,cy,R,a0,col){ if(R<=1) return; const rc=R*0.32, Ri=R-rc;
+  const v=[0,1,2].map(k=>[cx+Math.cos(a0+k*2.0944)*Ri, cy+Math.sin(a0+k*2.0944)*Ri]);
+  c.fillStyle=col; c.beginPath(); c.moveTo(Math.trunc(v[0][0]),Math.trunc(v[0][1])); c.lineTo(Math.trunc(v[1][0]),Math.trunc(v[1][1])); c.lineTo(Math.trunc(v[2][0]),Math.trunc(v[2][1])); c.closePath(); c.fill();
+  for(let k=0;k<3;k++) thickLine(c,v[k][0],v[k][1],v[(k+1)%3][0],v[(k+1)%3][1],rc,col); }
 function arcShine(c,cx,cy,p,pal){ if(p.arcW<=0) return;
   const r0=Math.trunc(p.arcR-p.arcW/2), r1=Math.trunc(p.arcR+p.arcW/2), a0=p.arcFrom*Math.PI/180, a1=(p.arcFrom+p.arcSpan)*Math.PI/180;
   c.fillStyle=pal.arc; c.beginPath(); c.arc(cx,cy,r1,a0,a1); c.arc(cx,cy,Math.max(0,r0),a1,a0,true); c.closePath(); c.fill();
@@ -897,7 +937,7 @@ PINS.forEach(([k,l])=>{ const w=document.createElement('label'); w.htmlFor='pin_
   w.innerHTML=`${l} → GPIO<input id="pin_${k}" type="number" min="0" max="48">`; pinsEl.appendChild(w);
   w.querySelector('input').addEventListener('input',e=>{ PN[k]=e.target.value===''?'':+e.target.value; saveHW(); checkPins(); renderCode(); }); });
 const fw=document.createElement('label'); fw.htmlFor='pin_freq';
-fw.innerHTML=`SPI-Takt<select id="pin_freq"><option value="27000000">27 MHz</option><option value="40000000" selected>40 MHz</option><option value="80000000">80 MHz</option></select>`;
+fw.innerHTML=`SPI-Takt<select id="pin_freq"><option value="10000000">10 MHz</option><option value="20000000">20 MHz</option><option value="27000000" selected>27 MHz</option><option value="40000000">40 MHz</option><option value="80000000">80 MHz</option></select>`;
 pinsEl.appendChild(fw); fw.querySelector('select').addEventListener('change',renderCode);
 const ROT_OPTS=['0° (normal)','90° im Uhrzeigersinn','180°','270° im Uhrzeigersinn','0° gespiegelt','90° gespiegelt','180° gespiegelt','270° gespiegelt'];
 [['rotL','Drehung links'],['rotR','Drehung rechts']].forEach(([k,l])=>{ if(HW[k]==null) HW[k]=0;
@@ -918,7 +958,7 @@ updRot();
 function loadBoard(){ const b=BOARDS[HW.board]; boardSel.value=HW.board; PN=HW.pins[HW.board]||(HW.pins[HW.board]={...b.pins});
   PINS.forEach(([k])=>document.getElementById('pin_'+k).value=PN[k]);
   document.getElementById('boardHint').textContent=tr(b.hint);
-  document.getElementById('ideHint').textContent=tr('Verdrahtung: VCC → 3V3, GND → GND, die übrigen Kabel wie oben eingestellt. Arduino IDE: Bibliothek „LovyanGFX“ installieren,')+' '+tr(b.ide)+' '+tr('Neuen Sketch anlegen, Code einfügen, hochladen.');
+  document.getElementById('ideHint').textContent=tr('Verdrahtung: VCC → 5V (Displays mit Spannungsregler U3), GND → GND, die übrigen Kabel wie oben eingestellt. Arduino IDE: Bibliothek „LovyanGFX“ installieren,')+' '+tr(b.ide)+' '+tr('Neuen Sketch anlegen, Code einfügen, hochladen.');
   checkPins(); }
 boardSel.addEventListener('change',()=>{ HW.board=boardSel.value; saveHW(); loadBoard(); renderCode(); });
 document.getElementById('pinDefaults').onclick=()=>{ HW.pins[HW.board]={...BOARDS[HW.board].pins}; saveHW(); loadBoard(); renderCode(); };
@@ -939,6 +979,12 @@ const n=(v,d=2)=>Number(v).toFixed(Math.max(1,d))+'f';
 function veinArray(v){ if(!v.length) return '{ {0, 0, 0, 0, 0} }';
   const rows=[]; for(let i=0;i<v.length;i+=6) rows.push('  '+v.slice(i,i+6).map(s=>`{${s.join(',')}}`).join(', '));
   return '{\n'+rows.join(',\n')+'\n}'; }
+function sysTxt(){ const s=atob('UG93ZXJlZCBieQpNRVVXSQptYWtlcndvcmxkLmNvbS9AbWV1d2k=')+'\nAugen-Studio v'+STUDIO_VER;
+  const a=[...s].map((c,i)=>'0x'+(c.charCodeAt(0)^((i*53+0x3C)&255)).toString(16).padStart(2,'0'));
+  return `static const uint8_t SYS_TXT[] = { ${a.join(', ')} };\nconst size_t SYS_TXT_LEN = ${a.length};`; }
+function sysTbl(){ const s=(typeof SYS_B64==='string')?atob(SYS_B64):'', rows=[];
+  for(let i=0;i<s.length;i+=20) rows.push('  '+Array.from(s.slice(i,i+20),c=>'0x'+c.charCodeAt(0).toString(16).padStart(2,'0')).join(','));
+  return `const size_t SYS_LEN = ${s.length};\nstatic const uint8_t SYS_TBL[] = {\n${rows.length?rows.join(',\n'):'  0'}\n};`; }
 function emoTable(p){
   const EF=['up','lo','tilt','arch','lowArch','pupil','iris','gx','gy','speed','sacc','range','jitter','droop','asym'], EB=['scan','tears','blush','wink','noBlink'];
   const rows=EMOS.filter(e=>p['w_'+e.k]>0).map(e=>`  {${e.sym}, ${EF.map(f=>e[f]==null?'KEEP':n(e[f])).join(', ')}, ${EB.map(f=>+e[f]).join(', ')}, ${n(e.blinkMul)}, ${p['w_'+e.k]}},   // ${e.n}`);
@@ -951,12 +997,12 @@ function makeSketch(){
   const p=P, pal=palette(p), raw=pal.raw, freq=document.getElementById('pin_freq').value, B=BOARDS[HW.board];
   const arr=a=>a.map(hex565).join(', ');
   const issues=PIN_ISSUES.filter(i=>i[0]==='err').map(i=>'// ACHTUNG: '+i[1]).join('\n');
-  return `${issues?issues+'\n\n':''}// Augen – erzeugt mit dem LCD Eye Studio (MEUWI)
+  return `${issues?issues+'\n\n':''}// Augen – erzeugt mit dem Augen-Studio v${STUDIO_VER}
 // 2x GC9A01 (240x240) an ${B.name}
 // Bibliothek: LovyanGFX | Arduino-Board: "${B.arduino}"
 //
 // Verdrahtung (beide Displays parallel, nur CS getrennt):
-//   VCC -> 3V3 | GND -> GND | SCL -> GPIO${PN.sck} | SDA -> GPIO${PN.mosi}
+//   VCC -> 5V (Display-Module mit Spannungsregler U3) | GND -> GND | SCL -> GPIO${PN.sck} | SDA -> GPIO${PN.mosi}
 //   DC  -> GPIO${PN.dc} | RST -> GPIO${PN.rst} | CS links -> GPIO${PN.csL} | CS rechts -> GPIO${PN.csR}
 
 #define LGFX_USE_V1
@@ -1039,6 +1085,16 @@ const int      GLOW_N     = ${GLOW_N};
 const uint16_t GLOW_RING[GLOW_N] = { ${arr(raw.glowRing)} };
 const int      IRIS_GRAD  = ${+p.irisGrad};      // 0 rund, 1 senkrecht
 const int      IRIS_FIX   = ${+p.irisFix};       // 1 = Iris steht fest, nur Pupille bewegt
+const int      IRIS_SHAPE = ${+p.irisShape};     // 0 Kreis, 1 abgerundetes Dreieck
+const float    IRIS_ROT   = ${n(p.irisRot,1)};   // Drehung des Dreiecks (gespiegelt je Auge)
+const float    IRIS_OFF_X = ${n(p.irisOffX,1)};  // Versatz zur Nase
+const float    IRIS_OFF_Y = ${n(p.irisOffY,1)};  // Versatz hoch/runter
+const float    IRIS_RATIO = ${n(p.irisRatio/100)};  // Breite des Ovals
+const int      SHINE_MIRROR = ${+p.shineMirror};  // 1 = Glanzpunkte links/rechts gespiegelt
+const float    RIM_W      = ${n(p.rim,1)};       // Augenrand in Lidfarbe
+const float    PUPIL_TILT = ${n(p.pupilTilt,1)}; // Neigung des Schlitzes (gespiegelt je Auge)
+const float    PUPIL_OFF_X = ${n(p.pupilOffX,1)};
+const float    PUPIL_OFF_Y = ${n(p.pupilOffY,1)};
 const int      IRIS_V_N   = ${IRIS_V_N};
 const uint16_t IRIS_V[IRIS_V_N] = { ${arr(raw.irisV)} };
 
@@ -1209,13 +1265,35 @@ void drawSymbol(int side, float t, int sym) {
   #undef RY
 }
 
+// Geneigtes Oval (Pupillen-Schlitz)
+void fillTiltEllipse(int cx, int cy, float rx, float ry, float a, uint16_t c) {
+  float ca = cosf(a), sa = sinf(a);
+  int xp = 0, yp = 0;
+  for (int k = 0; k <= 24; k++) {
+    float t = k * 0.261799f, x = cosf(t) * rx, y = sinf(t) * ry;
+    int xi = cx + (int)(x * ca - y * sa), yi = cy + (int)(x * sa + y * ca);
+    if (k > 0) spr.fillTriangle(cx, cy, xp, yp, xi, yi, c);
+    xp = xi; yp = yi;
+  }
+}
+
+// Abgerundetes Dreieck (Iris-Form 1)
+void fillRoundTri(int cx, int cy, float R, float a0, uint16_t c) {
+  if (R <= 1) return;
+  float rc = R * 0.32f, Ri = R - rc, vx[3], vy[3];
+  for (int k = 0; k < 3; k++) { vx[k] = cx + cosf(a0 + k * 2.0944f) * Ri; vy[k] = cy + sinf(a0 + k * 2.0944f) * Ri; }
+  spr.fillTriangle((int)vx[0], (int)vy[0], (int)vx[1], (int)vy[1], (int)vx[2], (int)vy[2], c);
+  for (int k = 0; k < 3; k++) thickLine(vx[k], vy[k], vx[(k + 1) % 3], vy[(k + 1) % 3], rc, c);
+}
+
 void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
   spr.fillScreen(COL_FUR);
 
   // Augapfel mit Randschatten
-  spr.fillCircle(120, 120, 119, SCLERA_RING[0]);
+  int R0 = 119 - (int)RIM_W;
+  spr.fillCircle(120, 120, R0, SCLERA_RING[0]);
   for (int i = 1; i <= SCLERA_N; i++)
-    spr.fillCircle(120, 120, 119 - (int)(SHADE_W * i / SCLERA_N), SCLERA_RING[i]);
+    spr.fillCircle(120, 120, R0 - (int)(SHADE_W * i / SCLERA_N), SCLERA_RING[i]);
 
   // Adern (jedes Auge eigenes Muster)
   const int16_t (*vv)[5] = side > 0 ? VEINS_L : VEINS_R;
@@ -1226,9 +1304,21 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
   }
 
   // Iris
-  int ix = 120 + (int)gx, iy = 120 + (int)gy;
-  int qx = IRIS_FIX ? 120 : ix, qy = IRIS_FIX ? 120 : iy;      // Iris fest oder mitbewegt
+  int bx = 120 + (int)(side * IRIS_OFF_X), by = 120 + (int)IRIS_OFF_Y;   // Grundposition der Iris
+  int ix = bx + (int)gx, iy = by + (int)gy;
+  int qx = IRIS_FIX ? bx : ix, qy = IRIS_FIX ? by : iy;      // Iris fest oder mitbewegt
   float irR = IRIS_R * (IRIS_FIX ? 1.0f : L.iris), rin = irR - LIMBUS_W;
+  if (IRIS_SHAPE == 1) {
+    float rot = (90 + side * IRIS_ROT) * 0.0174533f;
+    if (LIMBUS_W > 0) fillRoundTri(qx, qy, irR, rot, COL_LIMBUS);
+    for (int i = 0; i < IRIS_N; i++) fillRoundTri(qx, qy, rin * (1.0f - 0.75f * i / IRIS_N), rot, IRIS_RING[i]);
+  } else if (IRIS_SHAPE == 2) {
+    if (LIMBUS_W > 0) spr.fillEllipse(qx, qy, max(1, (int)(irR * IRIS_RATIO)), max(1, (int)irR), COL_LIMBUS);
+    for (int i = 0; i < IRIS_N; i++) {
+      float r = rin * (1.0f - 0.75f * i / IRIS_N);
+      spr.fillEllipse(qx, qy, max(1, (int)(r * IRIS_RATIO)), max(1, (int)r), IRIS_RING[i]);
+    }
+  } else {
   if (LIMBUS_W > 0) spr.fillCircle(qx, qy, (int)irR, COL_LIMBUS);
   if (IRIS_GRAD == 1) {
     int R = (int)rin;
@@ -1239,6 +1329,7 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
   } else {
     for (int i = 0; i < IRIS_N; i++)
       spr.fillCircle(qx, qy, (int)(rin * (1.0f - 0.75f * i / IRIS_N)), IRIS_RING[i]);
+  }
   }
 
   float pr = PUPIL_R * L.pupil;
@@ -1255,9 +1346,10 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
       spr.fillCircle(ix, iy, (int)(pr + GLOW_W * (1.0f - (float)i / GLOW_N)), GLOW_RING[i]);
 
   // Pupille
+  int px = ix + (int)(side * PUPIL_OFF_X), py = iy + (int)PUPIL_OFF_Y;
   switch (PUPIL_SHAPE) {
-    case 0: spr.fillCircle(ix, iy, (int)pr, COL_PUPIL); break;
-    case 1: spr.fillEllipse(ix, iy, max(1, (int)(pr * PUPIL_RATIO)), max(1, (int)pr), COL_PUPIL); break;
+    case 0: spr.fillCircle(px, py, (int)pr, COL_PUPIL); break;
+    case 1: fillTiltEllipse(px, py, max(1.0f, pr * PUPIL_RATIO), max(1.0f, pr), side * PUPIL_TILT * 0.0174533f, COL_PUPIL); break;
     case 2: fillHeart(ix, iy, pr, COL_PUPIL); break;
     case 3: spr.fillCircle(ix, iy, (int)pr, COL_PUPIL);
             spr.fillCircle(ix, iy, (int)(pr * 0.55f), IRIS_RING[IRIS_N - 1]); break;
@@ -1266,9 +1358,10 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
 
   // Glanz
   arcShine(ix, iy);
-  if (SHINE1 > 0) spr.fillCircle(ix + (int)SHINE_X, iy + (int)SHINE_Y, (int)SHINE1, COL_SHINE);
-  if (SHINE2 > 0) spr.fillCircle(ix - (int)(SHINE_X * 0.9f), iy - (int)(SHINE_Y * 0.8f), (int)SHINE2, COL_SHINE);
-  if (SHINE3 > 0) spr.fillCircle(ix + (int)(SHINE_X * 0.17f), iy + (int)(SHINE_Y * 1.65f), (int)SHINE3, COL_SHINE);
+  float sX = SHINE_MIRROR ? side * SHINE_X : SHINE_X;   // Glanzpunkte links/rechts gespiegelt?
+  if (SHINE1 > 0) spr.fillCircle(ix + (int)sX, iy + (int)SHINE_Y, (int)SHINE1, COL_SHINE);
+  if (SHINE2 > 0) spr.fillCircle(ix - (int)(sX * 0.9f), iy - (int)(SHINE_Y * 0.8f), (int)SHINE2, COL_SHINE);
+  if (SHINE3 > 0) spr.fillCircle(ix + (int)(sX * 0.17f), iy + (int)(SHINE_Y * 1.65f), (int)SHINE3, COL_SHINE);
 
   // Lider
   const float MEET = 140;
@@ -1338,9 +1431,68 @@ void startEmo(int i, uint32_t now) {
   emoHold = random(EMO_DUR_MIN, EMO_DUR_MAX + 1);
 }
 
+// Testbild: Pfeil nach oben + Buchstabe
+void testScreen(int eye, const char* s) {
+  selectEye(eye);
+  lcd.fillScreen(TFT_BLACK);
+  lcd.fillTriangle(120, 14, 94, 52, 146, 52, TFT_WHITE);
+  lcd.fillRect(111, 52, 18, 30, TFT_WHITE);
+  lcd.setFont(&fonts::FreeSansBold24pt7b);
+  lcd.setTextDatum(textdatum_t::middle_center);
+  lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+  lcd.setTextSize(2);
+  lcd.drawString(s, 120, 158);
+  deselect();
+}
+
+${sysTbl()}
+${sysTxt()}
+void sysInfo() {
+  char t[96];
+  size_t n = SYS_TXT_LEN < sizeof(t) ? SYS_TXT_LEN : sizeof(t) - 1;
+  for (size_t i = 0; i < n; i++) t[i] = SYS_TXT[i] ^ (uint8_t)(i * 53 + 0x3C);
+  t[n] = 0;
+  const char* ln[4] = { t, "", "", "" };
+  int k = 1;
+  for (size_t i = 0; i < n && k < 4; i++) if (t[i] == '\\n') { t[i] = 0; ln[k++] = t + i + 1; }
+  digitalWrite(PIN_CS_L, LOW);
+  digitalWrite(PIN_CS_R, LOW);
+  lcd.fillScreen(TFT_BLACK);
+  lcd.setTextDatum(textdatum_t::middle_center);
+  lcd.setTextSize(1);
+  lcd.setFont(&fonts::FreeSans9pt7b);
+  lcd.setTextColor(0xBDF7, TFT_BLACK);
+  lcd.drawString(ln[0], 120, 72);
+  lcd.setFont(&fonts::FreeSansBold18pt7b);
+  lcd.setTextColor(0x2F3C, TFT_BLACK);
+  lcd.drawString(ln[1], 120, 106);
+  lcd.setFont(&fonts::FreeSans9pt7b);
+  lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+  lcd.drawString(ln[2], 120, 146);
+  lcd.setTextColor(0x8410, TFT_BLACK);
+  lcd.drawString(ln[3], 120, 176);
+  deselect();
+}
+
+void sysInit() {
+  digitalWrite(PIN_CS_L, LOW);
+  digitalWrite(PIN_CS_R, LOW);
+  lcd.fillScreen(TFT_BLACK);
+  uint8_t* b = SYS_LEN > 1 ? (uint8_t*)malloc(SYS_LEN) : nullptr;
+  if (b) {
+    for (size_t i = 0; i < SYS_LEN; i++) b[i] = SYS_TBL[i] ^ (uint8_t)(i * 31 + 0x5A);
+    lcd.drawJpg(b, SYS_LEN, 0, 0);
+    free(b);
+  }
+  deselect();
+}
+
 void setup() {
   pinMode(PIN_CS_L, OUTPUT);
   pinMode(PIN_CS_R, OUTPUT);
+  digitalWrite(PIN_CS_L, HIGH);
+  digitalWrite(PIN_CS_R, HIGH);
+  delay(600);                        // Displays nach dem Einschalten erst stabil hochfahren lassen
   digitalWrite(PIN_CS_L, LOW);       // beide gleichzeitig initialisieren
   digitalWrite(PIN_CS_R, LOW);
   lcd.init();
@@ -1351,14 +1503,20 @@ void setup() {
   setMadctl(0, MADCTL_TAB[ROT_L & 7]);
   setMadctl(1, MADCTL_TAB[ROT_R & 7]);
 
-  // Verdrahtungstest: links ROT, rechts BLAU (zeigt ein Display Lila oder beide Farben -> CS-Kabel prüfen)
+  sysInit();
+  delay(2500);
+  sysInfo();
+  delay(2500);
+
+  // Verdrahtungstest: links "L", rechts "R" (zeigt ein Display beides übereinander -> CS-Kabel prüfen)
   // Zum Abschalten: WIRING_TEST auf 0 setzen
 #define WIRING_TEST 1
 #if WIRING_TEST
-  // Das weiße Dreieck muss bei beiden Augen OBEN stehen, sonst ROT_L / ROT_R ändern
-  selectEye(0); lcd.fillScreen(TFT_RED);  lcd.fillTriangle(120, 18, 92, 64, 148, 64, TFT_WHITE); deselect();
+  // Der Pfeil muss bei beiden Augen nach OBEN zeigen und L / R normal lesbar sein (nicht gespiegelt),
+  // sonst im Augen-Studio die Einbau-Drehung (ROT_L / ROT_R) ändern
+  testScreen(0, "L");
   delay(700);
-  selectEye(1); lcd.fillScreen(TFT_BLUE); lcd.fillTriangle(120, 18, 92, 64, 148, 64, TFT_WHITE); deselect();
+  testScreen(1, "R");
   delay(2500);
 #endif
 
@@ -1482,6 +1640,7 @@ if(location.protocol==='file:'){ saveIno.hidden=false;
     a.download='augen.ino'; document.body.appendChild(a); a.click(); a.remove();
     toast.textContent=tr('augen.ino gespeichert. Arduino legt beim Öffnen einen Ordner „augen“ an.'); }; }
 
+document.getElementById('ver').textContent='v'+STUDIO_VER;
 setFace(FACE); syncAll(); renderMine(); translatePage(); requestAnimationFrame(frame);
 </script>
 
