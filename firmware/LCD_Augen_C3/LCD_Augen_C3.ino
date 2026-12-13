@@ -1,13 +1,13 @@
 // LCD-Augen für Figuren (Panda, Pony …) – https://github.com/Meuwi/LCD-Eyes
-// Augen-Design erzeugt mit dem LCD Eye Studio von MEUWI, ergänzt um WLAN-Steuerung und Taster.
+// Augen-Design erzeugt mit dem Augen-Studio von MEUWI, ergänzt um WLAN-Steuerung und Taster.
 // Lizenz: MIT – siehe LICENSE
 //
-// Augen – erzeugt mit dem LCD Eye Studio (MEUWI)
+// Augen – erzeugt mit dem Augen-Studio v2.0
 // 2x GC9A01 (240x240) an ESP32-C3 (Super Mini, DevKitM …)
 // Bibliothek: LovyanGFX | Arduino-Board: "ESP32C3 Dev Module"
 //
 // Verdrahtung (beide Displays parallel, nur CS getrennt):
-//   VCC -> 3V3 | GND -> GND | SCL -> GPIO4 | SDA -> GPIO6
+//   VCC -> 5V (Display-Module mit Spannungsregler U3) | GND -> GND | SCL -> GPIO4 | SDA -> GPIO6
 //   DC  -> GPIO3 | RST -> GPIO1 | CS links -> GPIO7 | CS rechts -> GPIO0
 
 #define LGFX_USE_V1
@@ -33,7 +33,7 @@ public:
       auto cfg = _bus.config();
       cfg.spi_host    = SPI2_HOST;
       cfg.spi_mode    = 0;
-      cfg.freq_write  = 40000000;
+      cfg.freq_write  = 27000000;
       cfg.freq_read   = 16000000;
       cfg.spi_3wire   = true;
       cfg.use_lock    = true;
@@ -90,6 +90,16 @@ const int      GLOW_N     = 5;
 const uint16_t GLOW_RING[GLOW_N] = { 0xA285, 0xBA44, 0xD204, 0xE9C4, 0xF984 };
 const int      IRIS_GRAD  = 0;      // 0 rund, 1 senkrecht
 const int      IRIS_FIX   = 0;       // 1 = Iris steht fest, nur Pupille bewegt
+const int      IRIS_SHAPE = 0;     // 0 Kreis, 1 abgerundetes Dreieck
+const float    IRIS_ROT   = 0.0f;   // Drehung des Dreiecks (gespiegelt je Auge)
+const float    IRIS_OFF_X = 0.0f;  // Versatz zur Nase
+const float    IRIS_OFF_Y = 0.0f;  // Versatz hoch/runter
+const float    IRIS_RATIO = 0.65f;  // Breite des Ovals
+const int      SHINE_MIRROR = 0;  // 1 = Glanzpunkte links/rechts gespiegelt
+const float    RIM_W      = 0.0f;       // Augenrand in Lidfarbe
+const float    PUPIL_TILT = 0.0f; // Neigung des Schlitzes (gespiegelt je Auge)
+const float    PUPIL_OFF_X = 0.0f;
+const float    PUPIL_OFF_Y = 0.0f;
 const int      IRIS_V_N   = 24;
 const uint16_t IRIS_V[IRIS_V_N] = { 0x3902, 0x3922, 0x4142, 0x4142, 0x4962, 0x4963, 0x5183, 0x51A3, 0x51A3, 0x59C3, 0x59C3, 0x61E3, 0x6204, 0x6A04, 0x6A24, 0x6A24, 0x7244, 0x7264, 0x7A64, 0x7A84, 0x8285, 0x82A5, 0x82C5, 0x8AC5 };
 
@@ -278,13 +288,35 @@ void drawSymbol(int side, float t, int sym) {
   #undef RY
 }
 
+// Geneigtes Oval (Pupillen-Schlitz)
+void fillTiltEllipse(int cx, int cy, float rx, float ry, float a, uint16_t c) {
+  float ca = cosf(a), sa = sinf(a);
+  int xp = 0, yp = 0;
+  for (int k = 0; k <= 24; k++) {
+    float t = k * 0.261799f, x = cosf(t) * rx, y = sinf(t) * ry;
+    int xi = cx + (int)(x * ca - y * sa), yi = cy + (int)(x * sa + y * ca);
+    if (k > 0) spr.fillTriangle(cx, cy, xp, yp, xi, yi, c);
+    xp = xi; yp = yi;
+  }
+}
+
+// Abgerundetes Dreieck (Iris-Form 1)
+void fillRoundTri(int cx, int cy, float R, float a0, uint16_t c) {
+  if (R <= 1) return;
+  float rc = R * 0.32f, Ri = R - rc, vx[3], vy[3];
+  for (int k = 0; k < 3; k++) { vx[k] = cx + cosf(a0 + k * 2.0944f) * Ri; vy[k] = cy + sinf(a0 + k * 2.0944f) * Ri; }
+  spr.fillTriangle((int)vx[0], (int)vy[0], (int)vx[1], (int)vy[1], (int)vx[2], (int)vy[2], c);
+  for (int k = 0; k < 3; k++) thickLine(vx[k], vy[k], vx[(k + 1) % 3], vy[(k + 1) % 3], rc, c);
+}
+
 void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
   spr.fillScreen(COL_FUR);
 
   // Augapfel mit Randschatten
-  spr.fillCircle(120, 120, 119, SCLERA_RING[0]);
+  int R0 = 119 - (int)RIM_W;
+  spr.fillCircle(120, 120, R0, SCLERA_RING[0]);
   for (int i = 1; i <= SCLERA_N; i++)
-    spr.fillCircle(120, 120, 119 - (int)(SHADE_W * i / SCLERA_N), SCLERA_RING[i]);
+    spr.fillCircle(120, 120, R0 - (int)(SHADE_W * i / SCLERA_N), SCLERA_RING[i]);
 
   // Adern (jedes Auge eigenes Muster)
   const int16_t (*vv)[5] = side > 0 ? VEINS_L : VEINS_R;
@@ -295,9 +327,21 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
   }
 
   // Iris
-  int ix = 120 + (int)gx, iy = 120 + (int)gy;
-  int qx = IRIS_FIX ? 120 : ix, qy = IRIS_FIX ? 120 : iy;      // Iris fest oder mitbewegt
+  int bx = 120 + (int)(side * IRIS_OFF_X), by = 120 + (int)IRIS_OFF_Y;   // Grundposition der Iris
+  int ix = bx + (int)gx, iy = by + (int)gy;
+  int qx = IRIS_FIX ? bx : ix, qy = IRIS_FIX ? by : iy;      // Iris fest oder mitbewegt
   float irR = IRIS_R * (IRIS_FIX ? 1.0f : L.iris), rin = irR - LIMBUS_W;
+  if (IRIS_SHAPE == 1) {
+    float rot = (90 + side * IRIS_ROT) * 0.0174533f;
+    if (LIMBUS_W > 0) fillRoundTri(qx, qy, irR, rot, COL_LIMBUS);
+    for (int i = 0; i < IRIS_N; i++) fillRoundTri(qx, qy, rin * (1.0f - 0.75f * i / IRIS_N), rot, IRIS_RING[i]);
+  } else if (IRIS_SHAPE == 2) {
+    if (LIMBUS_W > 0) spr.fillEllipse(qx, qy, max(1, (int)(irR * IRIS_RATIO)), max(1, (int)irR), COL_LIMBUS);
+    for (int i = 0; i < IRIS_N; i++) {
+      float r = rin * (1.0f - 0.75f * i / IRIS_N);
+      spr.fillEllipse(qx, qy, max(1, (int)(r * IRIS_RATIO)), max(1, (int)r), IRIS_RING[i]);
+    }
+  } else {
   if (LIMBUS_W > 0) spr.fillCircle(qx, qy, (int)irR, COL_LIMBUS);
   if (IRIS_GRAD == 1) {
     int R = (int)rin;
@@ -308,6 +352,7 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
   } else {
     for (int i = 0; i < IRIS_N; i++)
       spr.fillCircle(qx, qy, (int)(rin * (1.0f - 0.75f * i / IRIS_N)), IRIS_RING[i]);
+  }
   }
 
   float pr = PUPIL_R * L.pupil;
@@ -324,9 +369,10 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
       spr.fillCircle(ix, iy, (int)(pr + GLOW_W * (1.0f - (float)i / GLOW_N)), GLOW_RING[i]);
 
   // Pupille
+  int px = ix + (int)(side * PUPIL_OFF_X), py = iy + (int)PUPIL_OFF_Y;
   switch (PUPIL_SHAPE) {
-    case 0: spr.fillCircle(ix, iy, (int)pr, COL_PUPIL); break;
-    case 1: spr.fillEllipse(ix, iy, max(1, (int)(pr * PUPIL_RATIO)), max(1, (int)pr), COL_PUPIL); break;
+    case 0: spr.fillCircle(px, py, (int)pr, COL_PUPIL); break;
+    case 1: fillTiltEllipse(px, py, max(1.0f, pr * PUPIL_RATIO), max(1.0f, pr), side * PUPIL_TILT * 0.0174533f, COL_PUPIL); break;
     case 2: fillHeart(ix, iy, pr, COL_PUPIL); break;
     case 3: spr.fillCircle(ix, iy, (int)pr, COL_PUPIL);
             spr.fillCircle(ix, iy, (int)(pr * 0.55f), IRIS_RING[IRIS_N - 1]); break;
@@ -335,9 +381,10 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
 
   // Glanz
   arcShine(ix, iy);
-  if (SHINE1 > 0) spr.fillCircle(ix + (int)SHINE_X, iy + (int)SHINE_Y, (int)SHINE1, COL_SHINE);
-  if (SHINE2 > 0) spr.fillCircle(ix - (int)(SHINE_X * 0.9f), iy - (int)(SHINE_Y * 0.8f), (int)SHINE2, COL_SHINE);
-  if (SHINE3 > 0) spr.fillCircle(ix + (int)(SHINE_X * 0.17f), iy + (int)(SHINE_Y * 1.65f), (int)SHINE3, COL_SHINE);
+  float sX = SHINE_MIRROR ? side * SHINE_X : SHINE_X;   // Glanzpunkte links/rechts gespiegelt?
+  if (SHINE1 > 0) spr.fillCircle(ix + (int)sX, iy + (int)SHINE_Y, (int)SHINE1, COL_SHINE);
+  if (SHINE2 > 0) spr.fillCircle(ix - (int)(sX * 0.9f), iy - (int)(SHINE_Y * 0.8f), (int)SHINE2, COL_SHINE);
+  if (SHINE3 > 0) spr.fillCircle(ix + (int)(sX * 0.17f), iy + (int)(SHINE_Y * 1.65f), (int)SHINE3, COL_SHINE);
 
   // Lider
   const float MEET = 140;
@@ -498,9 +545,72 @@ void controlTick(uint32_t now) {
   was = down;
 }
 
+// Testbild: Pfeil nach oben + Buchstabe
+void testScreen(int eye, const char* s) {
+  selectEye(eye);
+  lcd.fillScreen(TFT_BLACK);
+  lcd.fillTriangle(120, 14, 94, 52, 146, 52, TFT_WHITE);
+  lcd.fillRect(111, 52, 18, 30, TFT_WHITE);
+  lcd.setFont(&fonts::FreeSansBold24pt7b);
+  lcd.setTextDatum(textdatum_t::middle_center);
+  lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+  lcd.setTextSize(2);
+  lcd.drawString(s, 120, 158);
+  deselect();
+}
+
+const size_t SYS_LEN = 0;
+static const uint8_t SYS_TBL[] = {
+  0
+};
+static const uint8_t SYS_TXT[] = { 0x6c, 0x1e, 0xd1, 0xbe, 0x62, 0x20, 0x1e, 0x8f, 0x86, 0x60, 0x44, 0xce, 0xfd, 0xb8, 0x75, 0x1e, 0x86, 0xac, 0x97, 0x40, 0x05, 0xe7, 0xbd, 0x90, 0x46, 0x05, 0xfa, 0xfd, 0x6b, 0x52, 0x1f, 0x88, 0x9c, 0x7c, 0x23, 0x0e, 0xc7, 0x8c, 0x10, 0x0e, 0xf1, 0xde, 0x8b, 0x4d, 0x75, 0xde, 0xb6, 0x82, 0x48, 0x08, 0xf9, 0xeb, 0x76, 0x07, 0x44, 0xaf };
+const size_t SYS_TXT_LEN = 56;
+void sysInfo() {
+  char t[96];
+  size_t n = SYS_TXT_LEN < sizeof(t) ? SYS_TXT_LEN : sizeof(t) - 1;
+  for (size_t i = 0; i < n; i++) t[i] = SYS_TXT[i] ^ (uint8_t)(i * 53 + 0x3C);
+  t[n] = 0;
+  const char* ln[4] = { t, "", "", "" };
+  int k = 1;
+  for (size_t i = 0; i < n && k < 4; i++) if (t[i] == '\n') { t[i] = 0; ln[k++] = t + i + 1; }
+  digitalWrite(PIN_CS_L, LOW);
+  digitalWrite(PIN_CS_R, LOW);
+  lcd.fillScreen(TFT_BLACK);
+  lcd.setTextDatum(textdatum_t::middle_center);
+  lcd.setTextSize(1);
+  lcd.setFont(&fonts::FreeSans9pt7b);
+  lcd.setTextColor(0xBDF7, TFT_BLACK);
+  lcd.drawString(ln[0], 120, 72);
+  lcd.setFont(&fonts::FreeSansBold18pt7b);
+  lcd.setTextColor(0x2F3C, TFT_BLACK);
+  lcd.drawString(ln[1], 120, 106);
+  lcd.setFont(&fonts::FreeSans9pt7b);
+  lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+  lcd.drawString(ln[2], 120, 146);
+  lcd.setTextColor(0x8410, TFT_BLACK);
+  lcd.drawString(ln[3], 120, 176);
+  deselect();
+}
+
+void sysInit() {
+  digitalWrite(PIN_CS_L, LOW);
+  digitalWrite(PIN_CS_R, LOW);
+  lcd.fillScreen(TFT_BLACK);
+  uint8_t* b = SYS_LEN > 1 ? (uint8_t*)malloc(SYS_LEN) : nullptr;
+  if (b) {
+    for (size_t i = 0; i < SYS_LEN; i++) b[i] = SYS_TBL[i] ^ (uint8_t)(i * 31 + 0x5A);
+    lcd.drawJpg(b, SYS_LEN, 0, 0);
+    free(b);
+  }
+  deselect();
+}
+
 void setup() {
   pinMode(PIN_CS_L, OUTPUT);
   pinMode(PIN_CS_R, OUTPUT);
+  digitalWrite(PIN_CS_L, HIGH);
+  digitalWrite(PIN_CS_R, HIGH);
+  delay(600);                        // Displays nach dem Einschalten erst stabil hochfahren lassen
   digitalWrite(PIN_CS_L, LOW);       // beide gleichzeitig initialisieren
   digitalWrite(PIN_CS_R, LOW);
   lcd.init();
@@ -511,14 +621,20 @@ void setup() {
   setMadctl(0, MADCTL_TAB[ROT_L & 7]);
   setMadctl(1, MADCTL_TAB[ROT_R & 7]);
 
-  // Verdrahtungstest: links ROT, rechts BLAU (zeigt ein Display Lila oder beide Farben -> CS-Kabel prüfen)
+  sysInit();
+  delay(2500);
+  sysInfo();
+  delay(2500);
+
+  // Verdrahtungstest: links "L", rechts "R" (zeigt ein Display beides übereinander -> CS-Kabel prüfen)
   // Zum Abschalten: WIRING_TEST auf 0 setzen
 #define WIRING_TEST 1
 #if WIRING_TEST
-  // Das weiße Dreieck muss bei beiden Augen OBEN stehen, sonst ROT_L / ROT_R ändern
-  selectEye(0); lcd.fillScreen(TFT_RED);  lcd.fillTriangle(120, 18, 92, 64, 148, 64, TFT_WHITE); deselect();
+  // Der Pfeil muss bei beiden Augen nach OBEN zeigen und L / R normal lesbar sein (nicht gespiegelt),
+  // sonst im Augen-Studio die Einbau-Drehung (ROT_L / ROT_R) ändern
+  testScreen(0, "L");
   delay(700);
-  selectEye(1); lcd.fillScreen(TFT_BLUE); lcd.fillTriangle(120, 18, 92, 64, 148, 64, TFT_WHITE); deselect();
+  testScreen(1, "R");
   delay(2500);
 #endif
 
