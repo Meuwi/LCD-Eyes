@@ -419,6 +419,7 @@ const GLANZ={fur:'#05070c',sclera:'#05070c',shade:0,irisR:119,irisGrad:1,irisFix
   arcW:11,arcR:48,arcFrom:282,arcSpan:66,arcCol:'#c4cfe0',arch:30,lowArch:30,gazeX:34,gazeY:26,emoMode:1,w_freude:5,w_froh:3,w_neugierig:2,w_liebe:1};
 const PRESETS_CUTE = {
   'Panda': {face:'panda'},
+  'Pony': {face:'pony',...GLANZ,irisOut:'#3a1c08',irisIn:'#c07a30',happyCol:'#ffb347'},
   'Hochlandrind': {face:'hochlandrind',...GLANZ},
   'Glanzauge gelb': {face:'keins',...GLANZ},
   'Glanzauge pink': {face:'keins',...GLANZ,irisOut:'#ff7ad9',irisIn:'#8a5cff',happyCol:'#ff7ad9'},
@@ -615,6 +616,17 @@ const FACES = {
     <rect x="198" y="282" width="204" height="116" rx="58" fill="#f3a9b5"/>
     <ellipse cx="256" cy="334" rx="17" ry="24" transform="rotate(-12 256 334)" fill="#d97a8c"/>
     <ellipse cx="344" cy="334" rx="17" ry="24" transform="rotate(12 344 334)" fill="#d97a8c"/>`},
+  pony:{name:'Pony', svg:`
+    <path d="M96 168L118 8L236 96Z" fill="#a8622f"/><path d="M504 168L482 8L364 96Z" fill="#a8622f"/>
+    <path d="M128 128L134 46L204 96Z" fill="#e6b08a"/><path d="M472 128L466 46L396 96Z" fill="#e6b08a"/>
+    <ellipse cx="300" cy="240" rx="262" ry="196" fill="#c27a45"/>
+    <path d="M226 74Q244 22 300 26Q358 20 376 70Q352 58 346 92Q330 74 318 112Q306 84 300 122Q292 86 280 108Q272 76 254 90Q252 64 226 74Z" fill="#2a1608"/>
+    <path d="M262 52q20-14 40-12M312 42q24 2 40 16" stroke="#4a2a14" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="128" cy="330" rx="30" ry="16" fill="#e89a8a" opacity=".55"/><ellipse cx="472" cy="330" rx="30" ry="16" fill="#e89a8a" opacity=".55"/>
+    <ellipse cx="300" cy="360" rx="148" ry="76" fill="#f3d2a8"/>
+    <ellipse cx="254" cy="352" rx="14" ry="21" transform="rotate(-14 254 352)" fill="#5a3418"/>
+    <ellipse cx="346" cy="352" rx="14" ry="21" transform="rotate(14 346 352)" fill="#5a3418"/>
+    <path d="M262 402q38 18 76 0" stroke="#5a3418" stroke-width="6" fill="none" stroke-linecap="round"/>`},
   keins:{name:'Nur Augen', svg:''},
 };
 const facesEl=document.getElementById('faces'), faceSvg=document.getElementById('faceSvg');
