@@ -981,6 +981,7 @@ function eyeFill(c,cx,cy,sh,rx,ry,a,col){ const ca=Math.cos(a), sa=Math.sin(a); 
 function tri(c,a,b,d,e,f,g,col){ c.fillStyle=col; c.beginPath(); c.moveTo(Math.trunc(a),Math.trunc(b)); c.lineTo(Math.trunc(d),Math.trunc(e)); c.lineTo(Math.trunc(f),Math.trunc(g)); c.closePath(); c.fill(); }
 function ell(c,x,y,rx,ry,col){ c.fillStyle=col; c.beginPath(); c.ellipse(Math.trunc(x),Math.trunc(y),Math.max(1,Math.trunc(rx)),Math.max(1,Math.trunc(ry)),0,0,Math.PI*2); c.fill(); }
 const clampV=(v,m)=>Math.max(-m,Math.min(m,v));
+const ghostCenterY=-10;
 const cryDuration=1750;
 function startCry(now){
   A.cryStart=now;
@@ -999,7 +1000,7 @@ function cryAmount(t){
 function drawFace(c,p,pal,gx,gy,L1,L2,now,face=''){
   if(face==='ghostface'){
     c.fillStyle='#000000'; c.fillRect(0,0,240,240);
-    const active=tgGhost.checked, ox=active?Math.trunc(gx*0.62):0, oy=active&&gy<0?Math.trunc(gy*0.30):0;
+    const active=tgGhost.checked, ox=active?Math.trunc(gx*0.62):0, oy=ghostCenterY+(active&&gy<0?Math.trunc(gy*0.30):0);
     const mask=[[120,28],[137,29],[150,35],[160,44],[166,55],[169,68],[175,81],[182,94],[186,106],[184,116],[178,123],[170,126],[159,126],[155,132],[154,145],[152,159],[147,173],[141,189],[137,205],[132,220],[126,229],[120,232],[114,229],[108,220],[103,205],[99,189],[93,173],[88,159],[86,145],[85,132],[81,126],[70,126],[62,123],[56,116],[54,106],[58,94],[65,81],[71,68],[74,55],[80,44],[90,35],[103,29]];
     c.fillStyle='#f4f4f2'; c.beginPath(); mask.forEach(([x,y],i)=>i?c.lineTo(x+ox,y+oy):c.moveTo(x+ox,y+oy)); c.closePath(); c.fill();
     const eyePts=[[105,68],[96,69],[90,75],[85,83],[80,90],[75,96],[75,103],[79,108],[86,109],[94,106],[100,101],[105,94],[109,85],[111,76],[109,71]];
@@ -1964,7 +1965,7 @@ float ghostCryAmount(uint32_t now) {
 void drawFace(float gx, float gy, const Look& L1, const Look& L2, uint32_t now) {
   if (FACE_GHOST) {
     spr.fillScreen(COL_FUR);
-    int ox=GHOST_ANIM?(int)(gx*0.62f):0, oy=GHOST_ANIM&&gy<0?(int)(gy*0.30f):0;
+    int ox=GHOST_ANIM?(int)(gx*0.62f):0, oy=${ghostCenterY}+(GHOST_ANIM&&gy<0?(int)(gy*0.30f):0);
     static constexpr int base[]={120,28,137,29,150,35,160,44,166,55,169,68,175,81,182,94,186,106,184,116,178,123,170,126,159,126,155,132,154,145,152,159,147,173,141,189,137,205,132,220,126,229,120,232,114,229,108,220,103,205,99,189,93,173,88,159,86,145,85,132,81,126,70,126,62,123,56,116,54,106,58,94,65,81,71,68,74,55,80,44,90,35,103,29};
     constexpr int maskCoords = sizeof(base) / sizeof(base[0]);
     static_assert(maskCoords % 2 == 0, "Incomplete Ghost Face coordinate pair");
