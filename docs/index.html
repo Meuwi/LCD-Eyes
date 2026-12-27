@@ -143,6 +143,39 @@ button,input,select,textarea{font:inherit;color:inherit}
 .save input{flex:1;min-width:0;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2)}
 .hint{font-size:12px;color:var(--muted);margin:8px 0 0}
 
+/* Galerie */
+.gal{padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1280px;margin:0 auto}
+.gal-top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:4px;gap:4px}
+.seg button{display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid currentColor}
+.seg i+i{margin-left:-5px}
+.jump{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;flex-wrap:wrap;padding-block:12px;margin-top:8px}
+.gsec h2{font-family:var(--f-display);font-weight:500;font-size:19px;margin:18px 0 10px;scroll-margin-top:110px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card:hover,.card:focus-within{border-color:var(--accent)}
+.card .open{border:0;background:none;cursor:pointer;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;flex:1}
+.card .pair{display:flex;justify-content:center;gap:6px;width:100%}
+.card canvas{width:46%;max-width:92px;aspect-ratio:1;border-radius:50%;background:#050607;box-shadow:0 0 0 2px #22272c}
+.card .pair.one canvas{width:62%;max-width:112px}
+.card .nm{font-weight:700;font-size:13.5px;text-align:center;overflow-wrap:anywhere}
+.card .acts2{display:flex;border-top:1px solid var(--line)}
+.card .acts2 button{flex:1;border:0;background:none;padding:8px 4px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted)}
+.card .acts2 button:hover{color:var(--fg);background:var(--panel2)}
+.card .acts2 button+button{border-left:1px solid var(--line)}
+.edhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.edhead strong{font-family:var(--f-display);font-weight:500;font-size:19px}
+.facebox.one{aspect-ratio:600/330}
+.facebox.one .lcd.l{left:27%;top:7%;width:46%}
+.facebox.one .lcd.r{display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:30;padding:16px}
+.modal .box{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.modal h2{font-family:var(--f-display);font-weight:500;margin:0;font-size:19px}
+.modal textarea{width:100%;height:130px;resize:vertical;border-radius:8px;border:1px solid var(--line);background:var(--stage);padding:10px;font:12px/1.5 var(--f-mono);word-break:break-all}
+.modal .err{color:var(--grusel);font-size:13px;min-height:1.4em}
+
 /* Export */
 .drawer{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;justify-content:flex-end;z-index:20}
 .drawer .sheet{width:min(720px,100%);height:100%;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;
@@ -162,19 +195,36 @@ button,input,select,textarea{font:inherit;color:inherit}
   .inspector{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px))}
   .size{display:none}
 }
-@media (max-width:420px){ .row{grid-template-columns:88px minmax(0,1fr) 50px 24px} }
+@media (max-width:420px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr))} .seg{width:100%} .seg button{flex:1;justify-content:center;padding-inline:8px} .row{grid-template-columns:88px minmax(0,1fr) 50px 24px} }
 </style>
 
 <header class="bar">
-  <div class="brand"><h1>Augen-Studio <span class="ver" id="ver"></span></h1><a class="by" href="https://makerworld.com/de/@meuwi" target="_blank" rel="noopener">Powered by <b>MEUWI</b> · makerworld.com/@meuwi</a><span>2 × GC9A01 · 240 × 240 px · ESP32 / C3 / S3</span></div>
+  <div class="brand"><h1>Augen-Studio <span class="ver" id="ver"></span></h1><a class="by" href="https://makerworld.com/de/@meuwi" target="_blank" rel="noopener">Powered by <b>MEUWI</b> · makerworld.com/@meuwi</a><span>1–2 × GC9A01 · 240 × 240 px · ESP32 / C3 / S3</span></div>
   <div class="hdr-r">
     <div class="langs" id="langs" role="group" aria-label="Sprache"></div>
-    <button class="btn primary" id="openExport" type="button">Board &amp; Arduino-Code</button>
+    <button class="btn primary" id="openExport" type="button" hidden>Board &amp; Arduino-Code</button>
   </div>
 </header>
 
-<main class="app">
+<section class="gal" id="gallery">
+  <div class="gal-top">
+    <div class="seg" id="modeSeg" role="group" aria-label="Anzahl Displays">
+      <button type="button" data-m="2"><span><i></i><i></i></span><span>2 Displays</span></button>
+      <button type="button" data-m="1"><span><i></i></span><span>1 Display</span></button>
+    </div>
+    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="openLast" type="button">Zuletzt bearbeitet öffnen</button>
+      <button class="btn" id="openImport" type="button">Design-Code einfügen</button>
+    </div>
+  </div>
+  <p class="hint">Design anklicken, dann kannst du es anpassen und den Arduino-Code holen.</p>
+  <nav class="jump" id="jump" aria-label="Gruppen"></nav>
+  <div id="gsecs"></div>
+</section>
+
+<main class="app" id="editor" hidden>
   <section class="stage-col">
+    <div class="edhead"><button class="btn" id="back" type="button">← Alle Augen</button><strong id="edName"></strong></div>
     <div class="stage">
       <div class="facebox" id="facebox">
         <svg id="faceSvg" viewBox="0 0 600 440" aria-hidden="true"></svg>
@@ -189,6 +239,7 @@ button,input,select,textarea{font:inherit;color:inherit}
         <label class="tg"><input type="checkbox" id="tgBlink" checked>Auto-Blinzeln</label>
         <label class="tg"><input type="checkbox" id="tgLook" checked>Zufälliger Blick</label>
         <label class="tg"><input type="checkbox" id="tgBreath" checked>Pupille atmet</label>
+        <label class="tg" id="ghostMotionRow" hidden><input type="checkbox" id="tgGhost" checked>Ghostface-Animation</label>
       </div>
       <div class="ctl-btns">
         <button class="btn" id="btnBlink" type="button">Blinzeln</button>
@@ -203,18 +254,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 
   <aside class="inspector" id="inspector">
     <details class="block" open>
-      <summary>Vorlagen</summary>
-      <div class="group"><h3>Süß</h3><div class="chips" id="presetsCute"></div></div>
-      <div class="group"><h3>Weihnachten</h3><div class="chips" id="presetsXmas"></div></div>
-      <div class="group grusel"><h3>Grusel &amp; Halloween</h3><div class="chips" id="presetsSpooky"></div></div>
-      <div class="group"><h3>Meine Designs</h3><div class="chips" id="mine"></div>
-        <form class="save" id="saveForm">
-          <input id="saveName" placeholder="Name für dein Design" maxlength="30">
-          <button class="btn" type="submit">Speichern</button>
-        </form>
-        <p class="hint">Gespeicherte Designs bleiben in diesem Browser.</p>
+      <summary>Mein Design</summary>
+      <form class="save" id="saveForm">
+        <input id="saveName" placeholder="Name für dein Design" maxlength="30">
+        <button class="btn" type="submit">Speichern</button>
+      </form>
+      <div class="ctl-btns" style="margin-top:10px;grid-template-columns:1fr">
+        <button class="btn small" id="copyDesign" type="button">Design-Code kopieren</button>
         <button class="btn small" id="resetAll" type="button">Alle Regler auf Vorlage zurücksetzen</button>
       </div>
+      <p class="hint" id="saveMsg">Gespeicherte Designs bleiben in diesem Browser. Mit dem Design-Code kannst du sie weitergeben.</p>
     </details>
   </aside>
 </main>
@@ -242,17 +291,27 @@ button,input,select,textarea{font:inherit;color:inherit}
   </div>
 </div>
 
+<div class="modal" id="modal" hidden>
+  <div class="box" role="dialog" aria-labelledby="mTitle">
+    <h2 id="mTitle"></h2>
+    <p class="hint" id="mHint" style="margin:0"></p>
+    <textarea id="mText" spellcheck="false" aria-labelledby="mTitle"></textarea>
+    <div class="err" id="mErr" role="status"></div>
+    <div class="acts" style="display:flex;gap:8px"><button class="btn primary" id="mOk" type="button"></button><button class="btn" id="mClose" type="button">Schließen</button></div>
+  </div>
+</div>
+
 <script>const SYS_B64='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';
 </script>
 <script>
 // ---------- Sprachen ----------
-const STUDIO_VER='2.2';
+const STUDIO_VER='3.0';
 const LANGS=[['de','Deutsch'],['en','English'],['pl','Polski'],['nl','Nederlands']];
 let LANG='de';
 try{ LANG=localStorage.getItem('augenstudio.lang')||'de'; }catch(e){}
 { const h=(location.hash||'').slice(1); if(LANGS.some(l=>l[0]===h)) LANG=h; }
 if(!LANGS.some(l=>l[0]===LANG)) LANG='de';
-const I18N=[["Board & Arduino-Code", "Board & Arduino code", "Płytka i kod Arduino", "Board & Arduino-code"], ["links = CS links · rechts = CS rechts · Vorschau in echter Display-Auflösung", "left = CS left · right = CS right · preview at real display resolution", "lewe = CS lewe · prawe = CS prawe · podgląd w rzeczywistej rozdzielczości", "links = CS links · rechts = CS rechts · voorbeeld in echte schermresolutie"], ["Blick ziehen", "Drag gaze", "Przeciągnij wzrok", "Blik slepen"], ["Auto-Blinzeln", "Auto blink", "Auto mruganie", "Automatisch knipperen"], ["Zufälliger Blick", "Random gaze", "Losowe spojrzenie", "Willekeurige blik"], ["Pupille atmet", "Pupil breathes", "Źrenica oddycha", "Pupil ademt"], ["Blinzeln", "Blink", "Mrugnij", "Knipperen"], ["Geradeaus", "Look ahead", "Na wprost", "Rechtuit"], ["Vorschaugröße", "Preview size", "Rozmiar podglądu", "Voorbeeldgrootte"], ["Einbau-Drehung", "Mounting rotation", "Obrót montażowy", "Inbouwrotatie"], ["im Uhrzeigersinn", "clockwise", "zgodnie z zegarem", "met de klok mee"], ["Links", "Left", "Lewe", "Links"], ["Rechts", "Right", "Prawe", "Rechts"], ["Emotion testen", "Test emotion", "Testuj emocję", "Emotie testen"], ["Freude > <", "Joy > <", "Radość > <", "Vreugde > <"], ["Verliebt", "In love", "Zakochany", "Verliefd"], ["Begeistert", "Thrilled", "Zachwycony", "Enthousiast"], ["Schwindelig", "Dizzy", "Zawroty głowy", "Duizelig"], ["Fröhlich", "Happy", "Wesoły", "Vrolijk"], ["Zwinkern", "Wink", "Mrugnięcie", "Knipoog"], ["Traurig", "Sad", "Smutny", "Verdrietig"], ["Weinen", "Crying", "Płacz", "Huilen"], ["Wütend", "Angry", "Zły", "Boos"], ["Erschrocken", "Scared", "Przestraszony", "Geschrokken"], ["Aufgeregt", "Excited", "Podekscytowany", "Opgewonden"], ["Müde", "Tired", "Zmęczony", "Moe"], ["Misstrauisch", "Suspicious", "Podejrzliwy", "Wantrouwig"], ["Neugierig", "Curious", "Ciekawski", "Nieuwsgierig"], ["Verlegen", "Shy", "Zawstydzony", "Verlegen"], ["Gesicht", "Face", "Twarz", "Gezicht"], ["Katze", "Cat", "Kot", "Kat"], ["Eule", "Owl", "Sowa", "Uil"], ["Kürbis", "Pumpkin", "Dynia", "Pompoen"], ["Totenkopf", "Skull", "Czaszka", "Doodshoofd"], ["Monster", "Monster", "Potwór", "Monster"], ["Roboter", "Robot", "Robot", "Robot"], ["Alien", "Alien", "Kosmita", "Alien"], ["Frosch", "Frog", "Żaba", "Kikker"], ["Teddy", "Teddy", "Miś", "Teddybeer"], ["Vampir", "Vampire", "Wampir", "Vampier"], ["Geist", "Ghost", "Duch", "Spook"], ["Hexe", "Witch", "Czarownica", "Heks"], ["Hochlandrind", "Highland cow", "Krowa szkocka", "Schotse hooglander"], ["Nur Augen", "Eyes only", "Tylko oczy", "Alleen ogen"], ["Vorlagen", "Presets", "Szablony", "Sjablonen"], ["Süß", "Cute", "Słodkie", "Schattig"], ["Glanzauge gelb", "Glossy eye yellow", "Błyszczące oko żółte", "Glansoog geel"], ["Glanzauge pink", "Glossy eye pink", "Błyszczące oko różowe", "Glansoog roze"], ["Glanzauge türkis", "Glossy eye turquoise", "Błyszczące oko turkusowe", "Glansoog turquoise"], ["Herzchen", "Hearts", "Serduszka", "Hartjes"], ["Anime blau", "Anime blue", "Anime niebieskie", "Anime blauw"], ["Schläfrig", "Sleepy", "Śpiący", "Slaperig"], ["Hundeblick", "Puppy eyes", "Psie oczy", "Puppyogen"], ["Grusel & Halloween", "Spooky & Halloween", "Straszne i Halloween", "Griezelig & Halloween"], ["Feuerauge", "Fire eye", "Ogniste oko", "Vuuroog"], ["Blutunterlaufen", "Bloodshot", "Przekrwione", "Bloeddoorlopen"], ["Skelett", "Skeleton", "Szkielet", "Skelet"], ["Dämon", "Demon", "Demon", "Demon"], ["Kürbis-Glut", "Pumpkin glow", "Żar dyni", "Pompoengloed"], ["Ziege", "Goat", "Koza", "Geit"], ["Grimmig", "Grim", "Groźny", "Grimmig"], ["Werwolf", "Werewolf", "Wilkołak", "Weerwolf"], ["Drache", "Dragon", "Smok", "Draak"], ["Besessen", "Possessed", "Opętany", "Bezeten"], ["Meine Designs", "My designs", "Moje projekty", "Mijn ontwerpen"], ["Noch keine eigenen Designs.", "No designs of your own yet.", "Brak własnych projektów.", "Nog geen eigen ontwerpen."], ["Speichern", "Save", "Zapisz", "Opslaan"], ["Gespeicherte Designs bleiben in diesem Browser.", "Saved designs stay in this browser.", "Zapisane projekty pozostają w tej przeglądarce.", "Opgeslagen ontwerpen blijven in deze browser."], ["Alle Regler auf Vorlage zurücksetzen", "Reset all sliders to preset", "Przywróć wszystkie suwaki do szablonu", "Alle schuifregelaars terugzetten naar sjabloon"], ["Augapfel", "Eyeball", "Gałka oczna", "Oogbol"], ["Augenweiß", "Eye white", "Białko oka", "Oogwit"], ["Randschatten", "Edge shadow", "Cień krawędzi", "Randschaduw"], ["Rötung", "Redness", "Zaczerwienienie", "Roodheid"], ["Lidfarbe", "Lid colour", "Kolor powieki", "Ooglidkleur"], ["Adern", "Veins", "Żyłki", "Adertjes"], ["Anzahl", "Count", "Liczba", "Aantal"], ["Farbe", "Colour", "Kolor", "Kleur"], ["Länge", "Length", "Długość", "Lengte"], ["Verzweigung", "Branching", "Rozgałęzienie", "Vertakking"], ["Dicke", "Thickness", "Grubość", "Dikte"], ["Muster", "Pattern", "Wzór", "Patroon"], ["Iris", "Iris", "Tęczówka", "Iris"], ["Größe", "Size", "Rozmiar", "Grootte"], ["Verlauf", "Gradient", "Gradient", "Verloop"], ["Rund (außen → innen)", "Round (outside → inside)", "Okrągły (zewn. → wewn.)", "Rond (buiten → binnen)"], ["Senkrecht (oben → unten)", "Vertical (top → bottom)", "Pionowy (góra → dół)", "Verticaal (boven → onder)"], ["bewegt sich mit", "moves along", "porusza się razem", "beweegt mee"], ["steht fest, nur Pupille bewegt", "fixed, only the pupil moves", "nieruchoma, rusza się tylko źrenica", "staat vast, alleen de pupil beweegt"], ["Farbe außen/oben", "Colour outer/top", "Kolor zewn./góra", "Kleur buiten/boven"], ["Farbe innen/unten", "Colour inner/bottom", "Kolor wewn./dół", "Kleur binnen/onder"], ["Rand dunkel", "Dark rim", "Ciemna obwódka", "Donkere rand"], ["Randfarbe", "Rim colour", "Kolor obwódki", "Randkleur"], ["Strahlen", "Rays", "Promienie", "Stralen"], ["Strahlenfarbe", "Ray colour", "Kolor promieni", "Straalkleur"], ["Strahlenlänge", "Ray length", "Długość promieni", "Straallengte"], ["Pupille", "Pupil", "Źrenica", "Pupil"], ["Form", "Shape", "Kształt", "Vorm"], ["Rund", "Round", "Okrągła", "Rond"], ["Schlitz (Katze)", "Slit (cat)", "Szczelina (kot)", "Spleet (kat)"], ["Herz", "Heart", "Serce", "Hart"], ["Ring", "Ring", "Pierścień", "Ring"], ["Ziege (quer)", "Goat (horizontal)", "Koza (pozioma)", "Geit (horizontaal)"], ["Schlitz-Breite", "Slit width", "Szerokość szczeliny", "Spleetbreedte"], ["Leuchten", "Glow", "Poświata", "Gloed"], ["Leuchtfarbe", "Glow colour", "Kolor poświaty", "Gloedkleur"], ["Atmen", "Breathing", "Oddychanie", "Ademen"], ["Atem-Takt", "Breathing rate", "Tempo oddechu", "Ademritme"], ["Glanzpunkte", "Highlights", "Odblaski", "Glanspunten"], ["Groß", "Large", "Duży", "Groot"], ["Mittel", "Medium", "Średni", "Middel"], ["Klein", "Small", "Mały", "Klein"], ["Position X", "Position X", "Pozycja X", "Positie X"], ["Position Y", "Position Y", "Pozycja Y", "Positie Y"], ["Glanzbogen", "Highlight arc", "Łuk odblasku", "Glansboog"], ["Abstand Mitte", "Distance from centre", "Odległość od środka", "Afstand tot midden"], ["Start", "Start", "Początek", "Start"], ["Lider & Ausdruck", "Lids & expression", "Powieki i mimika", "Oogleden & expressie"], ["Oberlid zu", "Upper lid closed", "Górna powieka", "Bovenooglid dicht"], ["Unterlid zu", "Lower lid closed", "Dolna powieka", "Onderooglid dicht"], ["Bogen oben", "Upper curve", "Łuk górny", "Boog boven"], ["Bogen unten", "Lower curve", "Łuk dolny", "Boog onder"], ["Neigung", "Tilt", "Nachylenie", "Helling"], ["Wimpernlinie", "Lash line", "Linia rzęs", "Wimperlijn"], ["Wimpernfarbe", "Lash colour", "Kolor rzęs", "Wimperkleur"], ["Lid folgt Blick", "Lid follows gaze", "Powieka podąża za wzrokiem", "Ooglid volgt blik"], ["Emotionen", "Emotions", "Emocje", "Emoties"], ["Modus", "Mode", "Tryb", "Modus"], ["Aus", "Off", "Wył.", "Uit"], ["Zufall", "Random", "Losowo", "Willekeurig"], ["Der Reihe nach", "In order", "Po kolei", "Op volgorde"], ["Pause ab", "Pause from", "Przerwa od", "Pauze vanaf"], ["Pause bis", "Pause to", "Przerwa do", "Pauze tot"], ["Dauer ab", "Duration from", "Czas od", "Duur vanaf"], ["Dauer bis", "Duration to", "Czas do", "Duur tot"], ["Übergang", "Transition", "Przejście", "Overgang"], ["Häufigkeit je Emotion (0 = aus)", "Frequency per emotion (0 = off)", "Częstotliwość emocji (0 = wył.)", "Frequentie per emotie (0 = uit)"], ["Symbole", "Symbols", "Symbole", "Symbolen"], ["Hintergrund", "Background", "Tło", "Achtergrond"], ["Farbe > <", "Colour > <", "Kolor > <", "Kleur > <"], ["Farbe Herz", "Heart colour", "Kolor serca", "Kleur hart"], ["Farbe Stern", "Star colour", "Kolor gwiazdy", "Kleur ster"], ["Farbe X", "Colour X", "Kolor X", "Kleur X"], ["Farbe Spirale", "Spiral colour", "Kolor spirali", "Kleur spiraal"], ["Farbe Tränen", "Tear colour", "Kolor łez", "Kleur tranen"], ["Farbe Wangen", "Cheek colour", "Kolor policzków", "Kleur wangen"], ["Strichstärke", "Line width", "Grubość linii", "Lijndikte"], ["Öffnung > <", "Opening > <", "Rozwarcie > <", "Opening > <"], ["Drehen", "Rotate", "Obrót", "Draaien"], ["Dreh-Tempo", "Rotation speed", "Tempo obrotu", "Draaisnelheid"], ["Pulsieren", "Pulse", "Pulsowanie", "Pulseren"], ["Puls-Tempo", "Pulse speed", "Tempo pulsowania", "Pulssnelheid"], ["Wackeln", "Wobble", "Drganie", "Wiebelen"], ["Wackel-Tempo", "Wobble speed", "Tempo drgania", "Wiebelsnelheid"], ["Bewegung", "Movement", "Ruch", "Beweging"], ["Blick seitlich", "Gaze sideways", "Wzrok na boki", "Blik opzij"], ["Blick hoch/runter", "Gaze up/down", "Wzrok góra/dół", "Blik omhoog/omlaag"], ["Augen-Tempo", "Eye speed", "Szybkość oczu", "Oogsnelheid"], ["Pause min", "Pause min", "Przerwa min", "Pauze min"], ["Pause max", "Pause max", "Przerwa maks", "Pauze max"], ["Blinzel-Dauer", "Blink duration", "Czas mrugnięcia", "Knipperduur"], ["Blinzeln ab", "Blink from", "Mruganie od", "Knipperen vanaf"], ["Blinzeln bis", "Blink to", "Mruganie do", "Knipperen tot"], ["Doppelblinzeln", "Double blink", "Podwójne mrugnięcie", "Dubbel knipperen"], ["Arduino-Sketch", "Arduino sketch", "Szkic Arduino", "Arduino-sketch"], ["Schließen", "Close", "Zamknij", "Sluiten"], ["Welches ESP32-Board?", "Which ESP32 board?", "Która płytka ESP32?", "Welk ESP32-board?"], ["Empfohlene Pins übernehmen", "Use recommended pins", "Użyj zalecanych pinów", "Aanbevolen pins gebruiken"], ["Nutzbar: GPIO 0–10, 20, 21. Pin 10 hatte bei dir Kontaktprobleme.", "Usable: GPIO 0–10, 20, 21. Pin 10 had contact problems in your setup.", "Dostępne: GPIO 0–10, 20, 21. Pin 10 miał u Ciebie problemy ze stykiem.", "Bruikbaar: GPIO 0–10, 20, 21. Pin 10 had bij jou contactproblemen."], ["CS links", "CS left", "CS lewe", "CS links"], ["CS rechts", "CS right", "CS prawe", "CS rechts"], ["SPI-Takt", "SPI clock", "Zegar SPI", "SPI-klok"], ["Drehung links", "Rotation left", "Obrót lewe", "Rotatie links"], ["Drehung rechts", "Rotation right", "Obrót prawe", "Rotatie rechts"], ["0° (normal)", "0° (normal)", "0° (normalnie)", "0° (normaal)"], ["90° im Uhrzeigersinn", "90° clockwise", "90° zgodnie z zegarem", "90° met de klok mee"], ["270° im Uhrzeigersinn", "270° clockwise", "270° zgodnie z zegarem", "270° met de klok mee"], ["0° gespiegelt", "0° mirrored", "0° lustrzanie", "0° gespiegeld"], ["90° gespiegelt", "90° mirrored", "90° lustrzanie", "90° gespiegeld"], ["180° gespiegelt", "180° mirrored", "180° lustrzanie", "180° gespiegeld"], ["270° gespiegelt", "270° mirrored", "270° lustrzanie", "270° gespiegeld"], ["Alle Pins passen zu diesem Board.", "All pins fit this board.", "Wszystkie piny pasują do tej płytki.", "Alle pins passen bij dit board."], ["Code kopieren", "Copy code", "Kopiuj kod", "Code kopiëren"], ["Als .ino speichern", "Save as .ino", "Zapisz jako .ino", "Opslaan als .ino"], ["Blickrichtung ziehen", "Drag gaze direction", "Przeciągnij kierunek wzroku", "Kijkrichting slepen"], ["Name für dein Design", "Name for your design", "Nazwa projektu", "Naam voor je ontwerp"], ["Auf Vorlagenwert zurücksetzen", "Reset to preset value", "Przywróć wartość szablonu", "Terugzetten naar sjabloonwaarde"], ["zurücksetzen", "reset", "przywróć", "terugzetten"], ["0 = aus", "0 = off", "0 = wył.", "0 = uit"], ["− traurig · + böse", "− sad · + angry", "− smutny · + zły", "− verdrietig · + boos"], ["klein = spitzer, Enden flacher", "small = sharper, flatter ends", "mniej = ostrzej, płaskie końce", "klein = scherper, vlakkere uiteinden"], ["Verdrahtung: VCC → 5V (Displays mit Spannungsregler U3), GND → GND, die übrigen Kabel wie oben eingestellt. Arduino IDE: Bibliothek „LovyanGFX“ installieren,", "Wiring: VCC → 5V (displays with voltage regulator U3), GND → GND, other wires as set above. Arduino IDE: install the “LovyanGFX” library,", "Okablowanie: VCC → 5V (wyświetlacze ze stabilizatorem U3), GND → GND, pozostałe przewody jak ustawiono wyżej. Arduino IDE: zainstaluj bibliotekę „LovyanGFX”,", "Bedrading: VCC → 5V (displays met spanningsregelaar U3), GND → GND, overige draden zoals hierboven ingesteld. Arduino IDE: installeer de bibliotheek „LovyanGFX”,"], ["Neuen Sketch anlegen, Code einfügen, hochladen.", "Create a new sketch, paste the code, upload.", "Utwórz nowy szkic, wklej kod, wgraj.", "Nieuwe sketch maken, code plakken, uploaden."], ["Board „ESP32C3 Dev Module“, USB CDC On Boot „Enabled“.", "board “ESP32C3 Dev Module”, USB CDC On Boot “Enabled”.", "płytka „ESP32C3 Dev Module”, USB CDC On Boot „Enabled”.", "board „ESP32C3 Dev Module”, USB CDC On Boot „Enabled”."], ["Board „ESP32 Dev Module“. Falls der Upload hängt: beim „Connecting…“ den BOOT-Taster gedrückt halten.", "board “ESP32 Dev Module”. If the upload hangs: hold the BOOT button during “Connecting…”.", "płytka „ESP32 Dev Module”. Jeśli wgrywanie się zawiesza: przytrzymaj przycisk BOOT podczas „Connecting…”.", "board „ESP32 Dev Module”. Blijft het uploaden hangen: houd de BOOT-knop ingedrukt tijdens „Connecting…”."], ["Board „ESP32S3 Dev Module“. Beim USB-Anschluss „USB“ (nicht „UART“) zusätzlich USB CDC On Boot „Enabled“.", "board “ESP32S3 Dev Module”. On the “USB” port (not “UART”) also set USB CDC On Boot to “Enabled”.", "płytka „ESP32S3 Dev Module”. Przy porcie „USB” (nie „UART”) ustaw też USB CDC On Boot na „Enabled”.", "board „ESP32S3 Dev Module”. Bij de „USB”-poort (niet „UART”) ook USB CDC On Boot op „Enabled”."], ["Hardware-SPI: SCK = GPIO18, MOSI = GPIO23. Gut nutzbar: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Hardware SPI: SCK = GPIO18, MOSI = GPIO23. Good to use: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Sprzętowe SPI: SCK = GPIO18, MOSI = GPIO23. Dobre do użycia: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Hardware-SPI: SCK = GPIO18, MOSI = GPIO23. Goed bruikbaar: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33."], ["Gleicher Chip wie die 30-Pin-Variante. Die zusätzlichen Pins sind GPIO 0 und 6–11. Die Pins 6–11 (SD0–SD3, CLK, CMD) gehören zum Flash und sind tabu.", "Same chip as the 30-pin version. The extra pins are GPIO 0 and 6–11. Pins 6–11 (SD0–SD3, CLK, CMD) belong to the flash and must not be used.", "Ten sam układ co wersja 30-pinowa. Dodatkowe piny to GPIO 0 i 6–11. Piny 6–11 (SD0–SD3, CLK, CMD) należą do pamięci flash i nie wolno ich używać.", "Zelfde chip als de 30-pins variant. De extra pins zijn GPIO 0 en 6–11. Pins 6–11 (SD0–SD3, CLK, CMD) horen bij het flashgeheugen en zijn taboe."], ["Gut nutzbar: GPIO 1–18, 21, 38–42. Das S3 ist deutlich schneller und eignet sich gut für zwei Augen.", "Good to use: GPIO 1–18, 21, 38–42. The S3 is much faster and well suited for two eyes.", "Dobre do użycia: GPIO 1–18, 21, 38–42. S3 jest znacznie szybszy i dobrze nadaje się do dwóch oczu.", "Goed bruikbaar: GPIO 1–18, 21, 38–42. De S3 is veel sneller en geschikt voor twee ogen."], ["ist mit dem Flash-Speicher verbunden und auf dem Board nicht herausgeführt.", "is connected to the flash memory and not broken out on the board.", "jest połączony z pamięcią flash i nie jest wyprowadzony na płytce.", "is verbonden met het flashgeheugen en niet naar buiten gevoerd."], ["ist USB D− und wird für das Hochladen gebraucht.", "is USB D− and needed for uploading.", "to USB D− i jest potrzebny do wgrywania.", "is USB D− en nodig voor het uploaden."], ["ist USB D+ und wird für das Hochladen gebraucht.", "is USB D+ and needed for uploading.", "to USB D+ i jest potrzebny do wgrywania.", "is USB D+ en nodig voor het uploaden."], ["ist ein Strapping-Pin (muss beim Start HIGH sein). Besser meiden.", "is a strapping pin (must be HIGH at boot). Better avoid.", "to pin strapping (musi być HIGH przy starcie). Lepiej unikać.", "is een strapping-pin (moet bij opstarten HIGH zijn). Beter vermijden."], ["ist ein Strapping-Pin und hängt an der Onboard-LED. Besser meiden.", "is a strapping pin connected to the onboard LED. Better avoid.", "to pin strapping podłączony do diody LED na płytce. Lepiej unikać.", "is een strapping-pin en zit aan de onboard-LED. Beter vermijden."], ["ist der BOOT-Taster. Wird er beim Start LOW gezogen, startet der Upload-Modus.", "is the BOOT button. If pulled LOW at boot, upload mode starts.", "to przycisk BOOT. Jeśli przy starcie jest LOW, uruchamia się tryb wgrywania.", "is de BOOT-knop. Wordt hij bij opstarten LOW, dan start de uploadmodus."], ["ist RX der seriellen Schnittstelle. Funktioniert mit USB CDC.", "is the serial RX. Works with USB CDC.", "to RX portu szeregowego. Działa z USB CDC.", "is RX van de seriële poort. Werkt met USB CDC."], ["ist TX der seriellen Schnittstelle. Funktioniert mit USB CDC.", "is the serial TX. Works with USB CDC.", "to TX portu szeregowego. Działa z USB CDC.", "is TX van de seriële poort. Werkt met USB CDC."], ["ist mit dem Flash-Speicher verbunden. Nicht benutzen, sonst stürzt der ESP ab.", "is connected to the flash memory. Do not use, or the ESP will crash.", "jest połączony z pamięcią flash. Nie używać, inaczej ESP się zawiesi.", "is verbonden met het flashgeheugen. Niet gebruiken, anders crasht de ESP."], ["gibt es auf dem ESP32 nicht.", "does not exist on the ESP32.", "nie istnieje w ESP32.", "bestaat niet op de ESP32."], ["ist nur ein Eingang und kann kein Signal ans Display senden.", "is input-only and cannot send a signal to the display.", "jest tylko wejściem i nie może wysyłać sygnału do wyświetlacza.", "is alleen een ingang en kan geen signaal naar het scherm sturen."], ["ist der BOOT-Taster (Strapping-Pin). Funktioniert meist, kann aber das Hochladen stören.", "is the BOOT button (strapping pin). Usually works but can interfere with uploading.", "to przycisk BOOT (pin strapping). Zwykle działa, ale może przeszkadzać we wgrywaniu.", "is de BOOT-knop (strapping-pin). Werkt meestal, maar kan het uploaden storen."], ["ist TX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.", "is the serial TX (Serial Monitor/upload). Better avoid.", "to TX portu szeregowego (monitor/wgrywanie). Lepiej unikać.", "is TX van de seriële poort (monitor/upload). Beter vermijden."], ["ist RX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.", "is the serial RX (Serial Monitor/upload). Better avoid.", "to RX portu szeregowego (monitor/wgrywanie). Lepiej unikać.", "is RX van de seriële poort (monitor/upload). Beter vermijden."], ["ist ein Strapping-Pin und hängt oft an der Onboard-LED.", "is a strapping pin and often connected to the onboard LED.", "to pin strapping, często podłączony do diody LED.", "is een strapping-pin en zit vaak aan de onboard-LED."], ["ist ein Strapping-Pin. Als CS meist unproblematisch.", "is a strapping pin. Usually fine as CS.", "to pin strapping. Jako CS zwykle bez problemu.", "is een strapping-pin. Als CS meestal geen probleem."], ["ist ein Strapping-Pin. Ist er beim Start HIGH, bootet der ESP nicht. Besser meiden.", "is a strapping pin. If HIGH at boot, the ESP won't start. Better avoid.", "to pin strapping. Jeśli przy starcie jest HIGH, ESP nie wystartuje. Lepiej unikać.", "is een strapping-pin. Is hij bij opstarten HIGH, dan start de ESP niet. Beter vermijden."], ["ist ein Strapping-Pin. Funktioniert meist, gibt beim Start aber Debug-Ausgaben.", "is a strapping pin. Usually works but prints debug output at boot.", "to pin strapping. Zwykle działa, ale przy starcie wysyła komunikaty debug.", "is een strapping-pin. Werkt meestal, maar geeft debug-uitvoer bij opstarten."], ["gibt es auf dem ESP32-S3 nicht.", "does not exist on the ESP32-S3.", "nie istnieje w ESP32-S3.", "bestaat niet op de ESP32-S3."], ["ist mit dem Flash-Speicher verbunden. Nicht benutzen.", "is connected to the flash memory. Do not use.", "jest połączony z pamięcią flash. Nie używać.", "is verbonden met het flashgeheugen. Niet gebruiken."], ["ist der BOOT-Taster (Strapping-Pin). Besser meiden.", "is the BOOT button (strapping pin). Better avoid.", "to przycisk BOOT (pin strapping). Lepiej unikać.", "is de BOOT-knop (strapping-pin). Beter vermijden."], ["ist ein Strapping-Pin. Besser meiden.", "is a strapping pin. Better avoid.", "to pin strapping. Lepiej unikać.", "is een strapping-pin. Beter vermijden."], ["ist bei Modulen mit 8 MB PSRAM (z. B. N8R8, N16R8) belegt. Nur bei Modulen ohne Octal-PSRAM nutzen.", "is used on modules with 8 MB PSRAM (e.g. N8R8, N16R8). Only use on modules without octal PSRAM.", "jest zajęty w modułach z 8 MB PSRAM (np. N8R8, N16R8). Używaj tylko w modułach bez Octal-PSRAM.", "is bezet bij modules met 8 MB PSRAM (bijv. N8R8, N16R8). Alleen gebruiken bij modules zonder octal-PSRAM."], ["ist TX der seriellen Schnittstelle.", "is the serial TX.", "to TX portu szeregowego.", "is TX van de seriële poort."], ["ist RX der seriellen Schnittstelle.", "is the serial RX.", "to RX portu szeregowego.", "is RX van de seriële poort."], ["hängt bei vielen Boards an der RGB-LED.", "is connected to the RGB LED on many boards.", "na wielu płytkach jest podłączony do diody RGB.", "zit op veel boards aan de RGB-LED."], ["keine Pin-Nummer eingetragen.", "no pin number entered.", "nie wpisano numeru pinu.", "geen pinnummer ingevuld."], ["gibt es auf diesem Board nicht.", "does not exist on this board.", "nie istnieje na tej płytce.", "bestaat niet op dit board."], ["und", "and", "i", "en"], ["liegen beide auf", "are both on", "są oba na", "zitten allebei op"], ["Jedes Kabel braucht einen eigenen Pin.", "Each wire needs its own pin.", "Każdy przewód potrzebuje własnego pinu.", "Elke draad heeft een eigen pin nodig."], ["Kopiert. In der Arduino IDE einfügen.", "Copied. Paste it into the Arduino IDE.", "Skopiowano. Wklej do Arduino IDE.", "Gekopieerd. Plak in de Arduino IDE."], ["Code markiert. Mit Strg+C kopieren.", "Code selected. Copy with Ctrl+C.", "Kod zaznaczony. Skopiuj Ctrl+C.", "Code geselecteerd. Kopieer met Ctrl+C."], ["augen.ino gespeichert. Arduino legt beim Öffnen einen Ordner „augen“ an.", "augen.ino saved. Arduino creates a folder “augen” when opening it.", "Zapisano augen.ino. Arduino przy otwarciu utworzy folder „augen”.", "augen.ino opgeslagen. Arduino maakt bij openen een map „augen” aan."], ["Sprache", "Language", "Język", "Taal"], ["Augen-Studio", "Eye Studio", "Studio oczu", "Ogenstudio"], ["Rotauge keck", "Cheeky red eye", "Zadziorne czerwone oko", "Brutaal rood oog"], ["Rotauge freundlich", "Friendly red eye", "Przyjazne czerwone oko", "Vriendelijk rood oog"], ["Spiegeln", "Mirror", "Odbicie lustrzane", "Spiegelen"], ["beide Augen gleich", "same on both eyes", "tak samo w obu oczach", "beide ogen gelijk"], ["links/rechts gespiegelt", "mirrored left/right", "lustrzanie lewo/prawo", "links/rechts gespiegeld"], ["Oval (hochkant)", "Oval (upright)", "Owal (pionowy)", "Ovaal (staand)"], ["Oval-Breite", "Oval width", "Szerokość owalu", "Ovaalbreedte"], ["Augenrand", "Eye rim", "Obwódka oka", "Oogrand"], ["in Lidfarbe", "in lid colour", "w kolorze powieki", "in ooglidkleur"], ["Schlitz neigen", "Tilt slit", "Nachylenie szczeliny", "Spleet kantelen"], ["Pupille zur Nase", "Pupil towards nose", "Źrenica do nosa", "Pupil naar neus"], ["Pupille hoch/runter", "Pupil up/down", "Źrenica góra/dół", "Pupil omhoog/omlaag"], ["Iris-Form", "Iris shape", "Kształt tęczówki", "Irisvorm"], ["Kreis", "Circle", "Koło", "Cirkel"], ["Abgerundetes Dreieck", "Rounded triangle", "Zaokrąglony trójkąt", "Afgeronde driehoek"], ["Dreieck drehen", "Rotate triangle", "Obróć trójkąt", "Driehoek draaien"], ["Versatz zur Nase", "Offset towards nose", "Przesunięcie do nosa", "Verschuiving naar neus"], ["Versatz hoch/runter", "Offset up/down", "Przesunięcie góra/dół", "Verschuiving omhoog/omlaag"], ["Weihnachten", "Christmas", "Boże Narodzenie", "Kerst"], ["Eisblau", "Ice blue", "Lodowy błękit", "IJsblauw"], ["Christbaumkugel", "Bauble", "Bombka", "Kerstbal"], ["Tannengrün mit Gold", "Fir green with gold", "Zieleń jodły ze złotem", "Dennengroen met goud"], ["Schneeflocken-Pupille", "Snowflake pupil", "Źrenica-płatek śniegu", "Sneeuwvlokpupil"], ["Stern-Augen gold", "Golden star eyes", "Złote gwiezdne oczy", "Gouden sterogen"], ["Zuckerstange", "Candy cane", "Laska cukrowa", "Zuurstok"], ["Schneekugel", "Snow globe", "Śnieżna kula", "Sneeuwbol"], ["Iris-Muster", "Iris pattern", "Wzór tęczówki", "Irispatroon"], ["Normal", "Normal", "Normalny", "Normaal"], ["Spirale (Zuckerstange)", "Spiral (candy cane)", "Spirala (laska cukrowa)", "Spiraal (zuurstok)"], ["Schneeflocke", "Snowflake", "Płatek śniegu", "Sneeuwvlok"], ["Stern", "Star", "Gwiazda", "Ster"], ["Schneeflocke, Stern, Spirale", "Snowflake, star, spiral", "Płatek, gwiazda, spirala", "Sneeuwvlok, ster, spiraal"], ["Schnee", "Snow", "Śnieg", "Sneeuw"], ["Tempo", "Speed", "Tempo", "Snelheid"]];
+const I18N=[["Board & Arduino-Code", "Board & Arduino code", "Płytka i kod Arduino", "Board & Arduino-code"], ["links = CS links · rechts = CS rechts · Vorschau in echter Display-Auflösung", "left = CS left · right = CS right · preview at real display resolution", "lewe = CS lewe · prawe = CS prawe · podgląd w rzeczywistej rozdzielczości", "links = CS links · rechts = CS rechts · voorbeeld in echte schermresolutie"], ["Blick ziehen", "Drag gaze", "Przeciągnij wzrok", "Blik slepen"], ["Auto-Blinzeln", "Auto blink", "Auto mruganie", "Automatisch knipperen"], ["Zufälliger Blick", "Random gaze", "Losowe spojrzenie", "Willekeurige blik"], ["Pupille atmet", "Pupil breathes", "Źrenica oddycha", "Pupil ademt"], ["Ghostface-Animation", "Ghostface animation", "Animacja Ghostface", "Ghostface-animatie"], ["Grinch-Augen", "Grinch eyes", "Oczy Grincha", "Grinch-ogen"], ["Blinzeln", "Blink", "Mrugnij", "Knipperen"], ["Geradeaus", "Look ahead", "Na wprost", "Rechtuit"], ["Vorschaugröße", "Preview size", "Rozmiar podglądu", "Voorbeeldgrootte"], ["Einbau-Drehung", "Mounting rotation", "Obrót montażowy", "Inbouwrotatie"], ["im Uhrzeigersinn", "clockwise", "zgodnie z zegarem", "met de klok mee"], ["Links", "Left", "Lewe", "Links"], ["Rechts", "Right", "Prawe", "Rechts"], ["Emotion testen", "Test emotion", "Testuj emocję", "Emotie testen"], ["Freude > <", "Joy > <", "Radość > <", "Vreugde > <"], ["Verliebt", "In love", "Zakochany", "Verliefd"], ["Begeistert", "Thrilled", "Zachwycony", "Enthousiast"], ["Schwindelig", "Dizzy", "Zawroty głowy", "Duizelig"], ["Fröhlich", "Happy", "Wesoły", "Vrolijk"], ["Zwinkern", "Wink", "Mrugnięcie", "Knipoog"], ["Traurig", "Sad", "Smutny", "Verdrietig"], ["Weinen", "Crying", "Płacz", "Huilen"], ["Wütend", "Angry", "Zły", "Boos"], ["Erschrocken", "Scared", "Przestraszony", "Geschrokken"], ["Aufgeregt", "Excited", "Podekscytowany", "Opgewonden"], ["Müde", "Tired", "Zmęczony", "Moe"], ["Misstrauisch", "Suspicious", "Podejrzliwy", "Wantrouwig"], ["Neugierig", "Curious", "Ciekawski", "Nieuwsgierig"], ["Verlegen", "Shy", "Zawstydzony", "Verlegen"], ["Gesicht", "Face", "Twarz", "Gezicht"], ["Katze", "Cat", "Kot", "Kat"], ["Eule", "Owl", "Sowa", "Uil"], ["Kürbis", "Pumpkin", "Dynia", "Pompoen"], ["Totenkopf", "Skull", "Czaszka", "Doodshoofd"], ["Monster", "Monster", "Potwór", "Monster"], ["Roboter", "Robot", "Robot", "Robot"], ["Alien", "Alien", "Kosmita", "Alien"], ["Frosch", "Frog", "Żaba", "Kikker"], ["Teddy", "Teddy", "Miś", "Teddybeer"], ["Vampir", "Vampire", "Wampir", "Vampier"], ["Geist", "Ghost", "Duch", "Spook"], ["Hexe", "Witch", "Czarownica", "Heks"], ["Hochlandrind", "Highland cow", "Krowa szkocka", "Schotse hooglander"], ["Nur Augen", "Eyes only", "Tylko oczy", "Alleen ogen"], ["Vorlagen", "Presets", "Szablony", "Sjablonen"], ["Süß", "Cute", "Słodkie", "Schattig"], ["Glanzauge gelb", "Glossy eye yellow", "Błyszczące oko żółte", "Glansoog geel"], ["Glanzauge pink", "Glossy eye pink", "Błyszczące oko różowe", "Glansoog roze"], ["Glanzauge türkis", "Glossy eye turquoise", "Błyszczące oko turkusowe", "Glansoog turquoise"], ["Herzchen", "Hearts", "Serduszka", "Hartjes"], ["Anime blau", "Anime blue", "Anime niebieskie", "Anime blauw"], ["Schläfrig", "Sleepy", "Śpiący", "Slaperig"], ["Hundeblick", "Puppy eyes", "Psie oczy", "Puppyogen"], ["Grusel & Halloween", "Spooky & Halloween", "Straszne i Halloween", "Griezelig & Halloween"], ["Feuerauge", "Fire eye", "Ogniste oko", "Vuuroog"], ["Blutunterlaufen", "Bloodshot", "Przekrwione", "Bloeddoorlopen"], ["Skelett", "Skeleton", "Szkielet", "Skelet"], ["Dämon", "Demon", "Demon", "Demon"], ["Kürbis-Glut", "Pumpkin glow", "Żar dyni", "Pompoengloed"], ["Ziege", "Goat", "Koza", "Geit"], ["Grimmig", "Grim", "Groźny", "Grimmig"], ["Werwolf", "Werewolf", "Wilkołak", "Weerwolf"], ["Drache", "Dragon", "Smok", "Draak"], ["Besessen", "Possessed", "Opętany", "Bezeten"], ["Meine Designs", "My designs", "Moje projekty", "Mijn ontwerpen"], ["Noch keine eigenen Designs.", "No designs of your own yet.", "Brak własnych projektów.", "Nog geen eigen ontwerpen."], ["Speichern", "Save", "Zapisz", "Opslaan"], ["Gespeicherte Designs bleiben in diesem Browser.", "Saved designs stay in this browser.", "Zapisane projekty pozostają w tej przeglądarce.", "Opgeslagen ontwerpen blijven in deze browser."], ["Alle Regler auf Vorlage zurücksetzen", "Reset all sliders to preset", "Przywróć wszystkie suwaki do szablonu", "Alle schuifregelaars terugzetten naar sjabloon"], ["Augapfel", "Eyeball", "Gałka oczna", "Oogbol"], ["Augenweiß", "Eye white", "Białko oka", "Oogwit"], ["Randschatten", "Edge shadow", "Cień krawędzi", "Randschaduw"], ["Rötung", "Redness", "Zaczerwienienie", "Roodheid"], ["Lidfarbe", "Lid colour", "Kolor powieki", "Ooglidkleur"], ["Adern", "Veins", "Żyłki", "Adertjes"], ["Anzahl", "Count", "Liczba", "Aantal"], ["Farbe", "Colour", "Kolor", "Kleur"], ["Länge", "Length", "Długość", "Lengte"], ["Verzweigung", "Branching", "Rozgałęzienie", "Vertakking"], ["Dicke", "Thickness", "Grubość", "Dikte"], ["Muster", "Pattern", "Wzór", "Patroon"], ["Iris", "Iris", "Tęczówka", "Iris"], ["Größe", "Size", "Rozmiar", "Grootte"], ["Verlauf", "Gradient", "Gradient", "Verloop"], ["Rund (außen → innen)", "Round (outside → inside)", "Okrągły (zewn. → wewn.)", "Rond (buiten → binnen)"], ["Senkrecht (oben → unten)", "Vertical (top → bottom)", "Pionowy (góra → dół)", "Verticaal (boven → onder)"], ["bewegt sich mit", "moves along", "porusza się razem", "beweegt mee"], ["steht fest, nur Pupille bewegt", "fixed, only the pupil moves", "nieruchoma, rusza się tylko źrenica", "staat vast, alleen de pupil beweegt"], ["Farbe außen/oben", "Colour outer/top", "Kolor zewn./góra", "Kleur buiten/boven"], ["Farbe innen/unten", "Colour inner/bottom", "Kolor wewn./dół", "Kleur binnen/onder"], ["Rand dunkel", "Dark rim", "Ciemna obwódka", "Donkere rand"], ["Randfarbe", "Rim colour", "Kolor obwódki", "Randkleur"], ["Strahlen", "Rays", "Promienie", "Stralen"], ["Strahlenfarbe", "Ray colour", "Kolor promieni", "Straalkleur"], ["Strahlenlänge", "Ray length", "Długość promieni", "Straallengte"], ["Pupille", "Pupil", "Źrenica", "Pupil"], ["Form", "Shape", "Kształt", "Vorm"], ["Rund", "Round", "Okrągła", "Rond"], ["Schlitz (Katze)", "Slit (cat)", "Szczelina (kot)", "Spleet (kat)"], ["Herz", "Heart", "Serce", "Hart"], ["Ring", "Ring", "Pierścień", "Ring"], ["Ziege (quer)", "Goat (horizontal)", "Koza (pozioma)", "Geit (horizontaal)"], ["Schlitz-Breite", "Slit width", "Szerokość szczeliny", "Spleetbreedte"], ["Leuchten", "Glow", "Poświata", "Gloed"], ["Leuchtfarbe", "Glow colour", "Kolor poświaty", "Gloedkleur"], ["Atmen", "Breathing", "Oddychanie", "Ademen"], ["Atem-Takt", "Breathing rate", "Tempo oddechu", "Ademritme"], ["Glanzpunkte", "Highlights", "Odblaski", "Glanspunten"], ["Groß", "Large", "Duży", "Groot"], ["Mittel", "Medium", "Średni", "Middel"], ["Klein", "Small", "Mały", "Klein"], ["Position X", "Position X", "Pozycja X", "Positie X"], ["Position Y", "Position Y", "Pozycja Y", "Positie Y"], ["Glanzbogen", "Highlight arc", "Łuk odblasku", "Glansboog"], ["Abstand Mitte", "Distance from centre", "Odległość od środka", "Afstand tot midden"], ["Start", "Start", "Początek", "Start"], ["Lider & Ausdruck", "Lids & expression", "Powieki i mimika", "Oogleden & expressie"], ["Oberlid zu", "Upper lid closed", "Górna powieka", "Bovenooglid dicht"], ["Unterlid zu", "Lower lid closed", "Dolna powieka", "Onderooglid dicht"], ["Bogen oben", "Upper curve", "Łuk górny", "Boog boven"], ["Bogen unten", "Lower curve", "Łuk dolny", "Boog onder"], ["Neigung", "Tilt", "Nachylenie", "Helling"], ["Wimpernlinie", "Lash line", "Linia rzęs", "Wimperlijn"], ["Wimpernfarbe", "Lash colour", "Kolor rzęs", "Wimperkleur"], ["Lid folgt Blick", "Lid follows gaze", "Powieka podąża za wzrokiem", "Ooglid volgt blik"], ["Emotionen", "Emotions", "Emocje", "Emoties"], ["Modus", "Mode", "Tryb", "Modus"], ["Aus", "Off", "Wył.", "Uit"], ["Zufall", "Random", "Losowo", "Willekeurig"], ["Der Reihe nach", "In order", "Po kolei", "Op volgorde"], ["Pause ab", "Pause from", "Przerwa od", "Pauze vanaf"], ["Pause bis", "Pause to", "Przerwa do", "Pauze tot"], ["Dauer ab", "Duration from", "Czas od", "Duur vanaf"], ["Dauer bis", "Duration to", "Czas do", "Duur tot"], ["Übergang", "Transition", "Przejście", "Overgang"], ["Häufigkeit je Emotion (0 = aus)", "Frequency per emotion (0 = off)", "Częstotliwość emocji (0 = wył.)", "Frequentie per emotie (0 = uit)"], ["Symbole", "Symbols", "Symbole", "Symbolen"], ["Hintergrund", "Background", "Tło", "Achtergrond"], ["Farbe > <", "Colour > <", "Kolor > <", "Kleur > <"], ["Farbe Herz", "Heart colour", "Kolor serca", "Kleur hart"], ["Farbe Stern", "Star colour", "Kolor gwiazdy", "Kleur ster"], ["Farbe X", "Colour X", "Kolor X", "Kleur X"], ["Farbe Spirale", "Spiral colour", "Kolor spirali", "Kleur spiraal"], ["Farbe Tränen", "Tear colour", "Kolor łez", "Kleur tranen"], ["Farbe Wangen", "Cheek colour", "Kolor policzków", "Kleur wangen"], ["Strichstärke", "Line width", "Grubość linii", "Lijndikte"], ["Öffnung > <", "Opening > <", "Rozwarcie > <", "Opening > <"], ["Drehen", "Rotate", "Obrót", "Draaien"], ["Dreh-Tempo", "Rotation speed", "Tempo obrotu", "Draaisnelheid"], ["Pulsieren", "Pulse", "Pulsowanie", "Pulseren"], ["Puls-Tempo", "Pulse speed", "Tempo pulsowania", "Pulssnelheid"], ["Wackeln", "Wobble", "Drganie", "Wiebelen"], ["Wackel-Tempo", "Wobble speed", "Tempo drgania", "Wiebelsnelheid"], ["Bewegung", "Movement", "Ruch", "Beweging"], ["Blick seitlich", "Gaze sideways", "Wzrok na boki", "Blik opzij"], ["Blick hoch/runter", "Gaze up/down", "Wzrok góra/dół", "Blik omhoog/omlaag"], ["Augen-Tempo", "Eye speed", "Szybkość oczu", "Oogsnelheid"], ["Pause min", "Pause min", "Przerwa min", "Pauze min"], ["Pause max", "Pause max", "Przerwa maks", "Pauze max"], ["Blinzel-Dauer", "Blink duration", "Czas mrugnięcia", "Knipperduur"], ["Blinzeln ab", "Blink from", "Mruganie od", "Knipperen vanaf"], ["Blinzeln bis", "Blink to", "Mruganie do", "Knipperen tot"], ["Doppelblinzeln", "Double blink", "Podwójne mrugnięcie", "Dubbel knipperen"], ["Arduino-Sketch", "Arduino sketch", "Szkic Arduino", "Arduino-sketch"], ["Schließen", "Close", "Zamknij", "Sluiten"], ["Welches ESP32-Board?", "Which ESP32 board?", "Która płytka ESP32?", "Welk ESP32-board?"], ["Empfohlene Pins übernehmen", "Use recommended pins", "Użyj zalecanych pinów", "Aanbevolen pins gebruiken"], ["Nutzbar: GPIO 0–10, 20, 21. Pin 10 hatte bei dir Kontaktprobleme.", "Usable: GPIO 0–10, 20, 21. Pin 10 had contact problems in your setup.", "Dostępne: GPIO 0–10, 20, 21. Pin 10 miał u Ciebie problemy ze stykiem.", "Bruikbaar: GPIO 0–10, 20, 21. Pin 10 had bij jou contactproblemen."], ["CS links", "CS left", "CS lewe", "CS links"], ["CS rechts", "CS right", "CS prawe", "CS rechts"], ["SPI-Takt", "SPI clock", "Zegar SPI", "SPI-klok"], ["Drehung links", "Rotation left", "Obrót lewe", "Rotatie links"], ["Drehung rechts", "Rotation right", "Obrót prawe", "Rotatie rechts"], ["0° (normal)", "0° (normal)", "0° (normalnie)", "0° (normaal)"], ["90° im Uhrzeigersinn", "90° clockwise", "90° zgodnie z zegarem", "90° met de klok mee"], ["270° im Uhrzeigersinn", "270° clockwise", "270° zgodnie z zegarem", "270° met de klok mee"], ["0° gespiegelt", "0° mirrored", "0° lustrzanie", "0° gespiegeld"], ["90° gespiegelt", "90° mirrored", "90° lustrzanie", "90° gespiegeld"], ["180° gespiegelt", "180° mirrored", "180° lustrzanie", "180° gespiegeld"], ["270° gespiegelt", "270° mirrored", "270° lustrzanie", "270° gespiegeld"], ["Alle Pins passen zu diesem Board.", "All pins fit this board.", "Wszystkie piny pasują do tej płytki.", "Alle pins passen bij dit board."], ["Code kopieren", "Copy code", "Kopiuj kod", "Code kopiëren"], ["Als .ino speichern", "Save as .ino", "Zapisz jako .ino", "Opslaan als .ino"], ["Blickrichtung ziehen", "Drag gaze direction", "Przeciągnij kierunek wzroku", "Kijkrichting slepen"], ["Name für dein Design", "Name for your design", "Nazwa projektu", "Naam voor je ontwerp"], ["Auf Vorlagenwert zurücksetzen", "Reset to preset value", "Przywróć wartość szablonu", "Terugzetten naar sjabloonwaarde"], ["zurücksetzen", "reset", "przywróć", "terugzetten"], ["0 = aus", "0 = off", "0 = wył.", "0 = uit"], ["− traurig · + böse", "− sad · + angry", "− smutny · + zły", "− verdrietig · + boos"], ["klein = spitzer, Enden flacher", "small = sharper, flatter ends", "mniej = ostrzej, płaskie końce", "klein = scherper, vlakkere uiteinden"], ["Verdrahtung: VCC → 5V (Displays mit Spannungsregler U3), GND → GND, die übrigen Kabel wie oben eingestellt. Arduino IDE: Bibliothek „LovyanGFX“ installieren,", "Wiring: VCC → 5V (displays with voltage regulator U3), GND → GND, other wires as set above. Arduino IDE: install the “LovyanGFX” library,", "Okablowanie: VCC → 5V (wyświetlacze ze stabilizatorem U3), GND → GND, pozostałe przewody jak ustawiono wyżej. Arduino IDE: zainstaluj bibliotekę „LovyanGFX”,", "Bedrading: VCC → 5V (displays met spanningsregelaar U3), GND → GND, overige draden zoals hierboven ingesteld. Arduino IDE: installeer de bibliotheek „LovyanGFX”,"], ["Neuen Sketch anlegen, Code einfügen, hochladen.", "Create a new sketch, paste the code, upload.", "Utwórz nowy szkic, wklej kod, wgraj.", "Nieuwe sketch maken, code plakken, uploaden."], ["Board „ESP32C3 Dev Module“, USB CDC On Boot „Enabled“.", "board “ESP32C3 Dev Module”, USB CDC On Boot “Enabled”.", "płytka „ESP32C3 Dev Module”, USB CDC On Boot „Enabled”.", "board „ESP32C3 Dev Module”, USB CDC On Boot „Enabled”."], ["Board „ESP32 Dev Module“. Falls der Upload hängt: beim „Connecting…“ den BOOT-Taster gedrückt halten.", "board “ESP32 Dev Module”. If the upload hangs: hold the BOOT button during “Connecting…”.", "płytka „ESP32 Dev Module”. Jeśli wgrywanie się zawiesza: przytrzymaj przycisk BOOT podczas „Connecting…”.", "board „ESP32 Dev Module”. Blijft het uploaden hangen: houd de BOOT-knop ingedrukt tijdens „Connecting…”."], ["Board „ESP32S3 Dev Module“. Beim USB-Anschluss „USB“ (nicht „UART“) zusätzlich USB CDC On Boot „Enabled“.", "board “ESP32S3 Dev Module”. On the “USB” port (not “UART”) also set USB CDC On Boot to “Enabled”.", "płytka „ESP32S3 Dev Module”. Przy porcie „USB” (nie „UART”) ustaw też USB CDC On Boot na „Enabled”.", "board „ESP32S3 Dev Module”. Bij de „USB”-poort (niet „UART”) ook USB CDC On Boot op „Enabled”."], ["Hardware-SPI: SCK = GPIO18, MOSI = GPIO23. Gut nutzbar: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Hardware SPI: SCK = GPIO18, MOSI = GPIO23. Good to use: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Sprzętowe SPI: SCK = GPIO18, MOSI = GPIO23. Dobre do użycia: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33.", "Hardware-SPI: SCK = GPIO18, MOSI = GPIO23. Goed bruikbaar: 4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33."], ["Gleicher Chip wie die 30-Pin-Variante. Die zusätzlichen Pins sind GPIO 0 und 6–11. Die Pins 6–11 (SD0–SD3, CLK, CMD) gehören zum Flash und sind tabu.", "Same chip as the 30-pin version. The extra pins are GPIO 0 and 6–11. Pins 6–11 (SD0–SD3, CLK, CMD) belong to the flash and must not be used.", "Ten sam układ co wersja 30-pinowa. Dodatkowe piny to GPIO 0 i 6–11. Piny 6–11 (SD0–SD3, CLK, CMD) należą do pamięci flash i nie wolno ich używać.", "Zelfde chip als de 30-pins variant. De extra pins zijn GPIO 0 en 6–11. Pins 6–11 (SD0–SD3, CLK, CMD) horen bij het flashgeheugen en zijn taboe."], ["Gut nutzbar: GPIO 1–18, 21, 38–42. Das S3 ist deutlich schneller und eignet sich gut für zwei Augen.", "Good to use: GPIO 1–18, 21, 38–42. The S3 is much faster and well suited for two eyes.", "Dobre do użycia: GPIO 1–18, 21, 38–42. S3 jest znacznie szybszy i dobrze nadaje się do dwóch oczu.", "Goed bruikbaar: GPIO 1–18, 21, 38–42. De S3 is veel sneller en geschikt voor twee ogen."], ["ist mit dem Flash-Speicher verbunden und auf dem Board nicht herausgeführt.", "is connected to the flash memory and not broken out on the board.", "jest połączony z pamięcią flash i nie jest wyprowadzony na płytce.", "is verbonden met het flashgeheugen en niet naar buiten gevoerd."], ["ist USB D− und wird für das Hochladen gebraucht.", "is USB D− and needed for uploading.", "to USB D− i jest potrzebny do wgrywania.", "is USB D− en nodig voor het uploaden."], ["ist USB D+ und wird für das Hochladen gebraucht.", "is USB D+ and needed for uploading.", "to USB D+ i jest potrzebny do wgrywania.", "is USB D+ en nodig voor het uploaden."], ["ist ein Strapping-Pin (muss beim Start HIGH sein). Besser meiden.", "is a strapping pin (must be HIGH at boot). Better avoid.", "to pin strapping (musi być HIGH przy starcie). Lepiej unikać.", "is een strapping-pin (moet bij opstarten HIGH zijn). Beter vermijden."], ["ist ein Strapping-Pin und hängt an der Onboard-LED. Besser meiden.", "is a strapping pin connected to the onboard LED. Better avoid.", "to pin strapping podłączony do diody LED na płytce. Lepiej unikać.", "is een strapping-pin en zit aan de onboard-LED. Beter vermijden."], ["ist der BOOT-Taster. Wird er beim Start LOW gezogen, startet der Upload-Modus.", "is the BOOT button. If pulled LOW at boot, upload mode starts.", "to przycisk BOOT. Jeśli przy starcie jest LOW, uruchamia się tryb wgrywania.", "is de BOOT-knop. Wordt hij bij opstarten LOW, dan start de uploadmodus."], ["ist RX der seriellen Schnittstelle. Funktioniert mit USB CDC.", "is the serial RX. Works with USB CDC.", "to RX portu szeregowego. Działa z USB CDC.", "is RX van de seriële poort. Werkt met USB CDC."], ["ist TX der seriellen Schnittstelle. Funktioniert mit USB CDC.", "is the serial TX. Works with USB CDC.", "to TX portu szeregowego. Działa z USB CDC.", "is TX van de seriële poort. Werkt met USB CDC."], ["ist mit dem Flash-Speicher verbunden. Nicht benutzen, sonst stürzt der ESP ab.", "is connected to the flash memory. Do not use, or the ESP will crash.", "jest połączony z pamięcią flash. Nie używać, inaczej ESP się zawiesi.", "is verbonden met het flashgeheugen. Niet gebruiken, anders crasht de ESP."], ["gibt es auf dem ESP32 nicht.", "does not exist on the ESP32.", "nie istnieje w ESP32.", "bestaat niet op de ESP32."], ["ist nur ein Eingang und kann kein Signal ans Display senden.", "is input-only and cannot send a signal to the display.", "jest tylko wejściem i nie może wysyłać sygnału do wyświetlacza.", "is alleen een ingang en kan geen signaal naar het scherm sturen."], ["ist der BOOT-Taster (Strapping-Pin). Funktioniert meist, kann aber das Hochladen stören.", "is the BOOT button (strapping pin). Usually works but can interfere with uploading.", "to przycisk BOOT (pin strapping). Zwykle działa, ale może przeszkadzać we wgrywaniu.", "is de BOOT-knop (strapping-pin). Werkt meestal, maar kan het uploaden storen."], ["ist TX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.", "is the serial TX (Serial Monitor/upload). Better avoid.", "to TX portu szeregowego (monitor/wgrywanie). Lepiej unikać.", "is TX van de seriële poort (monitor/upload). Beter vermijden."], ["ist RX der seriellen Schnittstelle (Serieller Monitor/Upload). Besser meiden.", "is the serial RX (Serial Monitor/upload). Better avoid.", "to RX portu szeregowego (monitor/wgrywanie). Lepiej unikać.", "is RX van de seriële poort (monitor/upload). Beter vermijden."], ["ist ein Strapping-Pin und hängt oft an der Onboard-LED.", "is a strapping pin and often connected to the onboard LED.", "to pin strapping, często podłączony do diody LED.", "is een strapping-pin en zit vaak aan de onboard-LED."], ["ist ein Strapping-Pin. Als CS meist unproblematisch.", "is a strapping pin. Usually fine as CS.", "to pin strapping. Jako CS zwykle bez problemu.", "is een strapping-pin. Als CS meestal geen probleem."], ["ist ein Strapping-Pin. Ist er beim Start HIGH, bootet der ESP nicht. Besser meiden.", "is a strapping pin. If HIGH at boot, the ESP won't start. Better avoid.", "to pin strapping. Jeśli przy starcie jest HIGH, ESP nie wystartuje. Lepiej unikać.", "is een strapping-pin. Is hij bij opstarten HIGH, dan start de ESP niet. Beter vermijden."], ["ist ein Strapping-Pin. Funktioniert meist, gibt beim Start aber Debug-Ausgaben.", "is a strapping pin. Usually works but prints debug output at boot.", "to pin strapping. Zwykle działa, ale przy starcie wysyła komunikaty debug.", "is een strapping-pin. Werkt meestal, maar geeft debug-uitvoer bij opstarten."], ["gibt es auf dem ESP32-S3 nicht.", "does not exist on the ESP32-S3.", "nie istnieje w ESP32-S3.", "bestaat niet op de ESP32-S3."], ["ist mit dem Flash-Speicher verbunden. Nicht benutzen.", "is connected to the flash memory. Do not use.", "jest połączony z pamięcią flash. Nie używać.", "is verbonden met het flashgeheugen. Niet gebruiken."], ["ist der BOOT-Taster (Strapping-Pin). Besser meiden.", "is the BOOT button (strapping pin). Better avoid.", "to przycisk BOOT (pin strapping). Lepiej unikać.", "is de BOOT-knop (strapping-pin). Beter vermijden."], ["ist ein Strapping-Pin. Besser meiden.", "is a strapping pin. Better avoid.", "to pin strapping. Lepiej unikać.", "is een strapping-pin. Beter vermijden."], ["ist bei Modulen mit 8 MB PSRAM (z. B. N8R8, N16R8) belegt. Nur bei Modulen ohne Octal-PSRAM nutzen.", "is used on modules with 8 MB PSRAM (e.g. N8R8, N16R8). Only use on modules without octal PSRAM.", "jest zajęty w modułach z 8 MB PSRAM (np. N8R8, N16R8). Używaj tylko w modułach bez Octal-PSRAM.", "is bezet bij modules met 8 MB PSRAM (bijv. N8R8, N16R8). Alleen gebruiken bij modules zonder octal-PSRAM."], ["ist TX der seriellen Schnittstelle.", "is the serial TX.", "to TX portu szeregowego.", "is TX van de seriële poort."], ["ist RX der seriellen Schnittstelle.", "is the serial RX.", "to RX portu szeregowego.", "is RX van de seriële poort."], ["hängt bei vielen Boards an der RGB-LED.", "is connected to the RGB LED on many boards.", "na wielu płytkach jest podłączony do diody RGB.", "zit op veel boards aan de RGB-LED."], ["keine Pin-Nummer eingetragen.", "no pin number entered.", "nie wpisano numeru pinu.", "geen pinnummer ingevuld."], ["gibt es auf diesem Board nicht.", "does not exist on this board.", "nie istnieje na tej płytce.", "bestaat niet op dit board."], ["und", "and", "i", "en"], ["liegen beide auf", "are both on", "są oba na", "zitten allebei op"], ["Jedes Kabel braucht einen eigenen Pin.", "Each wire needs its own pin.", "Każdy przewód potrzebuje własnego pinu.", "Elke draad heeft een eigen pin nodig."], ["Kopiert. In der Arduino IDE einfügen.", "Copied. Paste it into the Arduino IDE.", "Skopiowano. Wklej do Arduino IDE.", "Gekopieerd. Plak in de Arduino IDE."], ["Code markiert. Mit Strg+C kopieren.", "Code selected. Copy with Ctrl+C.", "Kod zaznaczony. Skopiuj Ctrl+C.", "Code geselecteerd. Kopieer met Ctrl+C."], ["augen.ino gespeichert. Arduino legt beim Öffnen einen Ordner „augen“ an.", "augen.ino saved. Arduino creates a folder “augen” when opening it.", "Zapisano augen.ino. Arduino przy otwarciu utworzy folder „augen”.", "augen.ino opgeslagen. Arduino maakt bij openen een map „augen” aan."], ["Sprache", "Language", "Język", "Taal"], ["Augen-Studio", "Eye Studio", "Studio oczu", "Ogenstudio"], ["Rotauge keck", "Cheeky red eye", "Zadziorne czerwone oko", "Brutaal rood oog"], ["Rotauge freundlich", "Friendly red eye", "Przyjazne czerwone oko", "Vriendelijk rood oog"], ["Spiegeln", "Mirror", "Odbicie lustrzane", "Spiegelen"], ["beide Augen gleich", "same on both eyes", "tak samo w obu oczach", "beide ogen gelijk"], ["links/rechts gespiegelt", "mirrored left/right", "lustrzanie lewo/prawo", "links/rechts gespiegeld"], ["Oval (hochkant)", "Oval (upright)", "Owal (pionowy)", "Ovaal (staand)"], ["Oval-Breite", "Oval width", "Szerokość owalu", "Ovaalbreedte"], ["Augenrand", "Eye rim", "Obwódka oka", "Oogrand"], ["in Lidfarbe", "in lid colour", "w kolorze powieki", "in ooglidkleur"], ["Schlitz neigen", "Tilt slit", "Nachylenie szczeliny", "Spleet kantelen"], ["Pupille zur Nase", "Pupil towards nose", "Źrenica do nosa", "Pupil naar neus"], ["Pupille hoch/runter", "Pupil up/down", "Źrenica góra/dół", "Pupil omhoog/omlaag"], ["Iris-Form", "Iris shape", "Kształt tęczówki", "Irisvorm"], ["Kreis", "Circle", "Koło", "Cirkel"], ["Abgerundetes Dreieck", "Rounded triangle", "Zaokrąglony trójkąt", "Afgeronde driehoek"], ["Dreieck drehen", "Rotate triangle", "Obróć trójkąt", "Driehoek draaien"], ["Versatz zur Nase", "Offset towards nose", "Przesunięcie do nosa", "Verschuiving naar neus"], ["Versatz hoch/runter", "Offset up/down", "Przesunięcie góra/dół", "Verschuiving omhoog/omlaag"], ["Polarlicht", "Northern lights", "Zorza polarna", "Noorderlicht"], ["Glühwein", "Mulled wine", "Grzane wino", "Glühwein"], ["Mitternacht", "Midnight", "Północ", "Middernacht"], ["Kulleraugen weiß", "Classic white eyes", "Klasyczne białe oczy", "Klassieke witte ogen"], ["2 Displays", "2 displays", "2 wyświetlacze", "2 schermen"], ["1 Display", "1 display", "1 wyświetlacz", "1 scherm"], ["Anzahl Displays", "Number of displays", "Liczba wyświetlaczy", "Aantal schermen"], ["Zuletzt bearbeitet öffnen", "Open last edited", "Otwórz ostatnio edytowane", "Laatst bewerkt openen"], ["Design-Code einfügen", "Paste design code", "Wklej kod projektu", "Ontwerpcode plakken"], ["Design-Code kopieren", "Copy design code", "Kopiuj kod projektu", "Ontwerpcode kopiëren"], ["Design-Code", "Design code", "Kod projektu", "Ontwerpcode"], ["Design anklicken, dann kannst du es anpassen und den Arduino-Code holen.", "Click a design to customise it and get the Arduino code.", "Kliknij projekt, aby go dostosować i pobrać kod Arduino.", "Klik op een ontwerp om het aan te passen en de Arduino-code te krijgen."], ["← Alle Augen", "← All eyes", "← Wszystkie oczy", "← Alle ogen"], ["Mein Design", "My design", "Mój projekt", "Mijn ontwerp"], ["Gruppen", "Groups", "Grupy", "Groepen"], ["Gespeicherte Designs bleiben in diesem Browser. Mit dem Design-Code kannst du sie weitergeben.", "Saved designs stay in this browser. Use the design code to pass them on.", "Zapisane projekty pozostają w tej przeglądarce. Kodem projektu możesz je przekazać dalej.", "Opgeslagen ontwerpen blijven in deze browser. Met de ontwerpcode kun je ze delen."], ["Gesichter", "Faces", "Twarze", "Gezichten"], ["Code", "Code", "Kod", "Code"], ["Löschen", "Delete", "Usuń", "Verwijderen"], ["Wirklich?", "Sure?", "Na pewno?", "Zeker?"], ["Gespeichert.", "Saved.", "Zapisano.", "Opgeslagen."], ["Laden", "Load", "Wczytaj", "Laden"], ["Kopieren", "Copy", "Kopiuj", "Kopiëren"], ["Kopiert.", "Copied.", "Skopiowano.", "Gekopieerd."], ["Das ist kein gültiger Design-Code.", "This is not a valid design code.", "To nie jest prawidłowy kod projektu.", "Dit is geen geldige ontwerpcode."], ["Kopierten Code hier einfügen. Das Design öffnet sich dann zum Anpassen.", "Paste the copied code here. The design then opens for editing.", "Wklej tutaj skopiowany kod. Projekt otworzy się do edycji.", "Plak hier de gekopieerde code. Het ontwerp opent dan om aan te passen."], ["Diesen Text weitergeben. Über „Design-Code einfügen“ lässt er sich wieder laden.", "Pass this text on. It can be loaded again with “Paste design code”.", "Przekaż ten tekst. Można go wczytać przez „Wklej kod projektu”.", "Geef deze tekst door. Via „Ontwerpcode plakken” kan hij weer geladen worden."], ["Schattengeist", "Shadow spirit", "Duch cienia", "Schaduwgeest"], ["Kürbislaterne", "Jack-o'-lantern", "Dyniowa latarnia", "Pompoenlantaarn"], ["Nähte-Zombie", "Stitched zombie", "Zszyty zombie", "Gehechte zombie"], ["Blechroboter", "Tin robot", "Blaszany robot", "Blikken robot"], ["Marsmännchen", "Little Martian", "Mały Marsjanin", "Marsmannetje"], ["Kätzchen", "Kitten", "Kotek", "Katje"], ["Bärchen", "Little bear", "Miśek", "Beertje"], ["Strahlegesicht", "Sunny face", "Promienna buzia", "Stralend gezicht"], ["Schneemann", "Snowman", "Bałwan", "Sneeuwpop"], ["Gesichtsfarbe", "Face colour", "Kolor twarzy", "Gezichtskleur"], ["Randbreite", "Edge width", "Szerokość krawędzi", "Randbreedte"], ["Markierung", "Markings", "Oznaczenia", "Markering"], ["Keine", "None", "Brak", "Geen"], ["Schnurrhaare", "Whiskers", "Wąsy", "Snorharen"], ["Nähte", "Stitches", "Szwy", "Hechtingen"], ["Risse", "Cracks", "Pęknięcia", "Barsten"], ["Wangen", "Cheeks", "Policzki", "Wangen"], ["Augen", "Eyes", "Oczy", "Ogen"], ["Oval", "Oval", "Owal", "Ovaal"], ["Tropfen", "Drop", "Kropla", "Druppel"], ["Dreieck", "Triangle", "Trójkąt", "Driehoek"], ["Eckig", "Square", "Kwadratowe", "Hoekig"], ["Halbmond", "Half moon", "Półksiężyc", "Halve maan"], ["Abstand", "Distance", "Odstęp", "Afstand"], ["Höhe", "Height", "Wysokość", "Hoogte"], ["Breite", "Width", "Szerokość", "Breedte"], ["Neigen", "Tilt", "Nachylenie", "Kantelen"], ["Lichtpunkt", "Highlight", "Odblask", "Lichtpunt"], ["Farbe Lichtpunkt", "Highlight colour", "Kolor odblasku", "Kleur lichtpunt"], ["Augenbrauen", "Eyebrows", "Brwi", "Wenkbrauwen"], ["Nase", "Nose", "Nos", "Neus"], ["Mund", "Mouth", "Usta", "Mond"], ["Nase & Mund", "Nose & mouth", "Nos i usta", "Neus & mond"], ["Dreieck unten", "Triangle down", "Trójkąt w dół", "Driehoek omlaag"], ["Dreieck oben", "Triangle up", "Trójkąt w górę", "Driehoek omhoog"], ["Möhre", "Carrot", "Marchewka", "Wortel"], ["Strich", "Line", "Linia", "Streep"], ["Offen", "Open", "Otwarte", "Open"], ["Zickzack", "Zigzag", "Zygzak", "Zigzag"], ["Genäht", "Stitched", "Zszyte", "Gehecht"], ["Grinsen", "Grin", "Uśmiech", "Grijns"], ["Punkte", "Dots", "Kropki", "Stippen"], ["Lächeln", "Smile", "Uśmiech", "Glimlach"], ["Zähne", "Teeth", "Zęby", "Tanden"], ["Position hoch/runter", "Position up/down", "Pozycja góra/dół", "Positie omhoog/omlaag"], ["CS", "CS", "CS", "CS"], ["Giftauge", "Toxic eye", "Trujące oko", "Gifoog"], ["Griesgram", "Grump", "Zrzęda", "Brompot"], ["Weihnachten", "Christmas", "Boże Narodzenie", "Kerst"], ["Eisblau", "Ice blue", "Lodowy błękit", "IJsblauw"], ["Christbaumkugel", "Bauble", "Bombka", "Kerstbal"], ["Tannengrün mit Gold", "Fir green with gold", "Zieleń jodły ze złotem", "Dennengroen met goud"], ["Schneeflocken-Pupille", "Snowflake pupil", "Źrenica-płatek śniegu", "Sneeuwvlokpupil"], ["Stern-Augen gold", "Golden star eyes", "Złote gwiezdne oczy", "Gouden sterogen"], ["Zuckerstange", "Candy cane", "Laska cukrowa", "Zuurstok"], ["Schneekugel", "Snow globe", "Śnieżna kula", "Sneeuwbol"], ["Iris-Muster", "Iris pattern", "Wzór tęczówki", "Irispatroon"], ["Normal", "Normal", "Normalny", "Normaal"], ["Spirale (Zuckerstange)", "Spiral (candy cane)", "Spirala (laska cukrowa)", "Spiraal (zuurstok)"], ["Schneeflocke", "Snowflake", "Płatek śniegu", "Sneeuwvlok"], ["Stern", "Star", "Gwiazda", "Ster"], ["Schneeflocke, Stern, Spirale", "Snowflake, star, spiral", "Płatek, gwiazda, spirala", "Sneeuwvlok, ster, spiraal"], ["Schnee", "Snow", "Śnieg", "Sneeuw"], ["Tempo", "Speed", "Tempo", "Snelheid"]];
 const DICT={}; { const ix=LANGS.findIndex(l=>l[0]===LANG); if(ix>0) I18N.forEach(r=>DICT[r[0]]=r[ix]); }
 const tr=s=>DICT[s]||s;
 function trAny(s){ if(DICT[s]) return DICT[s]; let m;
@@ -284,25 +343,70 @@ const EMOS=[
  {k:'stern',n:'Begeistert',sym:3},
  {k:'ko',n:'K.O.',sym:4},
  {k:'dizzy',n:'Schwindelig',sym:5},
- {k:'froh',n:'Fröhlich',lo:0.62,lowArch:-85,up:0.04,pupil:1.12,gy:-6},
- {k:'zwinkern',n:'Zwinkern',lo:0.55,lowArch:-80,wink:1},
- {k:'traurig',n:'Traurig',tilt:-40,up:0.6,lo:0.2,pupil:1.2,gy:14,speed:0.4,sacc:2.2,range:0.5},
- {k:'weinen',n:'Weinen',tilt:-44,up:0.64,lo:0.3,pupil:1.25,gy:16,speed:0.35,sacc:2.5,range:0.4,tears:1},
- {k:'wut',n:'Wütend',tilt:50,up:0.66,lo:0.3,pupil:0.7,speed:1.6,sacc:0.5},
- {k:'schreck',n:'Erschrocken',up:0,lo:0,pupil:0.45,iris:0.82,jitter:1.5,noBlink:1,speed:2,sacc:0.3},
- {k:'aufgeregt',n:'Aufgeregt',pupil:1.35,speed:2.6,sacc:0.22,range:1.2,jitter:1.2,blinkMul:0.35},
- {k:'muede',n:'Müde',up:0.68,lo:0.25,gy:10,speed:0.3,sacc:2.5,range:0.4,droop:0.3},
- {k:'skeptisch',n:'Misstrauisch',up:0.66,lo:0.62,tilt:12,pupil:0.85,scan:1},
- {k:'neugierig',n:'Neugierig',up:0,asym:0.62,pupil:1.2,gy:-12,speed:1.3},
- {k:'verlegen',n:'Verlegen',up:0.45,pupil:1.15,gx:-24,gy:18,speed:0.6,sacc:1.6,range:0.3,blush:1},
+ {k:'froh',mood:0.9,mopen:0,n:'Fröhlich',lo:0.62,lowArch:-85,up:0.04,pupil:1.12,gy:-6},
+ {k:'zwinkern',mood:0.7,mopen:0,n:'Zwinkern',lo:0.55,lowArch:-80,wink:1},
+ {k:'traurig',mood:-1,mopen:0,n:'Traurig',tilt:-40,up:0.6,lo:0.2,pupil:1.2,gy:14,speed:0.4,sacc:2.2,range:0.5},
+ {k:'weinen',mood:-1,mopen:0.35,n:'Weinen',tilt:-44,up:0.64,lo:0.3,pupil:1.25,gy:16,speed:0.35,sacc:2.5,range:0.4,tears:1},
+ {k:'wut',mood:-0.8,mopen:0,n:'Wütend',tilt:50,up:0.66,lo:0.3,pupil:0.7,speed:1.6,sacc:0.5},
+ {k:'schreck',mood:0,mopen:1,n:'Erschrocken',up:0,lo:0,pupil:0.45,iris:0.82,jitter:1.5,noBlink:1,speed:2,sacc:0.3},
+ {k:'aufgeregt',mood:0.6,mopen:0.6,n:'Aufgeregt',pupil:1.35,speed:2.6,sacc:0.22,range:1.2,jitter:1.2,blinkMul:0.35},
+ {k:'muede',mood:-0.2,mopen:0,n:'Müde',up:0.68,lo:0.25,gy:10,speed:0.3,sacc:2.5,range:0.4,droop:0.3},
+ {k:'skeptisch',mood:-0.4,mopen:0,n:'Misstrauisch',up:0.66,lo:0.62,tilt:12,pupil:0.85,scan:1},
+ {k:'neugierig',mood:0.3,mopen:0,n:'Neugierig',up:0,asym:0.62,pupil:1.2,gy:-12,speed:1.3},
+ {k:'verlegen',mood:0.3,mopen:0,n:'Verlegen',up:0.45,pupil:1.15,gx:-24,gy:18,speed:0.6,sacc:1.6,range:0.3,blush:1},
 ];
-const EMO_DEF={sym:0,up:null,lo:null,tilt:null,arch:null,lowArch:null,pupil:1,iris:1,gx:0,gy:0,speed:1,sacc:1,range:1,jitter:0,droop:0,asym:0,
+const EMO_DEF={sym:0,up:null,lo:null,tilt:null,arch:null,lowArch:null,pupil:1,iris:1,gx:0,gy:0,speed:1,sacc:1,range:1,jitter:0,droop:0,asym:0,mood:0,mopen:0,
   scan:0,tears:0,blush:0,wink:0,noBlink:0,blinkMul:1};
 EMOS.forEach(e=>{ for(const k in EMO_DEF) if(!(k in e)) e[k]=EMO_DEF[k]; });
 
 // ---------- Schema ----------
 const SCHEMA = [
- {sec:'Augapfel', open:false, items:[
+ {sec:'Gesicht', only:1, open:true, items:[
+  {k:'fSkin',t:'color',l:'Gesichtsfarbe',d:'#f7e6c8'},
+  {k:'fEdge',t:'range',l:'Randbreite',min:0,max:60,d:14,u:'px'},
+  {k:'fEdgeCol',t:'color',l:'Randfarbe',d:'#d8b98c'},
+  {k:'fMark',t:'select',l:'Markierung',d:0,opts:['Keine','Schnurrhaare','Nähte','Risse']},
+  {k:'fMarkCol',t:'color',l:'Farbe',d:'#5a4632'},
+  {k:'fCheek',t:'range',l:'Wangen',min:0,max:26,d:0,u:'px'},
+  {k:'fCheekCol',t:'color',l:'Farbe Wangen',d:'#ff9fa8'},
+ ]},
+ {sec:'Augen', only:1, open:true, items:[
+  {k:'fEyeShape',t:'select',l:'Form',d:0,opts:['Oval','Tropfen','Dreieck','Eckig','Halbmond']},
+  {k:'fEyeW',t:'range',l:'Breite',min:4,max:56,d:20,u:'px'},
+  {k:'fEyeH',t:'range',l:'Höhe',min:4,max:70,d:26,u:'px'},
+  {k:'fEyeX',t:'range',l:'Abstand',min:14,max:80,d:42,u:'px'},
+  {k:'fEyeY',t:'range',l:'Position hoch/runter',min:-60,max:50,d:-14,u:'px'},
+  {k:'fEyeTilt',t:'range',l:'Neigen',min:-60,max:60,d:0,u:'°'},
+  {k:'fEyeCol',t:'color',l:'Farbe',d:'#20130c'},
+  {k:'fGlow',t:'range',l:'Leuchten',min:0,max:30,d:0,u:'px'},
+  {k:'fGlowCol',t:'color',l:'Leuchtfarbe',d:'#4fd8ff'},
+  {sub:'Pupille'},
+  {k:'fPup',t:'range',l:'Größe',min:0,max:40,d:0,u:'px',hint:'0 = aus'},
+  {k:'fPupCol',t:'color',l:'Farbe',d:'#0a0a0a'},
+  {k:'fShine',t:'range',l:'Lichtpunkt',min:0,max:16,d:7,u:'px'},
+  {k:'fShineCol',t:'color',l:'Farbe Lichtpunkt',d:'#ffffff'},
+  {sub:'Augenbrauen'},
+  {k:'fBrow',t:'range',l:'Dicke',min:0,max:16,d:0,u:'px',hint:'0 = aus'},
+  {k:'fBrowY',t:'range',l:'Abstand',min:0,max:40,d:12,u:'px'},
+  {k:'fBrowTilt',t:'range',l:'Neigung',min:-24,max:24,d:0,u:'px',hint:'− traurig · + böse'},
+  {k:'fBrowCol',t:'color',l:'Farbe',d:'#3a2616'},
+ ]},
+ {sec:'Nase & Mund', only:1, open:true, items:[
+  {k:'fNose',t:'select',l:'Nase',d:0,opts:['Keine','Dreieck unten','Dreieck oben','Möhre','Oval']},
+  {k:'fNoseS',t:'range',l:'Größe',min:3,max:30,d:9,u:'px'},
+  {k:'fNoseY',t:'range',l:'Position hoch/runter',min:-40,max:60,d:20,u:'px'},
+  {k:'fNoseCol',t:'color',l:'Farbe',d:'#3a2616'},
+  {sub:'Mund'},
+  {k:'fMouth',t:'select',l:'Form',d:1,opts:['Keine','Strich','Offen','Zickzack','Genäht','Grinsen','Punkte']},
+  {k:'fMouthW',t:'range',l:'Breite',min:4,max:80,d:26,u:'px'},
+  {k:'fMouthH',t:'range',l:'Höhe',min:2,max:50,d:16,u:'px'},
+  {k:'fMouthY',t:'range',l:'Position hoch/runter',min:0,max:95,d:46,u:'px'},
+  {k:'fMouthCurve',t:'range',l:'Lächeln',min:-40,max:40,d:10,u:'px'},
+  {k:'fMouthT',t:'range',l:'Dicke',min:2,max:16,d:5,u:'px'},
+  {k:'fTeeth',t:'range',l:'Zähne',min:0,max:8,d:0,u:''},
+  {k:'fMouthCol',t:'color',l:'Farbe',d:'#3a2616'},
+ ]},
+ {sec:'Augapfel',only:0, open:false, items:[
   {k:'sclera',t:'color',l:'Augenweiß',d:'#f5f3ee'},
   {k:'shade',t:'range',l:'Randschatten',min:0,max:40,d:14,u:'px'},
   {k:'rim',t:'range',l:'Augenrand',min:0,max:30,d:0,u:'px',hint:'in Lidfarbe'},
@@ -316,7 +420,7 @@ const SCHEMA = [
   {k:'veinWidth',t:'range',l:'Dicke',min:1,max:2,d:1,u:'px'},
   {k:'veinSeed',t:'range',l:'Muster',min:1,max:99,d:7,u:''},
  ]},
- {sec:'Iris', open:true, items:[
+ {sec:'Iris',only:0, open:true, items:[
   {k:'irisR',t:'range',l:'Größe',min:20,max:118,d:80,u:'px'},
   {k:'irisGrad',t:'select',l:'Verlauf',d:0,opts:['Rund (außen → innen)','Senkrecht (oben → unten)']},
   {k:'irisFix',t:'select',l:'Iris',d:0,opts:['bewegt sich mit','steht fest, nur Pupille bewegt']},
@@ -334,7 +438,7 @@ const SCHEMA = [
   {k:'strandCol',t:'color',l:'Strahlenfarbe',d:'#a8733f'},
   {k:'strandLen',t:'range',l:'Strahlenlänge',min:10,max:100,d:70,u:'%'},
  ]},
- {sec:'Pupille', open:true, items:[
+ {sec:'Pupille',only:0, open:true, items:[
   {k:'pupilShape',t:'select',l:'Form',d:0,opts:['Rund','Schlitz (Katze)','Herz','Ring','Ziege (quer)','Schneeflocke','Stern']},
   {k:'pupilR',t:'range',l:'Größe',min:4,max:120,d:44,u:'px'},
   {k:'pupilRatio',t:'range',l:'Schlitz-Breite',min:10,max:100,d:60,u:'%'},
@@ -345,10 +449,8 @@ const SCHEMA = [
   {k:'pupilCol',t:'color',l:'Farbe',d:'#0f0805'},
   {k:'glow',t:'range',l:'Leuchten',min:0,max:40,d:0,u:'px'},
   {k:'glowCol',t:'color',l:'Leuchtfarbe',d:'#ff3020'},
-  {k:'breath',t:'range',l:'Atmen',min:0,max:40,d:6,u:'%'},
-  {k:'breathMs',t:'range',l:'Atem-Takt',min:400,max:8000,d:3500,u:'ms',step:100},
  ]},
- {sec:'Glanzpunkte', open:false, items:[
+ {sec:'Glanzpunkte',only:0, open:false, items:[
   {k:'shine1',t:'range',l:'Groß',min:0,max:40,d:17,u:'px'},
   {k:'shine2',t:'range',l:'Mittel',min:0,max:24,d:8,u:'px'},
   {k:'shine3',t:'range',l:'Klein',min:0,max:12,d:4,u:'px'},
@@ -369,7 +471,7 @@ const SCHEMA = [
   {k:'snowSize',t:'range',l:'Größe',min:1,max:8,d:3,u:'px'},
   {k:'snowSpeed',t:'range',l:'Tempo',min:5,max:120,d:30,u:'px/s'},
  ]},
- {sec:'Lider & Ausdruck', open:true, items:[
+ {sec:'Lider & Ausdruck',only:0, open:true, items:[
   {k:'upper',t:'range',l:'Oberlid zu',min:0,max:90,d:0,u:'%'},
   {k:'lower',t:'range',l:'Unterlid zu',min:0,max:80,d:0,u:'%'},
   {k:'arch',t:'range',l:'Bogen oben',min:0,max:140,d:70,u:'px'},
@@ -411,6 +513,8 @@ const SCHEMA = [
  {sec:'Bewegung', open:false, items:[
   {k:'gazeX',t:'range',l:'Blick seitlich',min:0,max:70,d:35,u:'px'},
   {k:'gazeY',t:'range',l:'Blick hoch/runter',min:0,max:60,d:25,u:'px'},
+  {k:'breath',t:'range',l:'Atmen',min:0,max:40,d:6,u:'%'},
+  {k:'breathMs',t:'range',l:'Atem-Takt',min:400,max:8000,d:3500,u:'ms',step:100},
   {k:'speed',t:'range',l:'Augen-Tempo',min:5,max:100,d:30,u:'%'},
   {k:'pauseMin',t:'range',l:'Pause min',min:100,max:4000,d:400,u:'ms',step:50},
   {k:'pauseMax',t:'range',l:'Pause max',min:300,max:9000,d:3000,u:'ms',step:50},
@@ -422,6 +526,7 @@ const SCHEMA = [
  ]},
 ];
 const DEF = {}; SCHEMA.forEach(s=>s.items.forEach(i=>{ if(i.k) DEF[i.k]=i.d; }));
+DEF.disp=2; DEF.layout=0;   // Anzahl Displays, 0 = Auge / 1 = ganzes Gesicht
 
 // Vorlagen: face = passendes Gesicht
 const GLANZ={fur:'#05070c',sclera:'#05070c',shade:0,irisR:119,irisGrad:1,irisFix:1,irisOut:'#d6f000',irisIn:'#ff8a10',limbus:3,limbusCol:'#10140c',
@@ -434,6 +539,10 @@ const PRESETS_CUTE = {
   'Glanzauge gelb': {face:'keins',...GLANZ},
   'Glanzauge pink': {face:'keins',...GLANZ,irisOut:'#ff7ad9',irisIn:'#8a5cff',happyCol:'#ff7ad9'},
   'Glanzauge türkis': {face:'keins',...GLANZ,irisOut:'#3ef0ff',irisIn:'#2a7bff',happyCol:'#3ef0ff'},
+  'Kulleraugen weiß': {face:'keins',fur:'#0a0a0a',sclera:'#ffffff',shade:0,irisR:60,irisOut:'#ffffff',irisIn:'#ffffff',limbus:0,strands:0,
+    pupilShape:0,pupilR:48,pupilCol:'#000000',breath:5,shine1:14,shine2:0,shine3:0,shineX:-17,shineY:-19,arcW:0,
+    upper:0,lower:0,arch:30,lowArch:30,tilt:0,lash:0,lidFollow:20,gazeX:38,gazeY:26,speed:45,
+    emoMode:1,w_froh:2,w_zwinkern:2,w_skeptisch:2,w_wut:2,w_neugierig:2},
   'Herzchen': {irisR:86,irisOut:'#5a1e4a',irisIn:'#e8649f',limbus:4,limbusCol:'#2c0a22',strands:0,pupilShape:2,pupilR:42,
     pupilCol:'#2a0a20',shine1:20,shine2:10,shine3:5,shineX:-30,shineY:-34},
   'Anime blau': {irisR:104,irisOut:'#0c2a5a',irisIn:'#4fb3ff',limbus:3,limbusCol:'#06142c',strands:0,pupilShape:1,pupilRatio:72,
@@ -465,7 +574,15 @@ const PRESETS_CUTE = {
 };
 const XMAS={face:'keins',fur:'#f4f1ea',rim:0,strands:0,shine3:0,shineMirror:1,breath:0,lidFollow:30,gazeX:22,gazeY:14,speed:40,
   emoMode:1,w_froh:3,w_liebe:2,w_stern:2,w_neugierig:2,w_zwinkern:1};
+const FRECH={face:'keins',fur:'#05070c',rim:0,shine3:0,shineMirror:1,pupilShape:0,upper:0,lower:0,arch:30,lowArch:30,tilt:0,lash:0,lidFollow:20,
+  gazeX:30,gazeY:18,speed:45,emoMode:1,w_skeptisch:3,w_zwinkern:2,w_wut:2,w_neugierig:2,w_froh:1};
 const PRESETS_XMAS = {
+  'Polarlicht': {...FRECH,sclera:'#05070c',shade:0,irisR:119,irisGrad:1,irisFix:1,irisOut:'#1fe0c8',irisIn:'#8a35e0',limbus:4,limbusCol:'#0a0c22',strands:0,
+    pupilR:50,pupilCol:'#050614',breath:6,shine1:10,shine2:5,shineX:-20,shineY:-22,shineMirror:0,arcW:10,arcR:80,arcFrom:205,arcSpan:60,arcCol:'#d8fff6'},
+  'Glühwein': {...FRECH,sclera:'#1c0616',shade:0,irisR:106,irisOut:'#4a0d3c',irisIn:'#c2387e',limbus:6,limbusCol:'#25051d',strands:32,strandCol:'#e58ab8',strandLen:60,
+    pupilR:36,pupilCol:'#14020f',glow:14,glowCol:'#ffc58a',breath:10,breathMs:2600,shine1:18,shine2:9,shineX:-30,shineY:-32},
+  'Mitternacht': {...FRECH,sclera:'#0a1230',shade:0,irisR:100,irisOut:'#15225c',irisIn:'#4a63b8',limbus:4,limbusCol:'#c3cbdc',strands:56,strandCol:'#dfe6f5',strandLen:80,
+    pupilR:38,pupilCol:'#03050f',breath:6,shine1:15,shine2:7,shineX:-27,shineY:-29,snow:22,snowCol:'#ffffff',snowSize:2,snowSpeed:18},
   'Eisblau': {...XMAS,sclera:'#0b1a33',shade:0,irisR:84,irisOut:'#2a7bd6',irisIn:'#9fdcff',limbus:4,limbusCol:'#06122a',
     pupilShape:0,pupilR:38,pupilCol:'#06122a',shine1:18,shine2:8,shineX:-26,shineY:-28,breath:6},
   'Christbaumkugel': {...XMAS,sclera:'#120406',shade:0,irisR:92,irisOut:'#a50f1e',irisIn:'#ff4a5a',limbus:8,limbusCol:'#e2b13c',
@@ -482,6 +599,19 @@ const PRESETS_XMAS = {
     pupilShape:0,pupilR:30,pupilCol:'#06122a',shine1:10,shine2:4,shineX:-16,shineY:-18,breath:4,snow:34,snowCol:'#ffffff',snowSize:3,snowSpeed:30},
 };
 const PRESETS_SPOOKY = {
+  'Giftauge': {face:'keins',fur:'#0b0f0a',sclera:'#2f8f5a',shade:40,veins:26,veinCol:'#06210f',veinLen:62,veinBranch:75,veinWidth:2,veinSeed:37,
+    irisR:78,irisOut:'#0c3b2a',irisIn:'#8dffb0',limbus:7,limbusCol:'#04150d',strands:54,strandCol:'#c9ffd9',strandLen:85,
+    pupilShape:1,pupilRatio:34,pupilR:46,pupilCol:'#020806',glow:9,glowCol:'#d8ff5a',breath:16,breathMs:2200,shine1:9,shine2:4,shine3:0,
+    shineX:-26,shineY:-32,shineMirror:1,upper:8,lower:4,arch:40,lowArch:40,tilt:14,lash:3,lashCol:'#000000',gazeX:26,gazeY:14,speed:45,
+    emoMode:1,w_wut:3,w_skeptisch:3,w_neugierig:2,w_zwinkern:1},
+  'Griesgram': {face:'keins',fur:'#0b0b0b',sclera:'#f3e3bd',shade:22,irisR:60,irisOut:'#6b2f0c',irisIn:'#f0953a',limbus:5,limbusCol:'#2a1003',
+    strands:30,strandCol:'#ffc47a',strandLen:75,pupilShape:0,pupilR:24,pupilCol:'#120602',breath:6,shine1:9,shine2:4,shine3:0,shineX:-16,shineY:-18,
+    shineMirror:1,upper:60,lower:32,arch:16,lowArch:46,tilt:38,lash:9,lashCol:'#2b1a10',gazeX:30,gazeY:10,speed:30,pauseMin:700,pauseMax:3500,
+    blinkMs:280,emoMode:1,w_wut:3,w_skeptisch:3,w_muede:2,w_froh:1},
+  'Grinch-Augen': {face:'keins',disp:2,layout:0,fur:'#020300',sclera:'#bada16',shade:0,irisR:112,irisOut:'#bada16',irisIn:'#bada16',limbus:0,strands:0,
+    pupilShape:0,pupilR:40,pupilCol:'#030400',pupilOffY:-18,shine1:12,shine2:0,shine3:0,shineX:-24,shineY:-25,shineMirror:0,shineCol:'#ffffff',
+    upper:65,lower:2,arch:32,lowArch:32,tilt:50,lash:0,lashCol:'#080900',gazeX:54,gazeY:31,speed:24,pauseMin:800,pauseMax:3000,center:24,blinkMs:260,blinkMin:2500,blinkMax:6500,double:10,breath:0,breathMs:400,
+    emoMode:1,w_wut:4,w_skeptisch:3,w_neugierig:1,w_zwinkern:1},
   'Feuerauge': {sclera:'#fbf3e6',shade:24,fur:'#121212',irisR:70,irisOut:'#8c1a06',irisIn:'#ff9a1f',limbus:6,limbusCol:'#3a0a02',
     strands:44,strandCol:'#ffd166',strandLen:88,pupilR:24,breath:12,shine1:9,shine2:0,shine3:0,shineX:-18,shineY:-24,veins:10,veinLen:40},
   'Blutunterlaufen': {face:'keins',sclera:'#f2ddd3',shade:26,redness:65,veins:30,veinCol:'#a8101a',veinLen:72,veinBranch:70,veinWidth:2,veinSeed:23,
@@ -524,6 +654,33 @@ const PRESETS_SPOOKY = {
   'Besessen': {face:'geist',fur:'#1a1c28',sclera:'#efeee8',shade:30,redness:25,veins:20,veinCol:'#9a2020',veinSeed:63,irisR:60,irisOut:'#d8d6d0',
     irisIn:'#f2f1ec',limbus:2,limbusCol:'#bdbab2',strands:0,pupilR:6,pupilCol:'#c8c5bd',breath:0,shine1:0,shine2:0,shine3:0,
     speed:6,pauseMin:2500,pauseMax:8000,center:0,blinkMin:8000,blinkMax:15000,double:0},
+};
+
+// Ganze Gesichter für ein einzelnes Display
+const FB={face:'keins',disp:1,layout:1,fur:'#000000',gazeX:36,gazeY:22,speed:40,breath:4,emoMode:1,w_froh:3,w_zwinkern:2,w_neugierig:2,w_liebe:1,w_schreck:1};
+const FH={...FB,w_froh:0,w_liebe:0,w_zwinkern:1,w_wut:3,w_skeptisch:3,w_schreck:0};
+const PRESETS_FACES = {
+  'Schattengeist': {...FH,fSkin:'#0a0c1c',fEdge:46,fEdgeCol:'#2a2f63',fEyeShape:4,fEyeW:30,fEyeH:26,fEyeX:46,fEyeY:-16,fEyeTilt:14,fEyeCol:'#d9f6ff',fGlow:14,fGlowCol:'#3fb4ff',
+    fPup:7,fPupCol:'#07122c',fShine:0,fMouth:3,fMouthW:50,fMouthH:16,fMouthY:48,fMouthCurve:18,fMouthT:5,fMouthCol:'#7fdcff',breath:26,breathMs:2400,happyBg:'#0a0c1c',speed:28},
+  'Ghost Face': {...FH,face:'ghostface',disp:1,layout:1,fur:'#000000',fSkin:'#f4f4f2',fEyeCol:'#020204',fNoseCol:'#020204',fMouthCol:'#020204',breath:0,emoMode:0,gazeX:50,gazeY:15,speed:28,center:24,blinkMin:4500,blinkMax:9000,blinkMs:280,double:4,pauseMin:900,pauseMax:2300},
+  'Totenkopf': {...FH,fSkin:'#e8e1cd',fEdge:26,fEdgeCol:'#8d8369',fMark:3,fMarkCol:'#8d8369',fEyeShape:0,fEyeW:29,fEyeH:29,fEyeX:44,fEyeY:-18,fEyeCol:'#120d0a',fPup:7,fPupCol:'#ff5a2a',fShine:0,
+    fNose:2,fNoseS:12,fNoseY:26,fNoseCol:'#120d0a',fMouth:4,fMouthW:50,fMouthH:20,fMouthY:62,fMouthCurve:6,fMouthT:4,fMouthCol:'#2a2018',breath:22,breathMs:1700},
+  'Kürbislaterne': {...FH,fSkin:'#d9620f',fEdge:44,fEdgeCol:'#7a2c04',fEyeShape:2,fEyeW:32,fEyeH:32,fEyeX:46,fEyeY:-20,fEyeTilt:10,fEyeCol:'#ffe27a',fGlow:8,fGlowCol:'#ffb02e',fShine:0,
+    fNose:2,fNoseS:10,fNoseY:16,fNoseCol:'#ffd45a',fMouth:5,fMouthW:62,fMouthH:30,fMouthY:44,fMouthCurve:22,fTeeth:4,fMouthCol:'#ffd45a',breath:24,breathMs:900,w_froh:3},
+  'Nähte-Zombie': {...FH,fSkin:'#8fb98a',fEdge:26,fEdgeCol:'#4c6f4b',fMark:2,fMarkCol:'#2b3d2a',fEyeShape:0,fEyeW:26,fEyeH:26,fEyeX:46,fEyeY:-10,fEyeCol:'#f6f3d8',fPup:7,fPupCol:'#5a1f3a',fShine:2,
+    fNose:2,fNoseS:6,fNoseY:24,fNoseCol:'#4c6f4b',fMouth:4,fMouthW:38,fMouthH:14,fMouthY:54,fMouthCurve:-6,fMouthT:4,fMouthCol:'#2b3d2a',speed:12,w_muede:3,w_froh:1},
+  'Blechroboter': {...FB,fSkin:'#39454f',fEdge:12,fEdgeCol:'#8fa0ad',fEyeShape:3,fEyeW:24,fEyeH:20,fEyeX:42,fEyeY:-16,fEyeCol:'#7dffcf',fGlow:9,fGlowCol:'#1fa883',fPup:0,fShine:0,
+    fMouth:3,fMouthW:40,fMouthH:12,fMouthY:44,fMouthCurve:0,fMouthT:5,fMouthCol:'#7dffcf',breath:14,breathMs:1300,speed:80,blinkMs:120},
+  'Marsmännchen': {...FB,fSkin:'#7ed36b',fEdge:22,fEdgeCol:'#3f8a3a',fEyeShape:0,fEyeW:22,fEyeH:36,fEyeX:46,fEyeY:-14,fEyeTilt:-24,fEyeCol:'#17102e',fShine:8,fNose:0,
+    fMouth:1,fMouthW:18,fMouthY:52,fMouthCurve:8,fMouthT:4,fMouthCol:'#2f6a2c'},
+  'Kätzchen': {...FB,fSkin:'#f3c98b',fEdge:18,fEdgeCol:'#d59a55',fMark:1,fMarkCol:'#7a4d22',fEyeW:23,fEyeH:29,fEyeX:46,fEyeY:-12,fEyeCol:'#fffdf4',fPup:16,fPupCol:'#1c3a2a',fShine:6,
+    fNose:1,fNoseS:9,fNoseY:24,fNoseCol:'#e2788a',fMouth:1,fMouthW:18,fMouthY:42,fMouthCurve:10,fMouthT:4,fMouthCol:'#7a4d22'},
+  'Bärchen': {...FB,fSkin:'#b77b4b',fEdge:18,fEdgeCol:'#85532d',fEyeW:16,fEyeH:18,fEyeX:46,fEyeY:-16,fEyeCol:'#1d110a',fShine:6,fCheek:14,fCheekCol:'#e08f78',
+    fNose:4,fNoseS:15,fNoseY:16,fNoseCol:'#2a180d',fMouth:1,fMouthW:22,fMouthY:46,fMouthCurve:12,fMouthT:5,fMouthCol:'#2a180d',fBrow:5,fBrowY:12,fBrowCol:'#6b4122'},
+  'Strahlegesicht': {...FB,fSkin:'#ffe08a',fEdge:16,fEdgeCol:'#f2b63c',fEyeW:17,fEyeH:24,fEyeX:40,fEyeY:-18,fEyeCol:'#3a2412',fShine:7,fCheek:15,fCheekCol:'#ffab8a',
+    fMouth:5,fMouthW:44,fMouthH:24,fMouthY:32,fMouthCurve:18,fTeeth:0,fMouthCol:'#7a2c22'},
+  'Schneemann': {...FB,fSkin:'#f2f7fc',fEdge:26,fEdgeCol:'#b4cbe0',fEyeW:12,fEyeH:13,fEyeX:36,fEyeY:-26,fEyeCol:'#191c22',fShine:4,fCheek:12,fCheekCol:'#ffb9c0',
+    fNose:3,fNoseS:13,fNoseY:4,fNoseCol:'#f08a24',fMouth:6,fMouthW:42,fMouthY:42,fMouthCurve:22,fMouthT:10,fMouthCol:'#191c22',snow:18,snowCol:'#9fc4e6',snowSize:3,snowSpeed:26},
 };
 
 let FACE = 'panda';
@@ -576,6 +733,10 @@ const FACES = {
     <path d="${jag(195,200,100,110,16)}" fill="#050505"/><path d="${jag(405,200,100,110,16,.2)}" fill="#050505"/>
     <path d="M300 282L272 334Q300 324 328 334Z" fill="#050505"/>
     <path d="M300 16l-12 40 18 24-14 30M470 70l-30 26 8 22M110 300l34-6 10 22" stroke="#8f8774" stroke-width="4" fill="none" stroke-linejoin="round"/>`},
+  ghostface:{name:'Ghost Face', svg:`
+    <path d="M300 18L365 42 418 85 449 143 453 195 423 232 389 253 388 316 368 365 345 414 328 450H272L255 414 232 365 212 316 212 253 177 232 147 195 151 143 182 85 235 42Z" fill="#f4f4f2"/>
+    <path d="M263 124L219 105 190 139 180 177 200 208 230 216 252 195Z M337 124L381 105 410 139 420 177 400 208 370 216 348 195Z" fill="#050505"/>
+    <path d="M300 224L282 254H318Z" fill="#050505"/><ellipse cx="300" cy="335" rx="25" ry="58" fill="#050505"/>`},
   monster:{name:'Monster', svg:`
     <rect x="0" y="252" width="60" height="44" rx="8" fill="#8a9097"/><rect x="540" y="252" width="60" height="44" rx="8" fill="#8a9097"/>
     <rect x="45" y="36" width="510" height="400" rx="70" fill="#7dab5a"/>
@@ -661,6 +822,7 @@ const facesEl=document.getElementById('faces'), faceSvg=document.getElementById(
 Object.entries(FACES).forEach(([k,f])=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.face=k;
   b.textContent=f.name; b.onclick=()=>{setFace(k); persist();}; facesEl.appendChild(b); });
 function setFace(k){ FACE=FACES[k]?k:'panda'; faceSvg.innerHTML=FACES[FACE].svg;
+  const gr=document.getElementById('ghostMotionRow'); if(gr) gr.hidden=FACE!=='ghostface';
   facesEl.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.face===FACE)); }
 
 // ---------- Farben & Adern ----------
@@ -695,7 +857,11 @@ function palette(p){
   const glowRing=[]; for(let i=0;i<GLOW_N;i++) glowRing.push(mix(ii,gc,(i+1)/GLOW_N));
   const irisV=[]; for(let i=0;i<IRIS_V_N;i++) irisV.push(mix(io,ii,i/(IRIS_V_N-1)));
   const raw={sclRing,irisRing,glowRing,irisV,arc:hex2rgb(p.arcCol),happy:hex2rgb(p.happyCol),happyBg:hex2rgb(p.happyBg),heart:hex2rgb(p.heartCol),star:hex2rgb(p.starCol),ko:hex2rgb(p.koCol),dizzy:hex2rgb(p.dizzyCol),tear:hex2rgb(p.tearCol),blush:hex2rgb(p.blushCol),fur:hex2rgb(p.fur),lash:hex2rgb(p.lashCol),limbus:hex2rgb(p.limbusCol),
-    strand:hex2rgb(p.strandCol),pupil:hex2rgb(p.pupilCol),shine:hex2rgb(p.shineCol),vein:hex2rgb(p.veinCol),snow:hex2rgb(p.snowCol)};
+    strand:hex2rgb(p.strandCol),pupil:hex2rgb(p.pupilCol),shine:hex2rgb(p.shineCol),vein:hex2rgb(p.veinCol),snow:hex2rgb(p.snowCol),
+    fSkin:hex2rgb(p.fSkin),fEye:hex2rgb(p.fEyeCol),fPup:hex2rgb(p.fPupCol),fShine:hex2rgb(p.fShineCol),fBrow:hex2rgb(p.fBrowCol),fNose:hex2rgb(p.fNoseCol),
+    fMouth:hex2rgb(p.fMouthCol),fCheek:hex2rgb(p.fCheekCol),fMark:hex2rgb(p.fMarkCol)};
+  raw.fEdge=[]; for(let i=0;i<=SCL_N;i++) raw.fEdge.push(mix(hex2rgb(p.fEdgeCol),raw.fSkin,i/SCL_N));
+  raw.fGlow=[]; for(let i=0;i<GLOW_N;i++) raw.fGlow.push(mix(raw.fSkin,hex2rgb(p.fGlowCol),(i+1)/GLOW_N));
   const c={raw,veins:[makeVeins(p,0),makeVeins(p,1)]};
   for(const k in raw) c[k]=Array.isArray(raw[k][0])?raw[k].map(x=>css(q(x))):css(q(raw[k]));
   return c;
@@ -716,7 +882,7 @@ function drawEye(c,p,pal,gx,gy,side,L,now){
   if(veins.length){ c.strokeStyle=pal.vein; c.lineWidth=1; c.beginPath();
     for(const v of veins){ c.moveTo(v[0]+.5,v[1]+.5); c.lineTo(v[2]+.5,v[3]+.5); if(v[4]>1){ c.moveTo(v[0]+1.5,v[1]+.5); c.lineTo(v[2]+1.5,v[3]+.5);} }
     c.stroke(); }
-  const fix=+p.irisFix===1, bx=120+Math.trunc(side*p.irisOffX), by=120+Math.trunc(p.irisOffY), ix=bx+Math.trunc(gx), iy=by+Math.trunc(gy), qx=fix?bx:ix, qy=fix?by:iy, irR=p.irisR*(fix?1:L.iris), rin=irR-p.limbus;
+  const fix=+p.irisFix===1, one=+p.disp===1, os=one?0:side, bx=120+Math.trunc(os*p.irisOffX), by=120+Math.trunc(p.irisOffY), ix=bx+Math.trunc(gx), iy=by+Math.trunc(gy), qx=fix?bx:ix, qy=fix?by:iy, irR=p.irisR*(fix?1:L.iris), rin=irR-p.limbus;
   if(+p.irisShape===1){ const rot=(90+side*p.irisRot)*Math.PI/180;
     if(p.limbus>0) roundTri(c,qx,qy,irR,rot,pal.limbus);
     for(let i=0;i<IRIS_N;i++) roundTri(c,qx,qy,rin*(1-0.75*i/IRIS_N),rot,pal.irisRing[i]); }
@@ -736,7 +902,7 @@ function drawEye(c,p,pal,gx,gy,side,L,now){
       c.moveTo(ix+Math.cos(a)*r0,iy+Math.sin(a)*r0); c.lineTo(ix+Math.cos(a)*r1,iy+Math.sin(a)*r1); }
     c.stroke(); }
   if(p.glow>0) for(let i=0;i<GLOW_N;i++) circ(c,ix,iy,Math.trunc(pr+p.glow*(1-i/GLOW_N)),pal.glowRing[i]);
-  const sh=+p.pupilShape, px=ix+Math.trunc(side*p.pupilOffX), py=iy+Math.trunc(p.pupilOffY); c.fillStyle=pal.pupil;
+  const sh=+p.pupilShape, px=ix+Math.trunc(os*p.pupilOffX), py=iy+Math.trunc(p.pupilOffY); c.fillStyle=pal.pupil;
   if(sh===0) circ(c,px,py,Math.trunc(pr),pal.pupil);
   else if(sh===1){ const a=side*p.pupilTilt*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a), rx=Math.max(1,pr*p.pupilRatio/100), ry=Math.max(1,pr);
     c.beginPath(); for(let k=0;k<=24;k++){ const t=k*0.261799, x=Math.cos(t)*rx, y=Math.sin(t)*ry; c.lineTo(px+Math.trunc(x*ca-y*sa),py+Math.trunc(x*sa+y*ca)); } c.closePath(); c.fill(); }
@@ -752,10 +918,10 @@ function drawEye(c,p,pal,gx,gy,side,L,now){
   circ(c,ix+Math.trunc(sX*0.17),iy+Math.trunc(p.shineY*1.65),p.shine3,pal.shine);
   // Lider
   if(p.snow>0) drawSnow(c,p,pal,side,now);
-  const MEET=140, tilt=L.tilt*side*(1-L.blink), f=p.lidFollow/100;
+  const MEET=140, tilt=L.tilt*side*(1-L.blink), f=p.lidFollow/100, td=dx=>one?tilt*(0.6-Math.abs(dx)):tilt*dx;
   const top0=-L.arch-Math.abs(L.tilt)-12-p.lash, ub=top0+(MEET-top0)*L.upC+gy*f;
   const bot0=252+Math.max(0,L.lowArch), lb=bot0+(MEET-bot0)*L.loC+gy*f*0.5;
-  const ue=x=>{const dx=(x-120)/120; return ub+L.arch*dx*dx+tilt*dx;};
+  const ue=x=>{const dx=(x-120)/120; return ub+L.arch*dx*dx+td(dx);};
   const le=x=>{const dx=(x-120)/120; return lb-L.lowArch*dx*dx;};
   c.fillStyle=pal.fur; c.beginPath(); c.moveTo(0,0);
   for(let x=0;x<=240;x+=2) c.lineTo(x,ue(x)); c.lineTo(240,0); c.closePath(); c.fill();
@@ -788,6 +954,73 @@ function drawSnow(c,p,pal,side,now){ const e=side>0?0:1, ts=now/1000;
   for(let i=0;i<p.snow;i++){ const id=i*4+e*1000, sp=0.6+0.8*snowHash(id+2);
     const y=((snowHash(id+1)*260+p.snowSpeed*sp*ts)%260)-10, x=snowHash(id)*240+6*Math.sin(now/700+snowHash(id+3)*6.2832);
     circ(c,Math.trunc(x),Math.trunc(y),Math.max(1,Math.round(p.snowSize*sp)),pal.snow); } }
+// ---------- Ganzes Gesicht (ein Display) ----------
+function eyePt(sh,k){ const t=k*0.261799; let x=Math.cos(t), y=Math.sin(t);
+  if(sh===1){ if(y<0) x*=1+0.6*y; }
+  else if(sh===2){ const r=0.5/Math.cos((t+1.5708)%2.0944-1.0472); x*=r; y*=r; }
+  else if(sh===3){ const m=Math.max(Math.abs(x),Math.abs(y)); x/=m; y/=m; }
+  else if(sh===4) y=Math.max(y,-0.2);
+  return [x,y]; }
+function eyeFill(c,cx,cy,sh,rx,ry,a,col){ const ca=Math.cos(a), sa=Math.sin(a); c.fillStyle=col; c.beginPath();
+  for(let k=0;k<=24;k++){ const [ex,ey]=eyePt(sh,k), x=ex*rx, y=ey*ry; c.lineTo(cx+Math.trunc(x*ca-y*sa),cy+Math.trunc(x*sa+y*ca)); } c.closePath(); c.fill(); }
+function tri(c,a,b,d,e,f,g,col){ c.fillStyle=col; c.beginPath(); c.moveTo(Math.trunc(a),Math.trunc(b)); c.lineTo(Math.trunc(d),Math.trunc(e)); c.lineTo(Math.trunc(f),Math.trunc(g)); c.closePath(); c.fill(); }
+function ell(c,x,y,rx,ry,col){ c.fillStyle=col; c.beginPath(); c.ellipse(Math.trunc(x),Math.trunc(y),Math.max(1,Math.trunc(rx)),Math.max(1,Math.trunc(ry)),0,0,Math.PI*2); c.fill(); }
+const clampV=(v,m)=>Math.max(-m,Math.min(m,v));
+function drawFace(c,p,pal,gx,gy,L1,L2,now,face=''){
+  if(face==='ghostface'){
+    c.fillStyle='#000000'; c.fillRect(0,0,240,240);
+    const active=tgGhost.checked, ox=active?Math.trunc(gx*0.62):0, oy=active&&gy<0?Math.trunc(gy*0.30):0;
+    const mask=[[120,28],[137,29],[150,35],[160,44],[166,55],[169,68],[175,81],[182,94],[186,106],[184,116],[178,123],[170,126],[159,126],[155,132],[154,145],[152,159],[147,173],[141,189],[137,205],[132,220],[126,229],[120,232],[114,229],[108,220],[103,205],[99,189],[93,173],[88,159],[86,145],[85,132],[81,126],[70,126],[62,123],[56,116],[54,106],[58,94],[65,81],[71,68],[74,55],[80,44],[90,35],[103,29]];
+    c.fillStyle='#f4f4f2'; c.beginPath(); mask.forEach(([x,y],i)=>i?c.lineTo(x+ox,y+oy):c.moveTo(x+ox,y+oy)); c.closePath(); c.fill();
+    const eyePts=[[105,68],[96,69],[90,75],[85,83],[80,90],[75,96],[75,103],[79,108],[86,109],[94,106],[100,101],[105,94],[109,85],[111,76],[109,71]];
+    for(let side of [-1,1]){const L=side<0?L1:L2,k=Math.max(.12,1-L.blink),cx=side<0?0:240,cy=91;
+      c.fillStyle='#020204'; c.beginPath(); eyePts.forEach(([x,y],i)=>{const px=(side<0?x:240-x)+ox,py=cy+(y-cy)*k+oy;i?c.lineTo(px,py):c.moveTo(px,py)}); c.closePath(); c.fill(); }
+    tri(c,111+ox,111+oy,129+ox,111+oy,120+ox,124+oy,'#020204');
+    const mouth=[[111,128],[129,128],[135,137],[136,150],[134,165],[130,181],[126,196],[123,205],[120,209],[117,205],[114,196],[110,181],[106,165],[104,150],[105,137]];
+    const pulse=tgGhost.checked?0.5-0.5*Math.cos(6.2832*(now%4000)/4000):0;
+    const sx=1+pulse*.08, sy=1+pulse*.22;
+    c.fillStyle='#020204';c.beginPath();mouth.forEach(([x,y],i)=>{const px=120+(x-120)*sx+ox,py=128+(y-128)*sy+oy;i?c.lineTo(px,py):c.moveTo(px,py)});c.closePath();c.fill();
+    return;
+  }
+  c.fillStyle=pal.fur; c.fillRect(0,0,240,240);
+  for(let i=0;i<=SCL_N;i++) circ(c,120,120,119-Math.trunc(p.fEdge*i/SCL_N),pal.fEdge[i]);
+  const ox=Math.trunc(gx*0.25), oy=Math.trunc(gy*0.25), mx=120+ox, eyY=120+p.fEyeY+oy, mk=+p.fMark;
+  if(mk===1) for(const s of [-1,1]) for(let j=-1;j<=1;j++) thickLine(c,mx+s*48,120+p.fNoseY+8+oy+j*7,mx+s*92,120+p.fNoseY+8+oy+j*17,1.5,pal.fMark);
+  else if(mk===2){ thickLine(c,mx+18,38+oy,mx+74,58+oy,2,pal.fMark); for(let j=0;j<4;j++){ const x=mx+25+j*14, y=40.5+j*5+oy; thickLine(c,x+3,y-8,x-3,y+8,2,pal.fMark); } }
+  else if(mk===3){ thickLine(c,mx-14,8+oy,mx-4,26+oy,1.5,pal.fMark); thickLine(c,mx-4,26+oy,mx-15,40+oy,1.5,pal.fMark); thickLine(c,mx-15,40+oy,mx-8,54+oy,1.5,pal.fMark); thickLine(c,mx-4,26+oy,mx+10,34+oy,1.5,pal.fMark); }
+  const ck=L1.blush>0.3?Math.max(16,p.fCheek):p.fCheek;
+  if(ck>0) for(const s of [-1,1]) ell(c,mx+s*(p.fEyeX+20),eyY+p.fEyeH+12,ck,ck*0.6,pal.fCheek);
+  for(let i=0;i<2;i++){ const L=i?L2:L1, side=i?-1:1, sh=+p.fEyeShape;
+    const clo=Math.max(L.blink,0.4*(L.upC+L.loC)), k=Math.max(0.07,1-clo), cx=mx-side*p.fEyeX, cy=Math.trunc(eyY);
+    const rx=p.fEyeW*L.iris, ry=Math.max(2,p.fEyeH*L.iris*k), a=side*p.fEyeTilt*Math.PI/180;
+    if(p.fGlow>0) for(let j=0;j<GLOW_N;j++){ const g=p.fGlow*L.pupil*(1-j/GLOW_N); eyeFill(c,cx,cy,sh,rx+g,ry+g*k,a,pal.fGlow[j]); }
+    eyeFill(c,cx,cy,sh,rx,ry,a,pal.fEye);
+    if(k>0.3){ let px=cx, py=cy, qx=rx, qy=ry;
+      if(p.fPup>0){ const pr=Math.min(p.fPup*L.pupil,ry*0.9); px=cx+Math.trunc(clampV(gx*0.4,Math.max(0,rx-pr-1))); py=cy+Math.trunc(clampV(gy*0.4,Math.max(0,ry-pr-1))); circ(c,px,py,Math.trunc(pr),pal.fPup); qx=qy=pr; }
+      if(p.fShine>0){ circ(c,px-Math.trunc(qx*0.35),py-Math.trunc(qy*0.4),Math.trunc(p.fShine*k),pal.fShine); circ(c,px+Math.trunc(qx*0.35),py+Math.trunc(qy*0.4),Math.trunc(p.fShine*0.45*k),pal.fShine); } }
+    const d=Math.abs(L.tilt)/60*p.fEyeH*1.2*(1-L.blink);
+    if(d>1){ const e=p.fGlow+3, s=L.tilt>0?side:-side, xi=cx+s*(rx+e), xo=cx-s*(rx+e), yt=cy-ry-e; tri(c,xo,yt,xi,yt,xi,yt+d+e*2,pal.fSkin); tri(c,xo,yt,xi,yt+d+e*2,xo,yt+e,pal.fSkin); }
+    if(p.fBrow>0){ const by=eyY-p.fEyeH-p.fBrowY, bt=p.fBrowTilt+L.tilt*0.25; thickLine(c,cx-side*rx*0.9,by-bt/2,cx+side*rx*0.9,by+bt/2,p.fBrow/2,pal.fBrow); }
+    if(L.tears>0.5) for(let j=0;j<2;j++){ const ph=((now+j*550)%1100)/1100; tearDrop(c,Math.trunc(cx-side*rx*0.4),Math.trunc(cy+ry+14+ph*(240-cy-ry)),pal.tear); }
+  }
+  const ns=p.fNoseS, ny=120+p.fNoseY+oy, no=+p.fNose;
+  if(no===1) tri(c,mx-ns,ny-ns*0.6,mx+ns,ny-ns*0.6,mx,ny+ns*0.8,pal.fNose);
+  else if(no===2) tri(c,mx-ns,ny+ns*0.7,mx+ns,ny+ns*0.7,mx,ny-ns,pal.fNose);
+  else if(no===3){ circ(c,mx,Math.trunc(ny),Math.trunc(ns*0.7),pal.fNose); tri(c,mx,ny-ns*0.7,mx,ny+ns*0.7,mx+ns*3.4,ny+ns*0.6,pal.fNose); }
+  else if(no===4) ell(c,mx,ny,ns,ns*0.7,pal.fNose);
+  const mo=+p.fMouth, my=120+p.fMouthY+oy, w=p.fMouthW, h=p.fMouthH, cu=p.fMouthCurve+L1.mood*16, r=p.fMouthT/2, cv=t=>my+cu*(0.5-t*t);
+  if(mo===1){ if(L1.mopen>0.3) ell(c,mx,my,w*0.45,18*L1.mopen,pal.fMouth);
+    else for(let j=0;j<8;j++){ const t0=j/4-1, t1=(j+1)/4-1; thickLine(c,mx+t0*w,cv(t0),mx+t1*w,cv(t1),r,pal.fMouth); } }
+  else if(mo===2) ell(c,mx,my,w,h*(1+0.5*L1.mopen),pal.fMouth);
+  else if(mo===3) for(let j=0;j<8;j++){ const t0=j/4-1, t1=(j+1)/4-1, z=h/2*(1+L1.mopen); thickLine(c,mx+t0*w,cv(t0)+(j%2?z:-z),mx+t1*w,cv(t1)+(j%2?-z:z),r,pal.fMouth); }
+  else if(mo===4){ for(let j=0;j<8;j++){ const t0=j/4-1, t1=(j+1)/4-1; thickLine(c,mx+t0*w,cv(t0),mx+t1*w,cv(t1),r,pal.fMouth); }
+    for(let j=0;j<7;j++){ const t=(j-3)/3.5; thickLine(c,mx+t*w,cv(t)-h/2,mx+t*w,cv(t)+h/2,r*0.8,pal.fMouth); } }
+  else if(mo===5){ const hh=h*(1+0.5*L1.mopen);
+    c.fillStyle=pal.fMouth; c.beginPath(); for(let j=0;j<=16;j++){ const t=j/8-1; c.lineTo(mx+t*w,cv(t)); } for(let j=16;j>=0;j--){ const t=j/8-1; c.lineTo(mx+t*w,cv(t)+hh*(1-t*t)); } c.closePath(); c.fill();
+    for(let j=0;j<p.fTeeth;j++){ const t=(j+0.5)/p.fTeeth*1.5-0.75, tw=w*0.55/p.fTeeth, y=cv(t); tri(c,mx+t*w-tw,y-3,mx+t*w+tw,y-3,mx+t*w,y+hh*0.5,pal.fSkin); } }
+  else if(mo===6) for(let j=0;j<7;j++){ const t=(j-3)/3; circ(c,Math.trunc(mx+t*w),Math.trunc(cv(t)),Math.trunc(r),pal.fMouth); }
+  if(p.snow>0) drawSnow(c,p,pal,1,now);
+}
 function roundTri(c,cx,cy,R,a0,col){ if(R<=1) return; const rc=R*0.32, Ri=R-rc;
   const v=[0,1,2].map(k=>[cx+Math.cos(a0+k*2.0944)*Ri, cy+Math.sin(a0+k*2.0944)*Ri]);
   c.fillStyle=col; c.beginPath(); c.moveTo(Math.trunc(v[0][0]),Math.trunc(v[0][1])); c.lineTo(Math.trunc(v[1][0]),Math.trunc(v[1][1])); c.lineTo(Math.trunc(v[2][0]),Math.trunc(v[2][1])); c.closePath(); c.fill();
@@ -825,7 +1058,7 @@ function drawSymbol(c,p,pal,side,t,sym){
 
 // ---------- Animation ----------
 const ctxL=document.getElementById('cvL').getContext('2d'), ctxR=document.getElementById('cvR').getContext('2d');
-const tgBlink=document.getElementById('tgBlink'), tgLook=document.getElementById('tgLook'), tgBreath=document.getElementById('tgBreath');
+const tgBlink=document.getElementById('tgBlink'), tgLook=document.getElementById('tgLook'), tgBreath=document.getElementById('tgBreath'), tgGhost=document.getElementById('tgGhost');
 const pad=document.getElementById('pad'), knob=document.getElementById('knob');
 const A={gx:0,gy:0,tx:0,ty:0,nextSacc:0,nextBlink:1500,blinking:false,blinkStart:0,last:0,drag:false,
   e:-1,eph:0,et0:0,ehold:0,enext:5000,eseq:-1,rangeF:1,saccF:1,shownE:-2};
@@ -845,6 +1078,7 @@ function emoPick(){ const l=emoList(); if(!l.length) return -1;
   let tot=0; l.forEach(i=>tot+=P['w_'+EMOS[i].k]); let r=Math.random()*tot;
   for(const i of l){ r-=P['w_'+EMOS[i].k]; if(r<0) return i; } return l[l.length-1]; }
 function frame(now){
+  if(editor.hidden){ A.last=0; drawCards(now); requestAnimationFrame(frame); return; }
   const dt=A.last?Math.min(100,now-A.last):16; A.last=now;
   // Emotion
   if(A.eph===0 && +P.emoMode>0 && now>=A.enext){ const i=emoPick(); if(i>=0) emoStart(i,now); else A.enext=now+2000; }
@@ -857,13 +1091,13 @@ function frame(now){
   const sym=E.sym, kk=sym?0:smooth(ek), mixK=(b,v)=>v==null?b:b+(v-b)*kk, mul=v=>1+(v-1)*kk;
   // Blick
   A.rangeF=mul(E.range); A.saccF=mul(E.sacc);
-  if(!A.drag && tgLook.checked && now>=A.nextSacc) pickTarget(now);
+  if(!A.drag && (tgLook.checked || (FACE==='ghostface' && tgGhost.checked)) && now>=A.nextSacc) pickTarget(now);
   const sp=Math.min(0.95,P.speed/100*mul(E.speed)), k=1-Math.pow(1-sp,dt/33); A.gx+=(A.tx-A.gx)*k; A.gy+=(A.ty-A.gy)*k;
   // Blinzeln
   let blink=0;
   if(sym && A.eph){ blink=A.eph===2?1:ek; }
   else {
-    if(!A.blinking && tgBlink.checked && now>=A.nextBlink && !(E.noBlink && kk>0.5)){A.blinking=true;A.blinkStart=now;}
+    if(!A.blinking && tgBlink.checked && (FACE!=='ghostface'||tgGhost.checked) && now>=A.nextBlink && !(E.noBlink && kk>0.5)){A.blinking=true;A.blinkStart=now;}
     if(A.blinking){ const t=now-A.blinkStart;
       if(t>=P.blinkMs){A.blinking=false; A.nextBlink=now+(Math.random()*100<P.double?120:rnd(P.blinkMin,Math.max(P.blinkMin,P.blinkMax))*mul(E.blinkMul));}
       else{const h=P.blinkMs/2; blink=t<h?t/h:(P.blinkMs-t)/h;} } }
@@ -878,7 +1112,11 @@ function frame(now){
     tears:E.tears?kk:0,blush:E.blush?kk:0};
   const look=side=>{ const u=Math.min(0.95,up+(side<0?E.asym*kk:0)), b=(E.wink&&side<0)?Math.max(blink,kk):blink;
     return {...base,upC:u+(1-u)*b,loC:lo+(1-lo)*b,blink:b}; };
-  if(symT>=0){ drawSymbol(ctxL,P,PAL,1,symT,sym); drawSymbol(ctxR,P,PAL,-1,symT,sym); }
+  base.mood=E.mood*kk; base.mopen=E.mopen*kk;
+  const one=+P.disp===1;
+  if(symT>=0){ drawSymbol(ctxL,P,PAL,1,symT,sym); if(!one) drawSymbol(ctxR,P,PAL,-1,symT,sym); }
+  else if(+P.layout===1) drawFace(ctxL,P,PAL,gx,gy,look(1),look(-1),now,FACE);
+  else if(one) drawEye(ctxL,P,PAL,gx,gy,1,look(1),now);
   else { drawEye(ctxL,P,PAL,gx,gy,1,look(1),now); drawEye(ctxR,P,PAL,gx,gy,-1,look(-1),now); }
   if(A.shownE!==A.e){ A.shownE=A.e; emoBtnEls.forEach((b,i)=>b.setAttribute('aria-pressed',i===A.e)); }
   knob.style.transform=`translate(${(A.gx/Math.max(1,P.gazeX||70))*30}px,${(A.gy/Math.max(1,P.gazeY||60))*30}px)`;
@@ -891,7 +1129,7 @@ const emoBtnEls=EMOS.map((e,i)=>{ const b=document.createElement('button'); b.ty
 const insp=document.getElementById('inspector'), inputs={};
 function fmt(it,v){ return it.u==='ms'&&v>=1000?(v/1000).toFixed(1)+' s':v+(it.u?' '+it.u:''); }
 SCHEMA.forEach(sec=>{
-  const d=document.createElement('details'); d.className='block'; d.open=sec.open;
+  const d=document.createElement('details'); d.className='block'; d.open=sec.open; if(sec.only!=null) d.dataset.only=sec.only;
   d.innerHTML=`<summary>${sec.sec}</summary><div class="rows"></div>`;
   const rows=d.querySelector('.rows');
   sec.items.forEach(it=>{
@@ -913,30 +1151,85 @@ function sync(k){ const {el,it,out,rb}=inputs[k]; if(el.value!=P[k]) el.value=P[
   const same=String(P[k]).toLowerCase()===String(BASE[k]).toLowerCase(); rb.classList.toggle('same',same); rb.tabIndex=same?-1:0; }
 function syncAll(){ Object.keys(inputs).forEach(sync); }
 let saveT;
-function persist(){ clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem('augenstudio.current',JSON.stringify({p:P,face:FACE,base:BASE}));}catch(e){}},300); }
+function persist(){ lastEl.hidden=false; clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem('augenstudio.current',JSON.stringify({p:P,face:FACE,base:BASE,name:NAME}));}catch(e){}},300); }
 function changed(){ PAL=palette(P); persist(); if(!drawer.hidden) renderCode(); }
-function applyDesign(obj){ const {face,...vals}=obj; P=Object.assign({},DEF,vals); BASE={...P}; if(face) setFace(face); syncAll(); changed(); }
-document.getElementById('resetAll').onclick=()=>{ P={...BASE}; syncAll(); changed(); };
+const $=id=>document.getElementById(id), gallery=$('gallery'), editor=$('editor'), modal=$('modal'), lastEl=$('openLast');
+let NAME='', MODE=2;
+try{ const l=JSON.parse(localStorage.getItem('augenstudio.current')||'null'); if(l) NAME=l.name||''; else lastEl.hidden=true; }catch(e){ lastEl.hidden=true; }
+function show(ed){ editor.hidden=!ed; gallery.hidden=ed; $('openExport').hidden=!ed; $('edName').textContent=tr(NAME); if(!ed) renderMine(); window.scrollTo(0,0); }
+function updMode(){ const one=+P.disp===1, face=+P.layout===1;
+  $('facebox').classList.toggle('one',one); faceSvg.style.display=one?'none':''; facesEl.hidden=one;
+  $('cap').textContent=one?'':tr('links = CS links · rechts = CS rechts · Vorschau in echter Display-Auflösung');
+  insp.querySelectorAll('[data-only]').forEach(d=>d.hidden=(+d.dataset.only===1)!==face);
+  const gs=document.querySelectorAll('#rotRow .rg'); if(gs[1]){ gs[1].hidden=one; gs[0].querySelector('b').hidden=one; }
+  ['pin_csR','hw_rotR'].forEach(i=>{ const e=$(i); if(e) e.closest('label').hidden=one; }); }
+function applyDesign(obj,name){ const {face,...vals}=obj; P=Object.assign({},DEF,vals); BASE={...P}; if(face) setFace(face);
+  NAME=name||''; $('saveName').value=name||''; A.eph=0; A.e=-1; A.enext=performance.now()+4000; updMode(); syncAll(); changed(); show(true); }
+$('resetAll').onclick=()=>{ P={...BASE}; syncAll(); changed(); };
+$('back').onclick=()=>{ setMode(+P.disp===1?1:2); show(false); };
+lastEl.onclick=()=>show(true);
 
-// ---------- Vorlagen & eigene Designs ----------
-function fillPresets(el,set){ Object.keys(set).forEach(n=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n;
-  b.onclick=()=>applyDesign(set[n]); el.appendChild(b); }); }
-fillPresets(document.getElementById('presetsCute'),PRESETS_CUTE);
-fillPresets(document.getElementById('presetsXmas'),PRESETS_XMAS);
-fillPresets(document.getElementById('presetsSpooky'),PRESETS_SPOOKY);
-const mineEl=document.getElementById('mine'), saveName=document.getElementById('saveName');
-function loadMine(){ try{return JSON.parse(localStorage.getItem('augenstudio.designs')||'[]');}catch(e){return [];} }
-function storeMine(l){ try{localStorage.setItem('augenstudio.designs',JSON.stringify(l));}catch(e){} }
-function renderMine(){ mineEl.innerHTML=''; const l=loadMine();
-  if(!l.length){ mineEl.innerHTML='<span class="hint" style="margin:0">'+tr('Noch keine eigenen Designs.')+'</span>'; return; }
-  l.forEach((d,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip mine';
-    b.innerHTML=`${d.name.replace(/</g,'&lt;')} <span aria-label="Löschen">×</span>`;
-    b.onclick=e=>{ if(e.target.tagName==='SPAN'){const l2=loadMine(); l2.splice(i,1); storeMine(l2); renderMine(); return;}
-      applyDesign({...d.p,face:d.face}); };
-    mineEl.appendChild(b); }); }
-document.getElementById('saveForm').addEventListener('submit',e=>{ e.preventDefault();
-  const n=saveName.value.trim()||('Design '+(loadMine().length+1)); const l=loadMine().filter(d=>d.name!==n);
-  l.push({name:n,p:{...P},face:FACE}); storeMine(l); saveName.value=''; renderMine(); });
+// ---------- Galerie ----------
+const GROUPS=[['Gesichter',PRESETS_FACES,1],['Süß',PRESETS_CUTE,0],['Weihnachten',PRESETS_XMAS,0],['Grusel & Halloween',PRESETS_SPOOKY,0]];
+const CARDS=[], calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seen=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{ e.target._c.vis=e.isIntersecting; }),{rootMargin:'80px'}):null;
+function makeCard(name,d,acts){ const one=+d.disp===1, p=Object.assign({},DEF,d), el=document.createElement('div'); el.className='card';
+  const b=document.createElement('button'); b.type='button'; b.className='open'; const pr=document.createElement('span'); pr.className='pair'+(one?' one':''); const cx=[];
+  for(let i=0;i<(one?1:2);i++){ const cv=document.createElement('canvas'); cv.width=cv.height=240; const c=cv.getContext('2d'); cx.push(c); pr.appendChild(cv); }
+  const n=document.createElement('span'); n.className='nm'; n.textContent=name; b.append(pr,n); b.onclick=()=>applyDesign(d,name); el.appendChild(b); if(acts) el.appendChild(acts);
+  const k={el,p,cx,pal:null,face:d.face||'',vis:!seen,done:false,off:Math.random()*5000}; el._c=k; CARDS.push(k); if(seen) seen.observe(el); return el; }
+function drawCard(k,now){ const p=k.p, t=calm?0:now+k.off; k.pal=k.pal||palette(p);
+  const ph=t%4600, bl=calm||ph>260?0:1-Math.abs(ph-130)/130, u=p.upper/100, l=p.lower/100, seg=Math.floor(t/2300)%4;
+  const gx=calm?0:[0,.6,0,-.6][seg]*p.gazeX, gy=calm?0:[0,-.3,.3,0][seg]*p.gazeY; k.gx=(k.gx||0)+(gx-(k.gx||0))*.35; k.gy=(k.gy||0)+(gy-(k.gy||0))*.35;
+  const L={tilt:p.tilt,arch:p.arch,lowArch:p.lowArch,pupil:1+p.breath/100*Math.sin(t*6.2832/p.breathMs),iris:1,tears:0,blush:0,mood:0,mopen:0,blink:bl,upC:u+(1-u)*bl,loC:l+(1-l)*bl};
+  if(+p.layout===1) drawFace(k.cx[0],p,k.pal,k.gx,k.gy,L,L,t,k.face); else k.cx.forEach((c,i)=>drawEye(c,p,k.pal,k.gx,k.gy,i?-1:1,L,t)); }
+let cardT=0;
+function drawCards(now){ if(now-cardT<80) return; cardT=now; for(const k of CARDS) if(k.vis&&k.el.offsetParent&&!(calm&&k.done)){ drawCard(k,now); k.done=true; } }
+function buildGallery(){ const box=$('gsecs'), jump=$('jump');
+  const sec=(title,modes,id)=>{ const s=document.createElement('section'); s.className='gsec'; s.dataset.modes=modes; const h=document.createElement('h2'); h.textContent=title; const g=document.createElement('div'); g.className='cards'; if(id) g.id=id; s.append(h,g); box.appendChild(s);
+    const j=document.createElement('button'); j.type='button'; j.className='chip'; j.textContent=title; j.dataset.modes=modes; j.onclick=()=>h.scrollIntoView({behavior:calm?'auto':'smooth'}); jump.appendChild(j); return g; };
+  for(const [t,set,face] of GROUPS){
+    if(face){ const g=sec(t,'1'); Object.keys(set).forEach(n=>g.appendChild(makeCard(n,set[n]))); }
+    else for(const m of ['2','1']){ const g=sec(t,m); Object.keys(set).forEach(n=>g.appendChild(makeCard(n,m==='1'?{...set[n],disp:1}:set[n]))); } }
+  sec('Meine Designs','12','mine'); }
+function setMode(m){ MODE=m; $('modeSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===m)); document.querySelectorAll('[data-modes]').forEach(e=>e.hidden=!e.dataset.modes.includes(m)); }
+$('modeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
+
+// ---------- Eigene Designs & Design-Code ----------
+function loadMine(){ try{ const l=JSON.parse(localStorage.getItem('augenstudio.designs')||'[]'); return Array.isArray(l)?l:[]; }catch(e){return [];} }
+function storeMine(l){ try{localStorage.setItem('augenstudio.designs',JSON.stringify(l)); return true;}catch(e){ return false; } }
+function renderMine(){ const el=$('mine'); if(!el) return; for(let i=CARDS.length-1;i>=0;i--) if(el.contains(CARDS[i].el)){ if(seen) seen.unobserve(CARDS[i].el); CARDS.splice(i,1); }
+  el.innerHTML=''; const l=loadMine();
+  if(!l.length){ const h=document.createElement('span'); h.className='hint'; h.textContent=tr('Noch keine eigenen Designs.'); el.appendChild(h); return; }
+  l.forEach(d=>{ const a=document.createElement('div'); a.className='acts2';
+    const c=document.createElement('button'); c.type='button'; c.textContent=tr('Code'); c.onclick=()=>showCode(encodeDesign(d.name,{...DEF,...d.p},d.face));
+    const x=document.createElement('button'); x.type='button'; x.textContent=tr('Löschen'); let sure=false;
+    x.onclick=()=>{ if(!sure){ sure=true; x.textContent=tr('Wirklich?'); setTimeout(()=>{sure=false;x.textContent=tr('Löschen');},2500); return; } storeMine(loadMine().filter(o=>o.name!==d.name)); renderMine(); };
+    a.append(c,x); el.appendChild(makeCard(d.name,{...d.p,face:d.face},a)); }); }
+$('saveForm').addEventListener('submit',e=>{ e.preventDefault();
+  const nm=$('saveName').value.trim()||('Design '+(loadMine().length+1)), l=loadMine().filter(d=>d.name!==nm);
+  l.push({name:nm,p:{...P},face:FACE}); if(storeMine(l)){ NAME=nm; $('saveName').value=nm; $('edName').textContent=nm; $('saveMsg').textContent=tr('Gespeichert.'); persist(); } });
+const CODE_TAG='AUGEN1:', ITEMS={}; SCHEMA.forEach(s=>s.items.forEach(i=>{ if(i.k) ITEMS[i.k]=i; }));
+function encodeDesign(name,p,face){ const d={}; Object.keys(DEF).forEach(k=>{ if(String(p[k])!==String(DEF[k])) d[k]=p[k]; });
+  const u=new TextEncoder().encode(JSON.stringify({n:name||'Design',f:face,d})); let b=''; u.forEach(x=>b+=String.fromCharCode(x)); return CODE_TAG+btoa(b); }
+function decodeDesign(txt){ const m=String(txt).replace(/\s+/g,'').match(/AUGEN1:([A-Za-z0-9+/=]+)/); if(!m) return null;
+  try{ const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0)))), out={}; if(!o||typeof o.d!=='object'||!o.d) return null;
+    for(const k in o.d){ const it=ITEMS[k], v=o.d[k];
+      if(k==='disp') out.disp=+v===1?1:2; else if(k==='layout') out.layout=+v===1?1:0; else if(!it) continue;
+      else if(it.t==='color'){ if(/^#[0-9a-f]{6}$/i.test(v)) out[k]=v; }
+      else if(Number.isFinite(+v)) out[k]=it.t==='select'?Math.max(0,Math.min(it.opts.length-1,Math.round(+v))):Math.max(it.min,Math.min(it.max,+v)); }
+    if(out.layout===1) out.disp=1;
+    out.face=Object.prototype.hasOwnProperty.call(FACES,o.f)?o.f:'keins'; return {name:String(o.n||'Design').slice(0,30),d:out}; }catch(e){ return null; } }
+let mMode='';
+function showCode(code){ mMode='copy'; $('mTitle').textContent=tr('Design-Code'); $('mHint').textContent=tr('Diesen Text weitergeben. Über „Design-Code einfügen“ lässt er sich wieder laden.'); $('mText').value=code; $('mText').readOnly=true; $('mOk').textContent=tr('Kopieren'); $('mErr').textContent=''; modal.hidden=false; $('mText').select(); }
+$('copyDesign').onclick=()=>showCode(encodeDesign($('saveName').value.trim()||NAME,P,FACE));
+$('openImport').onclick=()=>{ mMode='load'; $('mTitle').textContent=tr('Design-Code einfügen'); $('mHint').textContent=tr('Kopierten Code hier einfügen. Das Design öffnet sich dann zum Anpassen.'); $('mText').value=''; $('mText').readOnly=false; $('mOk').textContent=tr('Laden'); $('mErr').textContent=''; modal.hidden=false; $('mText').focus(); };
+$('mClose').onclick=()=>modal.hidden=true;
+modal.addEventListener('click',e=>{ if(e.target===modal) modal.hidden=true; });
+$('mOk').onclick=()=>{ const T=$('mText');
+  if(mMode==='load'){ const r=decodeDesign(T.value); if(!r){ $('mErr').textContent=tr('Das ist kein gültiger Design-Code.'); return; } modal.hidden=true; applyDesign(r.d,r.name); return; }
+  const ok=()=>$('mErr').textContent=tr('Kopiert.'), fb=()=>{ T.focus(); T.select(); $('mErr').textContent=tr('Code markiert. Mit Strg+C kopieren.'); };
+  try{ navigator.clipboard.writeText(T.value).then(ok,fb); }catch(e){ fb(); } };
 
 // ---------- Bedienfeld ----------
 function padMove(e){ const r=pad.getBoundingClientRect(); let x=(e.clientX-r.left)/r.width*2-1, y=(e.clientY-r.top)/r.height*2-1;
@@ -1027,8 +1320,9 @@ function loadBoard(){ const b=BOARDS[HW.board]; boardSel.value=HW.board; PN=HW.p
 boardSel.addEventListener('change',()=>{ HW.board=boardSel.value; saveHW(); loadBoard(); renderCode(); });
 document.getElementById('pinDefaults').onclick=()=>{ HW.pins[HW.board]={...BOARDS[HW.board].pins}; saveHW(); loadBoard(); renderCode(); };
 let PIN_ISSUES=[];
+function usedPins(){ return PINS.filter(([k])=>!(k==='csR'&&+P.disp===1)); }
 function checkPins(){ const b=BOARDS[HW.board], out=[], used={};
-  PINS.forEach(([k,l0])=>{ const l=tr(l0), g=PN[k], inp=document.getElementById('pin_'+k); let lvl='';
+  usedPins().forEach(([k,l0])=>{ const l=tr(l0), g=PN[k], inp=document.getElementById('pin_'+k); let lvl='';
     if(g===''||isNaN(g)){ out.push(['err',`${l}: ${tr('keine Pin-Nummer eingetragen.')}`]); lvl='err'; }
     else if(g<0||g>b.max){ out.push(['err',`${l}: GPIO${g} ${tr('gibt es auf diesem Board nicht.')}`]); lvl='err'; }
     else if(b.bad[g]){ out.push(['err',`${l}: GPIO${g} ${tr(b.bad[g])}`]); lvl='err'; }
@@ -1050,24 +1344,24 @@ function sysTbl(){ const s=(typeof SYS_B64==='string')?atob(SYS_B64):'', rows=[]
   for(let i=0;i<s.length;i+=20) rows.push('  '+Array.from(s.slice(i,i+20),c=>'0x'+c.charCodeAt(0).toString(16).padStart(2,'0')).join(','));
   return `const size_t SYS_LEN = ${s.length};\nstatic const uint8_t SYS_TBL[] = {\n${rows.length?rows.join(',\n'):'  0'}\n};`; }
 function emoTable(p){
-  const EF=['up','lo','tilt','arch','lowArch','pupil','iris','gx','gy','speed','sacc','range','jitter','droop','asym'], EB=['scan','tears','blush','wink','noBlink'];
+  const EF=['up','lo','tilt','arch','lowArch','pupil','iris','gx','gy','speed','sacc','range','jitter','droop','asym','mood','mopen'], EB=['scan','tears','blush','wink','noBlink'];
   const rows=EMOS.filter(e=>p['w_'+e.k]>0).map(e=>`  {${e.sym}, ${EF.map(f=>e[f]==null?'KEEP':n(e[f])).join(', ')}, ${EB.map(f=>+e[f]).join(', ')}, ${n(e.blinkMul)}, ${p['w_'+e.k]}},   // ${e.n}`);
   return `const int EMO_N = ${rows.length};
 const Emo EMOS[] = {
-${rows.length?rows.join('\n'):'  {0, KEEP, KEEP, KEEP, KEEP, KEEP, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 1.0f, 0}   // Platzhalter'}
+${rows.length?rows.join('\n'):'  {0, KEEP, KEEP, KEEP, KEEP, KEEP, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 1.0f, 0}   // Platzhalter'}
 };`;
 }
 function makeSketch(){
-  const p=P, pal=palette(p), raw=pal.raw, freq=document.getElementById('pin_freq').value, B=BOARDS[HW.board];
+  const p=P, one=+p.disp===1, pal=palette(p), raw=pal.raw, freq=document.getElementById('pin_freq').value, B=BOARDS[HW.board];
   const arr=a=>a.map(hex565).join(', ');
   const issues=PIN_ISSUES.filter(i=>i[0]==='err').map(i=>'// ACHTUNG: '+i[1]).join('\n');
   return `${issues?issues+'\n\n':''}// Augen – erzeugt mit dem Augen-Studio v${STUDIO_VER}
-// 2x GC9A01 (240x240) an ${B.name}
+// ${one?'1x':'2x'} GC9A01 (240x240) an ${B.name}
 // Bibliothek: LovyanGFX | Arduino-Board: "${B.arduino}"
 //
-// Verdrahtung (beide Displays parallel, nur CS getrennt):
+// Verdrahtung${one?' (nur ein Display)':' (beide Displays parallel, nur CS getrennt)'}:
 //   VCC -> 5V (Display-Module mit Spannungsregler U3) | GND -> GND | SCL -> GPIO${PN.sck} | SDA -> GPIO${PN.mosi}
-//   DC  -> GPIO${PN.dc} | RST -> GPIO${PN.rst} | CS links -> GPIO${PN.csL} | CS rechts -> GPIO${PN.csR}
+//   DC  -> GPIO${PN.dc} | RST -> GPIO${PN.rst} | ${one?`CS -> GPIO${PN.csL}`:`CS links -> GPIO${PN.csL} | CS rechts -> GPIO${PN.csR}`}
 
 #define LGFX_USE_V1
 #include <LovyanGFX.hpp>
@@ -1077,7 +1371,8 @@ function makeSketch(){
 #define PIN_DC    ${PN.dc}
 #define PIN_RST   ${PN.rst}
 #define PIN_CS_L  ${PN.csL}
-#define PIN_CS_R  ${PN.csR}
+#define PIN_CS_R  ${one?-1:PN.csR}
+#define DISPLAYS  ${one?1:2}   // Anzahl der Displays
 
 // Einbau-Drehung je Display (im Uhrzeigersinn): 0 = 0°, 1 = 90°, 2 = 180°, 3 = 270°, 4–7 = dasselbe gespiegelt
 #define ROT_L     ${HW.rotL||0}
@@ -1215,13 +1510,28 @@ const long  BLINK_MS   = ${p.blinkMs};
 const long  BLINK_MIN  = ${p.blinkMin}, BLINK_MAX = ${Math.max(p.blinkMin,p.blinkMax)};
 const long  DOUBLE_PCT = ${p.double};
 
+// Ganzes Gesicht auf einem Display (nur wenn FACE_ON = 1)
+const int      FACE_ON   = ${+p.layout};
+const int      FACE_GHOST = ${FACE==='ghostface'?1:0};
+const int      GHOST_ANIM = ${FACE==='ghostface'&&document.getElementById('tgGhost').checked?1:0};
+const uint16_t F_SKIN = ${hex565(raw.fSkin)}, F_EYE = ${hex565(raw.fEye)}, F_PUP = ${hex565(raw.fPup)}, F_SHINE = ${hex565(raw.fShine)}, F_BROW = ${hex565(raw.fBrow)};
+const uint16_t F_NOSE = ${hex565(raw.fNose)}, F_MOUTH = ${hex565(raw.fMouth)}, F_CHEEK = ${hex565(raw.fCheek)}, F_MARK = ${hex565(raw.fMark)};
+const uint16_t F_EDGE_RING[SCLERA_N + 1] = { ${arr(raw.fEdge)} };
+const uint16_t F_GLOW_RING[GLOW_N] = { ${arr(raw.fGlow)} };
+const float    F_EDGE_W = ${n(p.fEdge,1)}, F_CHEEK_R = ${n(p.fCheek,1)};
+const int      F_MARK_T = ${+p.fMark}, F_EYE_SHAPE = ${+p.fEyeShape}, F_NOSE_T = ${+p.fNose}, F_MOUTH_T = ${+p.fMouth}, F_TEETH = ${p.fTeeth};
+const float    F_EYE_W = ${n(p.fEyeW,1)}, F_EYE_H = ${n(p.fEyeH,1)}, F_EYE_X = ${n(p.fEyeX,1)}, F_EYE_Y = ${n(p.fEyeY,1)}, F_EYE_TILT = ${n(p.fEyeTilt,1)}, F_GLOW_W = ${n(p.fGlow,1)};
+const float    F_PUP_R = ${n(p.fPup,1)}, F_SHINE_R = ${n(p.fShine,1)}, F_BROW_W = ${n(p.fBrow,1)}, F_BROW_Y = ${n(p.fBrowY,1)}, F_BROW_TILT = ${n(p.fBrowTilt,1)};
+const float    F_NOSE_S = ${n(p.fNoseS,1)}, F_NOSE_Y = ${n(p.fNoseY,1)};
+const float    F_MOUTH_W = ${n(p.fMouthW,1)}, F_MOUTH_H = ${n(p.fMouthH,1)}, F_MOUTH_Y = ${n(p.fMouthY,1)}, F_MOUTH_CURVE = ${n(p.fMouthCurve,1)}, F_MOUTH_R = ${n(p.fMouthT/2,2)};
+
 // Emotionen
 #define KEEP -999.0f   // Wert aus dem Design übernehmen
 // Zustand eines Auges pro Bild (muss vor allen Funktionen stehen, sonst meldet Arduino "'Look' does not name a type")
-struct Look { float upC, loC, tilt, arch, lowArch, pupil, iris, blink, tears, blush; };
+struct Look { float upC, loC, tilt, arch, lowArch, pupil, iris, blink, tears, blush, mood, mopen; };
 struct Emo {
   int8_t sym;          // 0 Ausdruck, 1 > <, 2 Herz, 3 Stern, 4 X, 5 Spirale
-  float up, lo, tilt, arch, lowArch, pupil, iris, gx, gy, speed, sacc, range, jitter, droop, asym;
+  float up, lo, tilt, arch, lowArch, pupil, iris, gx, gy, speed, sacc, range, jitter, droop, asym, mood, mopen;
   uint8_t scan, tears, blush, wink, noBlink;
   float blinkMul;
   uint8_t weight;
@@ -1231,17 +1541,18 @@ const long EMO_PAUSE_MIN = ${Math.round(p.emoPauseMin*1000)}, EMO_PAUSE_MAX = ${
 const long EMO_DUR_MIN = ${Math.round(p.emoDurMin*1000)}, EMO_DUR_MAX = ${Math.round(Math.max(p.emoDurMin,p.emoDurMax)*1000)};
 const float EMO_TRANS = ${n(p.emoTrans,1)};
 ${emoTable(p)}
-const Emo EMO_NONE = {0, KEEP, KEEP, KEEP, KEEP, KEEP, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 1.0f, 0};
+const Emo EMO_NONE = {0, KEEP, KEEP, KEEP, KEEP, KEEP, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 1.0f, 0};
 // ==========================================
 
+void csRight(uint8_t v) { if (DISPLAYS > 1) digitalWrite(PIN_CS_R, v); }
 void selectEye(int eye) {
   digitalWrite(PIN_CS_L, eye == 0 ? LOW : HIGH);
-  digitalWrite(PIN_CS_R, eye == 1 ? LOW : HIGH);
+  csRight( eye == 1 ? LOW : HIGH);
 }
 void deselect() {
   lcd.waitDMA();
   digitalWrite(PIN_CS_L, HIGH);
-  digitalWrite(PIN_CS_R, HIGH);
+  csRight( HIGH);
 }
 
 // MADCTL-Werte des GC9A01 für Drehung 0–7 (inkl. BGR-Bit)
@@ -1434,7 +1745,8 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
   }
 
   // Iris
-  int bx = 120 + (int)(side * IRIS_OFF_X), by = 120 + (int)IRIS_OFF_Y;   // Grundposition der Iris
+  int os = DISPLAYS > 1 ? side : 0;
+  int bx = 120 + (int)(os * IRIS_OFF_X), by = 120 + (int)IRIS_OFF_Y;   // Grundposition der Iris
   int ix = bx + (int)gx, iy = by + (int)gy;
   int qx = IRIS_FIX ? bx : ix, qy = IRIS_FIX ? by : iy;      // Iris fest oder mitbewegt
   float irR = IRIS_R * (IRIS_FIX ? 1.0f : L.iris), rin = irR - LIMBUS_W;
@@ -1466,7 +1778,7 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
 
   float pr = PUPIL_R * L.pupil;
   for (int k = 0; k < STRANDS; k++) {
-    float a  = k * 6.2832f / (float)STRANDS + 0.13f * (k % 3);
+    float a  = k * 6.2832f / (float)max(1, STRANDS) + 0.13f * (k % 3);
     float r0 = pr * 1.05f, r1 = r0 + (rin - r0) * STRAND_LEN;
     spr.drawLine(ix + (int)(cosf(a) * r0), iy + (int)(sinf(a) * r0),
                  ix + (int)(cosf(a) * r1), iy + (int)(sinf(a) * r1), COL_STRAND);
@@ -1478,7 +1790,7 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
       spr.fillCircle(ix, iy, (int)(pr + GLOW_W * (1.0f - (float)i / GLOW_N)), GLOW_RING[i]);
 
   // Pupille
-  int px = ix + (int)(side * PUPIL_OFF_X), py = iy + (int)PUPIL_OFF_Y;
+  int px = ix + (int)(os * PUPIL_OFF_X), py = iy + (int)PUPIL_OFF_Y;
   switch (PUPIL_SHAPE) {
     case 0: spr.fillCircle(px, py, (int)pr, COL_PUPIL); break;
     case 1: fillTiltEllipse(px, py, max(1.0f, pr * PUPIL_RATIO), max(1.0f, pr), side * PUPIL_TILT * 0.0174533f, COL_PUPIL); break;
@@ -1507,7 +1819,7 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
   float lb   = bot0 + (MEET - bot0) * L.loC + gy * LID_FOLLOW * 0.5f;
   for (int x = 0; x < 240; x++) {
     float dx = (x - 120) / 120.0f;
-    int ue = (int)(ub + L.arch * dx * dx + tilt * dx);
+    int ue = (int)(ub + L.arch * dx * dx + (DISPLAYS > 1 ? tilt * dx : tilt * (0.6f - fabsf(dx))));
     if (ue > 0) spr.fillRect(x, 0, 1, ue, COL_FUR);
     if (LASH_W > 0 && ue + LASH_W > 0) spr.fillRect(x, ue, 1, (int)LASH_W, COL_LASH);
     int le = (int)(lb - L.lowArch * dx * dx);
@@ -1525,6 +1837,192 @@ void drawEye(float gx, float gy, int side, const Look& L, uint32_t now) {
       tearDrop(tx, (int)(y0 + ph * (250 - y0)));
     }
   }
+}
+
+// ---------- Ganzes Gesicht (ein Display) ----------
+void eyeFill(int cx, int cy, int sh, float rx, float ry, float a, uint16_t c) {
+  float ca = cosf(a), sa = sinf(a);
+  int xp = 0, yp = 0;
+  for (int k = 0; k <= 24; k++) {
+    float t = k * 0.261799f, x = cosf(t), y = sinf(t);
+    if (sh == 1) { if (y < 0) x *= 1 + 0.6f * y; }
+    else if (sh == 2) { float r = 0.5f / cosf(fmodf(t + 1.5708f, 2.0944f) - 1.0472f); x *= r; y *= r; }
+    else if (sh == 3) { float m = max(fabsf(x), fabsf(y)); x /= m; y /= m; }
+    else if (sh == 4) { y = max(y, -0.2f); }
+    x *= rx; y *= ry;
+    int xi = cx + (int)(x * ca - y * sa), yi = cy + (int)(x * sa + y * ca);
+    if (k > 0) spr.fillTriangle(cx, cy, xp, yp, xi, yi, c);
+    xp = xi; yp = yi;
+  }
+}
+void triF(float a, float b, float d, float e, float f, float g, uint16_t c) {
+  spr.fillTriangle((int)a, (int)b, (int)d, (int)e, (int)f, (int)g, c);
+}
+void ellF(float x, float y, float rx, float ry, uint16_t c) {
+  spr.fillEllipse((int)x, (int)y, max(1, (int)rx), max(1, (int)ry), c);
+}
+float clampV(float v, float m) { return v < -m ? -m : (v > m ? m : v); }
+
+void polyF(const int* xy, int n, uint16_t col) {
+  int ymin=240, ymax=0;
+  for (int i=0;i<n;i++) { ymin=min(ymin,xy[i*2+1]); ymax=max(ymax,xy[i*2+1]); }
+  for (int y=max(0,ymin); y<=min(239,ymax); y++) {
+    int xs[32], count=0;
+    for (int i=0,j=n-1;i<n;j=i++) {
+      int x1=xy[j*2], y1=xy[j*2+1], x2=xy[i*2], y2=xy[i*2+1];
+      if ((y1<=y && y2>y)||(y2<=y && y1>y)) xs[count++]=x1+(y-y1)*(x2-x1)/(y2-y1);
+    }
+    for (int i=0;i<count-1;i++) for (int j=i+1;j<count;j++) if(xs[j]<xs[i]) { int t=xs[i];xs[i]=xs[j];xs[j]=t; }
+    for (int i=0;i+1<count;i+=2) spr.drawLine(xs[i],y,xs[i+1],y,col);
+  }
+}
+
+void drawFace(float gx, float gy, const Look& L1, const Look& L2, uint32_t now) {
+  if (FACE_GHOST) {
+    spr.fillScreen(COL_FUR);
+    int ox=GHOST_ANIM?(int)(gx*0.62f):0, oy=GHOST_ANIM&&gy<0?(int)(gy*0.30f):0;
+    const int base[86]={120,28,137,29,150,35,160,44,166,55,169,68,175,81,182,94,186,106,184,116,178,123,170,126,159,126,155,132,154,145,152,159,147,173,141,189,137,205,132,220,126,229,120,232,114,229,108,220,103,205,99,189,93,173,88,159,86,145,85,132,81,126,70,126,62,123,56,116,54,106,58,94,65,81,71,68,74,55,80,44,90,35,103,29};
+    int mask[86]; for(int i=0;i<43;i++){mask[i*2]=base[i*2]+ox;mask[i*2+1]=base[i*2+1]+oy;} polyF(mask,43,F_SKIN);
+    const int eyeBase[30]={105,68,96,69,90,75,85,83,80,90,75,96,75,103,79,108,86,109,94,106,100,101,105,94,109,85,111,76,109,71};
+    const Look* ls[2]={&L1,&L2};
+    for(int i=0;i<2;i++) { int side=i?1:-1; float k=max(0.12f,1.0f-ls[i]->blink); int pts[30];
+      for(int j=0;j<15;j++){int x=eyeBase[j*2], y=eyeBase[j*2+1]; if(side>0)x=240-x; pts[j*2]=x+ox;pts[j*2+1]=91+(int)((y-91)*k)+oy;} polyF(pts,15,F_EYE);
+    }
+    triF(111+ox,111+oy,129+ox,111+oy,120+ox,124+oy,F_NOSE);
+    const int mouth[30]={111,128,129,128,135,137,136,150,134,165,130,181,126,196,123,205,120,209,117,205,114,196,110,181,106,165,104,150,105,137};
+    float pulse=GHOST_ANIM?0.5f-0.5f*cosf(6.2832f*(now%4000)/4000.0f):0.0f;
+    float sx=1.0f+pulse*0.08f, sy=1.0f+pulse*0.22f;
+    int mPts[30]; for(int j=0;j<15;j++){mPts[j*2]=120+(int)((mouth[j*2]-120)*sx)+ox;mPts[j*2+1]=128+(int)((mouth[j*2+1]-128)*sy)+oy;} polyF(mPts,15,F_MOUTH);
+    return;
+  }
+  spr.fillScreen(COL_FUR);
+  for (int i = 0; i <= SCLERA_N; i++) spr.fillCircle(120, 120, 119 - (int)(F_EDGE_W * i / SCLERA_N), F_EDGE_RING[i]);
+  int ox = (int)(gx * 0.25f), oy = (int)(gy * 0.25f), mx = 120 + ox;
+  float eyY = 120 + F_EYE_Y + oy;
+
+  // Markierung
+  if (F_MARK_T == 1) {
+    for (int s = -1; s <= 1; s += 2)
+      for (int j = -1; j <= 1; j++)
+        thickLine(mx + s * 48, 120 + F_NOSE_Y + 8 + oy + j * 7, mx + s * 92, 120 + F_NOSE_Y + 8 + oy + j * 17, 1.5f, F_MARK);
+  } else if (F_MARK_T == 2) {
+    thickLine(mx + 18, 38 + oy, mx + 74, 58 + oy, 2, F_MARK);
+    for (int j = 0; j < 4; j++) {
+      float x = mx + 25 + j * 14, y = 40.5f + j * 5 + oy;
+      thickLine(x + 3, y - 8, x - 3, y + 8, 2, F_MARK);
+    }
+  } else if (F_MARK_T == 3) {
+    thickLine(mx - 14, 8 + oy, mx - 4, 26 + oy, 1.5f, F_MARK);
+    thickLine(mx - 4, 26 + oy, mx - 15, 40 + oy, 1.5f, F_MARK);
+    thickLine(mx - 15, 40 + oy, mx - 8, 54 + oy, 1.5f, F_MARK);
+    thickLine(mx - 4, 26 + oy, mx + 10, 34 + oy, 1.5f, F_MARK);
+  }
+
+  // Wangen
+  float ck = L1.blush > 0.3f ? max(16.0f, F_CHEEK_R) : F_CHEEK_R;
+  if (ck > 0)
+    for (int s = -1; s <= 1; s += 2) ellF(mx + s * (F_EYE_X + 20), eyY + F_EYE_H + 12, ck, ck * 0.6f, F_CHEEK);
+
+  // Augen
+  for (int i = 0; i < 2; i++) {
+    const Look& L = i ? L2 : L1;
+    int side = i ? -1 : 1;
+    float clo = max(L.blink, 0.4f * (L.upC + L.loC)), k = max(0.07f, 1 - clo);
+    int cx = mx - side * (int)F_EYE_X, cy = (int)eyY;
+    float rx = F_EYE_W * L.iris, ry = max(2.0f, F_EYE_H * L.iris * k), a = side * F_EYE_TILT * 0.0174533f;
+    if (F_GLOW_W > 0)
+      for (int j = 0; j < GLOW_N; j++) {
+        float g = F_GLOW_W * L.pupil * (1.0f - (float)j / GLOW_N);
+        eyeFill(cx, cy, F_EYE_SHAPE, rx + g, ry + g * k, a, F_GLOW_RING[j]);
+      }
+    eyeFill(cx, cy, F_EYE_SHAPE, rx, ry, a, F_EYE);
+    if (k > 0.3f) {
+      int px = cx, py = cy;
+      float qx = rx, qy = ry;
+      if (F_PUP_R > 0) {
+        float pr = min(F_PUP_R * L.pupil, ry * 0.9f);
+        px = cx + (int)clampV(gx * 0.4f, max(0.0f, rx - pr - 1));
+        py = cy + (int)clampV(gy * 0.4f, max(0.0f, ry - pr - 1));
+        spr.fillCircle(px, py, (int)pr, F_PUP);
+        qx = qy = pr;
+      }
+      if (F_SHINE_R > 0) {
+        spr.fillCircle(px - (int)(qx * 0.35f), py - (int)(qy * 0.4f), (int)(F_SHINE_R * k), F_SHINE);
+        spr.fillCircle(px + (int)(qx * 0.35f), py + (int)(qy * 0.4f), (int)(F_SHINE_R * 0.45f * k), F_SHINE);
+      }
+    }
+    // Schräge Lider (böse/traurig)
+    float d = fabsf(L.tilt) / 60.0f * F_EYE_H * 1.2f * (1 - L.blink);
+    if (d > 1) {
+      float e = F_GLOW_W + 3;
+      int s = L.tilt > 0 ? side : -side;
+      float xi = cx + s * (rx + e), xo = cx - s * (rx + e), yt = cy - ry - e;
+      triF(xo, yt, xi, yt, xi, yt + d + e * 2, F_SKIN);
+      triF(xo, yt, xi, yt + d + e * 2, xo, yt + e, F_SKIN);
+    }
+    if (F_BROW_W > 0) {
+      float by = eyY - F_EYE_H - F_BROW_Y, bt = F_BROW_TILT + L.tilt * 0.25f;
+      thickLine(cx - side * rx * 0.9f, by - bt / 2, cx + side * rx * 0.9f, by + bt / 2, F_BROW_W / 2, F_BROW);
+    }
+    if (L.tears > 0.5f)
+      for (int j = 0; j < 2; j++) {
+        float ph = (float)((now + j * 550) % 1100) / 1100.0f;
+        tearDrop((int)(cx - side * rx * 0.4f), (int)(cy + ry + 14 + ph * (240 - cy - ry)));
+      }
+  }
+
+  // Nase
+  float ns = F_NOSE_S, ny = 120 + F_NOSE_Y + oy;
+  if (F_NOSE_T == 1) triF(mx - ns, ny - ns * 0.6f, mx + ns, ny - ns * 0.6f, mx, ny + ns * 0.8f, F_NOSE);
+  else if (F_NOSE_T == 2) triF(mx - ns, ny + ns * 0.7f, mx + ns, ny + ns * 0.7f, mx, ny - ns, F_NOSE);
+  else if (F_NOSE_T == 3) {
+    spr.fillCircle(mx, (int)ny, (int)(ns * 0.7f), F_NOSE);
+    triF(mx, ny - ns * 0.7f, mx, ny + ns * 0.7f, mx + ns * 3.4f, ny + ns * 0.6f, F_NOSE);
+  } else if (F_NOSE_T == 4) ellF(mx, ny, ns, ns * 0.7f, F_NOSE);
+
+  // Mund
+  float my = 120 + F_MOUTH_Y + oy, w = F_MOUTH_W, h = F_MOUTH_H, cu = F_MOUTH_CURVE + L1.mood * 16, r = F_MOUTH_R;
+  #define CV(t) (my + cu * (0.5f - (t) * (t)))
+  if (F_MOUTH_T == 1 && L1.mopen > 0.3f) ellF(mx, my, w * 0.45f, 18 * L1.mopen, F_MOUTH);
+  else if (F_MOUTH_T == 1 || F_MOUTH_T == 4) {
+    for (int j = 0; j < 8; j++) {
+      float t0 = j / 4.0f - 1, t1 = (j + 1) / 4.0f - 1;
+      thickLine(mx + t0 * w, CV(t0), mx + t1 * w, CV(t1), r, F_MOUTH);
+    }
+    if (F_MOUTH_T == 4)
+      for (int j = 0; j < 7; j++) {
+        float t = (j - 3) / 3.5f;
+        thickLine(mx + t * w, CV(t) - h / 2, mx + t * w, CV(t) + h / 2, r * 0.8f, F_MOUTH);
+      }
+  } else if (F_MOUTH_T == 2) ellF(mx, my, w, h * (1 + 0.5f * L1.mopen), F_MOUTH);
+  else if (F_MOUTH_T == 3) {
+    float z = h / 2 * (1 + L1.mopen);
+    for (int j = 0; j < 8; j++) {
+      float t0 = j / 4.0f - 1, t1 = (j + 1) / 4.0f - 1, q = (j % 2) ? z : -z;
+      thickLine(mx + t0 * w, CV(t0) + q, mx + t1 * w, CV(t1) - q, r, F_MOUTH);
+    }
+  } else if (F_MOUTH_T == 5) {
+    float hh = h * (1 + 0.5f * L1.mopen);
+    for (int j = 0; j < 16; j++) {
+      float t0 = j / 8.0f - 1, t1 = (j + 1) / 8.0f - 1, a0 = CV(t0), a1 = CV(t1);
+      float b0 = a0 + hh * (1 - t0 * t0), b1 = a1 + hh * (1 - t1 * t1), x0 = mx + t0 * w, x1 = mx + t1 * w;
+      triF(x0, a0, x1, a1, x1, b1, F_MOUTH);
+      triF(x0, a0, x1, b1, x0, b0, F_MOUTH);
+      thickLine(x0, a0, x1, a1, 1.5f, F_MOUTH);
+      thickLine(x0, b0, x1, b1, 1.5f, F_MOUTH);
+    }
+    for (int j = 0; j < F_TEETH; j++) {
+      float t = (j + 0.5f) / max(1, F_TEETH) * 1.5f - 0.75f, tw = w * 0.55f / max(1, F_TEETH), y = CV(t);
+      triF(mx + t * w - tw, y - 3, mx + t * w + tw, y - 3, mx + t * w, y + hh * 0.5f, F_SKIN);
+    }
+  } else if (F_MOUTH_T == 6) {
+    for (int j = 0; j < 7; j++) {
+      float t = (j - 3) / 3.0f;
+      spr.fillCircle((int)(mx + t * w), (int)CV(t), (int)r, F_MOUTH);
+    }
+  }
+  #undef CV
+  if (SNOW_N > 0) drawSnow(1, now);
 }
 
 float mixK(float b, float v, float k) { return v <= -998.0f ? b : b + (v - b) * k; }
@@ -1591,7 +2089,7 @@ void sysInfo() {
   int k = 1;
   for (size_t i = 0; i < n && k < 4; i++) if (t[i] == '\\n') { t[i] = 0; ln[k++] = t + i + 1; }
   digitalWrite(PIN_CS_L, LOW);
-  digitalWrite(PIN_CS_R, LOW);
+  csRight( LOW);
   lcd.fillScreen(TFT_BLACK);
   lcd.setTextDatum(textdatum_t::middle_center);
   lcd.setTextSize(1);
@@ -1611,7 +2109,7 @@ void sysInfo() {
 
 void sysInit() {
   digitalWrite(PIN_CS_L, LOW);
-  digitalWrite(PIN_CS_R, LOW);
+  csRight( LOW);
   lcd.fillScreen(TFT_BLACK);
   uint8_t* b = SYS_LEN > 1 ? (uint8_t*)malloc(SYS_LEN) : nullptr;
   if (b) {
@@ -1624,19 +2122,19 @@ void sysInit() {
 
 void setup() {
   pinMode(PIN_CS_L, OUTPUT);
-  pinMode(PIN_CS_R, OUTPUT);
+  if (DISPLAYS > 1) pinMode(PIN_CS_R, OUTPUT);
   digitalWrite(PIN_CS_L, HIGH);
-  digitalWrite(PIN_CS_R, HIGH);
+  csRight( HIGH);
   delay(600);                        // Displays nach dem Einschalten erst stabil hochfahren lassen
   digitalWrite(PIN_CS_L, LOW);       // beide gleichzeitig initialisieren
-  digitalWrite(PIN_CS_R, LOW);
+  csRight( LOW);
   lcd.init();
   lcd.fillScreen(COL_FUR);
   deselect();
 
   // Drehung je Display einzeln setzen: Befehl MADCTL (0x36) direkt an das gewählte Display
   setMadctl(0, MADCTL_TAB[ROT_L & 7]);
-  setMadctl(1, MADCTL_TAB[ROT_R & 7]);
+  if (DISPLAYS > 1) setMadctl(1, MADCTL_TAB[ROT_R & 7]);
 
   sysInit();
   delay(2500);
@@ -1649,15 +2147,15 @@ void setup() {
 #if WIRING_TEST
   // Der Pfeil muss bei beiden Augen nach OBEN zeigen und L / R normal lesbar sein (nicht gespiegelt),
   // sonst im Augen-Studio die Einbau-Drehung (ROT_L / ROT_R) ändern
-  testScreen(0, "L");
+  testScreen(0, DISPLAYS > 1 ? "L" : "OK");
   delay(700);
-  testScreen(1, "R");
+  if (DISPLAYS > 1) testScreen(1, "R");
   delay(2500);
 #endif
 
   // beide Displays gemeinsam löschen – setzt das Zeichenfenster bei beiden zurück
   digitalWrite(PIN_CS_L, LOW);
-  digitalWrite(PIN_CS_R, LOW);
+  csRight( LOW);
   lcd.fillScreen(COL_FUR);
   deselect();
 
@@ -1707,7 +2205,7 @@ void loop() {
   if (sym && emoPh) {
     blink = (emoPh == 2) ? 1.0f : ek;
   } else {
-    if (!blinking && now >= nextBlink && !(E.noBlink && kk > 0.5f)) { blinking = true; blinkStart = now; }
+    if (!blinking && (!FACE_GHOST || GHOST_ANIM) && now >= nextBlink && !(E.noBlink && kk > 0.5f)) { blinking = true; blinkStart = now; }
     if (blinking) {
       uint32_t t = now - blinkStart;
       if (t >= (uint32_t)BLINK_MS) {
@@ -1737,19 +2235,26 @@ void loop() {
   base.iris = mulK(E.iris, kk);
   base.tears = E.tears ? kk : 0;
   base.blush = E.blush ? kk : 0;
+  base.mood = E.mood * kk;
+  base.mopen = E.mopen * kk;
 
-  for (int eye = 0; eye < 2; eye++) {
+  Look LK[2];
+  for (int i = 0; i < 2; i++) {
+    int side = i == 0 ? 1 : -1;
+    Look L = base;
+    float u = min(0.95f, up + (side < 0 ? E.asym * kk : 0));
+    float b = (E.wink && side < 0) ? max(blink, kk) : blink;
+    L.upC = u + (1 - u) * b;
+    L.loC = lo + (1 - lo) * b;
+    L.blink = b;
+    LK[i] = L;
+  }
+
+  for (int eye = 0; eye < DISPLAYS; eye++) {
     int side = eye == 0 ? 1 : -1;
     if (symT >= 0) drawSymbol(side, symT, sym);
-    else {
-      Look L = base;
-      float u = min(0.95f, up + (side < 0 ? E.asym * kk : 0));
-      float b = (E.wink && side < 0) ? max(blink, kk) : blink;
-      L.upC = u + (1 - u) * b;
-      L.loC = lo + (1 - lo) * b;
-      L.blink = b;
-      drawEye(dgx, dgy, side, L, now);
-    }
+    else if (FACE_ON) drawFace(dgx, dgy, LK[0], LK[1], now);
+    else drawEye(dgx, dgy, side, LK[eye], now);
     selectEye(eye);
     spr.pushSprite(0, 0);
     deselect();
@@ -1758,11 +2263,11 @@ void loop() {
 `;
 }
 const drawer=document.getElementById('drawer'), codeEl=document.getElementById('code'), toast=document.getElementById('toast');
-function renderCode(){ codeEl.value=makeSketch(); }
+function renderCode(){ checkPins(); codeEl.value=makeSketch(); }
 document.getElementById('openExport').onclick=()=>{renderCode(); drawer.hidden=false; toast.textContent='';};
 document.getElementById('closeExport').onclick=()=>{drawer.hidden=true;};
 drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.hidden=true;});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer.hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawer.hidden=true;modal.hidden=true;}});
 document.getElementById('copy').onclick=()=>{
   const ok=()=>{toast.textContent=tr('Kopiert. In der Arduino IDE einfügen.');};
   const fb=()=>{codeEl.focus(); codeEl.select(); toast.textContent=tr('Code markiert. Mit Strg+C kopieren.');};
@@ -1776,7 +2281,7 @@ if(location.protocol==='file:'){ saveIno.hidden=false;
     toast.textContent=tr('augen.ino gespeichert. Arduino legt beim Öffnen einen Ordner „augen“ an.'); }; }
 
 document.getElementById('ver').textContent='v'+STUDIO_VER;
-setFace(FACE); syncAll(); renderMine(); translatePage(); requestAnimationFrame(frame);
+setFace(FACE); syncAll(); buildGallery(); renderMine(); updMode(); setMode(+P.disp===1?1:2); translatePage(); renderMine(); requestAnimationFrame(frame);
 </script>
 
 </body></html>

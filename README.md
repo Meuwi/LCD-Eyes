@@ -4,7 +4,7 @@
 
 Zwei runde GC9A01-Displays werden zu lebendigen Augen: Sie blinzeln, schauen sich um und zeigen 16 Emotionen. Gesteuert wird alles von einem **ESP32-C3 Super Mini**. Die Emotion lässt sich per Handy über ein eigenes WLAN umschalten – ganz ohne neuen Code.
 
-> **Update 12/2026:** Displays jetzt an **5V** statt 3V3 (läuft stabiler). Das Tool heißt jetzt **Augen-Studio** v2.0 – neue Augen-Vorlagen, stabilerer Code, Fehler behoben.
+> **Update 12/2026:** Displays jetzt an **5V** statt 3V3 (läuft stabiler). Das **Augen-Studio v3.0** enthält neue Vorlagen für ein oder zwei Displays, Ghost-Face mit einstellbarer Animation und Grinch-Augen.
 
 **[🇬🇧 English version below](#english)**
 
@@ -22,7 +22,8 @@ Zwei runde GC9A01-Displays werden zu lebendigen Augen: Sie blinzeln, schauen sic
 | Ordner / Datei | Was es ist |
 |---|---|
 | [`firmware/LCD_Augen_C3/LCD_Augen_C3.ino`](firmware/LCD_Augen_C3/LCD_Augen_C3.ino) | Fertiger Sketch für den ESP32-C3: Panda-Augen, WLAN-Steuerung, Taster |
-| [`docs/index.html`](docs/index.html) | Das Augen-Studio (läuft auch offline: Datei herunterladen, doppelklicken) |
+| [`docs/index.html`](docs/index.html) | Das Augen-Studio v3.0 im Browser |
+| [`docs/Augen-Studio_offline.html`](docs/Augen-Studio_offline.html) | Offline-Datei zum Herunterladen und Doppelklicken |
 | [`anleitung/`](anleitung/) | Bauanleitung mit Materialliste, Drucken, Verkabelung, Software, Einbau, Fehlerbehebung |
 | [`bilder/`](bilder/) | Schaltplan und Bilder |
 
@@ -107,7 +108,7 @@ Ausführlich: [Bauanleitung (PDF)](anleitung/LCD-Augen_Anleitung_DE.pdf)
 
 Two round GC9A01 displays become living eyes: they blink, look around and show 16 emotions, driven by an **ESP32-C3 Super Mini**. Switch the emotion from your phone over the board's own Wi-Fi – no new upload needed.
 
-- **Eye Studio** (design your own eyes in the browser): **[open](https://meuwi.github.io/LCD-Eyes/)**
+- **Eye Studio v3.0** (single-display Ghost Face animation, Grinch eyes for two displays): **[open](https://meuwi.github.io/LCD-Eyes/)**
 - **Guide (PDF):** [English](anleitung/LCD-Eyes_Guide_EN.pdf) · [Deutsch](anleitung/LCD-Augen_Anleitung_DE.pdf)
 - **Models on MakerWorld:** [Panda](https://makerworld.com/de/models/3590003) · [Pony](https://makerworld.com/de/models/3560319)
 
