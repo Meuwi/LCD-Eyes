@@ -1,10 +1,10 @@
 # LCD-Augen für 3D-gedruckte Figuren · LCD Eyes for 3D-printed figures
 
-<p align="center"><img src="bilder/panda.jpg" width="560" alt="Panda mit LCD-Augen"></p>
+<p align="center"><img src="bilder/panda.jpg" width="800" height="600" alt="Panda mit LCD-Augen"></p>
 
 Mit dem **Augen-Studio v3.1** gestaltest du animierte Gesichter und Augen für 3D-gedruckte Figuren. Wähle im Browser **1 Display** für ein ganzes Gesicht oder **2 Displays** für ein Augenpaar. Beide Varianten nutzen runde GC9A01-Displays mit 240 × 240 Pixeln.
 
-- **Ghostface mit Füßen** hat ein Display in der Kapuze. Die Maske bewegt sich, blinzelt und kann stumm aufschreien.
+- **Ghostface** hat ein Display in der Kapuze. Die Maske bewegt sich, blinzelt und kann stumm aufschreien.
 - **Panda und Pony** haben zwei Displays. Beim Panda kannst du über das WLAN des ESP32-C3 Super Mini am Handy zwischen 16 Emotionen wechseln.
 
 **[🇬🇧 English version below](#english)**
@@ -15,7 +15,7 @@ Mit dem **Augen-Studio v3.1** gestaltest du animierte Gesichter und Augen für 3
 | 🐼 **Panda-Modell** (MakerWorld) | [Cute Panda mit animierten LCD-Augen](https://makerworld.com/de/models/3590003) |
 | 🐴 **Pony-Modell** (MakerWorld) | [Pony mit animierten LCD-Augen](https://makerworld.com/de/models/3560319) |
 | 📄 **Bauanleitung für zwei Displays** (PDF) | [Deutsch](anleitung/LCD-Augen_Anleitung_DE.pdf) · [English](anleitung/LCD-Eyes_Guide_EN.pdf) |
-| 📄 **Ghostface mit Füßen** (PDF, 1 Display) | [Deutsch](anleitung/Ghostface_mit_Fuessen_Anleitung_DE.pdf) · [English](anleitung/Ghostface_with_Feet_Guide_EN.pdf) |
+| 📄 **Ghostface** (PDF, 1 Display) | [Deutsch](anleitung/Ghostface_mit_Fuessen_Anleitung_DE.pdf) · [English](anleitung/Ghostface_with_Feet_Guide_EN.pdf) |
 
 ---
 
@@ -33,11 +33,11 @@ Mit dem **Augen-Studio v3.1** gestaltest du animierte Gesichter und Augen für 3
 
 ![Vorlagenauswahl mit den Schaltflächen für ein und zwei Displays](bilder/studio-31-vorlagen.png)
 
-### Ein Display · Ghostface mit Füßen
+### Ein Display · Ghostface
 
 1. Öffne das [Augen-Studio](https://meuwi.github.io/LCD-Eyes/) und wähle **1 Display → Gesichter → Ghost Face**.
 2. Aktiviere **Ghostface-Animation**. Unter **Mundanimation** wählst du **Aus**, **Pulsieren** oder **Stummer Schrei**. Mit **Schrei testen** löst du den Schrei sofort aus und übernimmst ihn als Einstellung für den Export.
-3. Bei der Figur mit Füßen zeigen die Kabel nach oben. Beginne mit **180°** unter **Einbau-Drehung**. Verbinde CS mit **GPIO 7**. Die übrigen Anschlüsse findest du im Schaltplan der [Ghostface-Anleitung](anleitung/Ghostface_mit_Fuessen_Anleitung_DE.pdf).
+3. Wenn die Kabel nach oben zeigen, beginne mit **180°** unter **Einbau-Drehung**. Verbinde CS mit **GPIO 7**. Die übrigen Anschlüsse findest du im Schaltplan der [Ghostface-Anleitung](anleitung/Ghostface_mit_Fuessen_Anleitung_DE.pdf).
 4. Wähle **Board & Arduino-Code → ESP32-C3**, übernimm die empfohlenen Pins und lade den **vollständigen Sketch** über die Arduino IDE hoch. Teste das Display vor dem Einbau.
 
 ![Ghost Face mit der Auswahl Stummer Schrei und dem Knopf Schrei testen](bilder/studio-31-ghostface.png)
@@ -130,11 +130,11 @@ Ausführlich: [Bauanleitung (PDF)](anleitung/LCD-Augen_Anleitung_DE.pdf)
 **Eye Studio v3.1** lets you design animated faces and eyes for 3D-printed figures with one or two round 240 × 240 GC9A01 displays.
 
 - [Open Eye Studio](https://meuwi.github.io/LCD-Eyes/) · [Download the offline HTML file](https://raw.githubusercontent.com/Meuwi/LCD-Eyes/main/docs/Augen-Studio_offline.html)
-- [Ghostface with feet, one display](anleitung/Ghostface_with_Feet_Guide_EN.pdf) · [Deutsch](anleitung/Ghostface_mit_Fuessen_Anleitung_DE.pdf)
+- [Ghostface, one display](anleitung/Ghostface_with_Feet_Guide_EN.pdf) · [Deutsch](anleitung/Ghostface_mit_Fuessen_Anleitung_DE.pdf)
 - [Two-display build guide](anleitung/LCD-Eyes_Guide_EN.pdf) · [Deutsch](anleitung/LCD-Augen_Anleitung_DE.pdf)
 - Models on MakerWorld · [Panda](https://makerworld.com/de/models/3590003) · [Pony](https://makerworld.com/de/models/3560319)
 
-### One display · Ghostface with feet
+### One display · Ghostface
 
 Choose **1 display → Faces → Ghost Face**. Enable **Ghostface animation** and select **Off**, **Pulse** or **Silent scream** under **Mouth animation**. Click **Try scream** to preview the effect and select it for export. The mask pauses, the mouth opens wide and gradually returns to its original shape.
 
